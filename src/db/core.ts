@@ -406,7 +406,7 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
         for (let i = 0, len = values.length; i < len; i++) {
           const value = values[i];
           if (i > 0) result.text += ', ';
-          if (value instanceof SQLFragment) this.compileExpression(value, result, parentTable);
+          if (value instanceof SQLFragment || value instanceof Parameter) this.compileExpression(value, result, parentTable);
           else this.compileExpression(new Parameter(value), result, parentTable);
         }
 
@@ -448,7 +448,8 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
           } else {
             this.compileExpression(columnName, result);
             result.text += ` = `;
-            this.compileExpression(columnValue instanceof ParentColumn ? columnValue : new Parameter(columnValue),
+            this.compileExpression(
+              columnValue instanceof ParentColumn || columnValue instanceof Parameter ? columnValue : new Parameter(columnValue),
               result, parentTable, columnName);
           }
         }

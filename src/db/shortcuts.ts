@@ -29,6 +29,7 @@ import {
   vals,
   raw,
   param,
+  Parameter,
   Default,
 } from './core';
 
@@ -254,10 +255,16 @@ export const upsert: UpsertSignatures = function (
       sql`(${mapWithSeparator(conflictTarget, sql`, `, c => c)})` :
       sql<string>`ON CONSTRAINT ${conflictTarget.value}`,
     updateColsSQL = mapWithSeparator(updateColumns, sql`, `, c => c),
-    updateValuesSQL = mapWithSeparator(updateColumns, sql`, `, c =>
-      updateValues[c] !== undefined ? updateValues[c] :
-        (noNullUpdateColumns === all || noNullUpdateColumns.includes(c)) ? sql`CASE WHEN EXCLUDED.${c} IS NULL THEN ${table}.${c} ELSE EXCLUDED.${c} END` :
-          sql`EXCLUDED.${c}`),
+    updateValuesSQL = mapWithSeparator(updateColumns, sql`, `, c => {
+      const updateValue = updateValues[c];
+      if (updateValue !== undefined) {
+        // plain values must become query parameters: if interpolated directly, strings would compile to raw identifiers
+        return updateValue instanceof SQLFragment || updateValue instanceof Parameter || updateValue === Default ?
+          updateValue : param(updateValue);
+      }
+      return (noNullUpdateColumns === all || noNullUpdateColumns.includes(c)) ? sql`CASE WHEN EXCLUDED.${c} IS NULL THEN ${table}.${c} ELSE EXCLUDED.${c} END` :
+        sql`EXCLUDED.${c}`;
+    }),
     returningSQL = SQLForColumnsOfTable(options?.returning, table),
     extrasSQL = SQLForExtras(options?.extras),
     suppressReport = options?.reportAction === 'suppress';
