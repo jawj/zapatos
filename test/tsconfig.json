@@ -1,0 +1,15 @@
+{
+  "include": ["**/*.mts"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "zapatos/schema": ["../src/typings/zapatos/schema.ts"]
+    }
+  }
+}

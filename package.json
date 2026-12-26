@@ -13,7 +13,8 @@
   "scripts": {
     "lint": "eslint src/db/*.ts src/generate/*.ts",
     "build": "npx tsc && npx gen-esm-wrapper db db.mjs && npx gen-esm-wrapper generate generate.mjs",
-    "version": "npm run lint && npm run build",
+    "test": "npm run build && tsc -p test && node --test \"test/**/*.test.mts\"",
+    "version": "npm run lint && npm run test",
     "postversion": "git push && git push --tags && npm publish",
     "postinstall": "node -e \"console.warn('>>> \\u001b[1;33mZapatos was installed or upgraded. Please (re-)run \\u001b[1;32mnpx zapatos\\u001b[1;33m.\\u001b[0m <<<\\u000a')\""
   },
