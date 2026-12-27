@@ -259,6 +259,7 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
     const { literals = this.literals, expressions = this.expressions, ...overrideRest } = override ?? {};
     const copy = new SQLFragment<RunResult, Constraint>(literals, expressions);
     return Object.assign(copy, {
+      runResultTransform: this.runResultTransform,
       parentTable: this.parentTable,
       preparedName: this.preparedName,
       noop: this.noop,
@@ -311,7 +312,8 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
    * that could be passed to the `pg` query function. Arguments are generally
    * only passed when the function calls itself recursively.
    */
-  compile = (result: SQLQuery = { text: '', values: [] }, parentTable?: string, currentColumn?: Column) => {
+  compile = (partialResult?: SQLQuery, parentTable?: string, currentColumn?: Column) => {
+    const result: SQLQuery = partialResult ?? { text: '', values: [] };
     if (this.parentTable) parentTable = this.parentTable;
 
     if (this.noop) result.text += "/* marked no-op: won't hit DB unless forced -> */ ";
@@ -321,7 +323,8 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
       result.text += this.literals[i];
     }
 
-    if (this.preparedName != null) result.name = this.preparedName;
+    // a prepared statement name applies only to the whole query, not to any query it's nested in
+    if (this.preparedName != null && partialResult === undefined) result.name = this.preparedName;
 
     return result;
   };

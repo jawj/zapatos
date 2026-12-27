@@ -44,8 +44,8 @@ describe('SELECT', () => {
 
   test('wrapping a shortcut query', async () => {
     const baseQuery = db.selectOne('authors', { id: 2 });
-    const result = await db.sql<db.SQL, { result: s.authors.JSONSelectable }[]>`${baseQuery} FOR UPDATE`.run(pool);
-    assertResult(result, [{ result: marquez }]);
+    const result = await db.sql<db.SQL, { zapatos_result: s.authors.JSONSelectable }[]>`${baseQuery} FOR UPDATE`.run(pool);
+    assertResult(result, [{ zapatos_result: marquez }]);
   });
 
   test('across schemas', async () => {
@@ -206,6 +206,43 @@ test('prepared statements (issue #78)', async () => {
   } finally {
     client.release();
   }
+});
+
+describe('nested prepared statements', () => {
+  const inner = () => db.selectOne('authors', { id: 1 }, { columns: ['name'] }).prepared('inner');
+
+  test("don't pass their names to the query they are nested in", async () => {
+    const outer = db.sql<db.SQL, { name: string }[]>`SELECT zapatos_result->>'name' AS name FROM (${inner()}) AS sq`;
+    assert.equal('name' in outer.compile(), false);
+    assert.equal(outer.prepared('outer').compile().name, 'outer');
+    assert.equal(inner().compile().name, 'inner');
+
+    const withLateral = db.selectOne('books', { id: 1 }, { columns: ['id'], lateral: { author: inner() } });
+    assert.equal('name' in withLateral.compile(), false);
+  });
+
+  test("so can be used in several queries", async () => {
+    const client = await pool.connect();
+    try {
+      for (const id of [1, 2]) {
+        const result = await db.sql<db.SQL, { n: number; zapatos_result: { name: string } }[]>`SELECT ${db.raw(String(id))} AS n, sq.* FROM (${inner()}) AS sq`.run(client);
+        assertResult(result, [{ n: id, zapatos_result: { name: 'Jane Austen' } }]);
+      }
+    } finally {
+      client.release();
+    }
+  });
+});
+
+test('copy() behaves like the original', async () => {
+  assertResult(await db.select('authors', { id: 1 }).copy().run(pool), [austen]);
+  assertResult(await db.selectOne('authors', { id: 1 }).copy().run(pool), austen);
+  assertResult(await db.selectOne('authors', { id: -1 }).copy().run(pool), undefined);
+  assertResult(await db.count('authors', db.all).copy().run(pool), 4);
+  assertResult(await db.insert('authors', []).copy().run(pool), []);
+  await assert.rejects(db.selectExactlyOne('authors', { id: -1 }).copy().run(pool), db.NotExactlyOneError);
+  assert.equal(db.select('authors', db.all).prepared('x').copy().compile().name, 'x');
+  assert.equal(db.select('authors', db.all).prepared('x').copy({ preparedName: 'y' }).compile().name, 'y');
 });
 
 test('query and result listeners', async () => {

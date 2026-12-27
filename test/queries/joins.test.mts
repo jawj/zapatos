@@ -87,8 +87,8 @@ describe('authors, books and tags', () => {
     const books = await db.select('books', db.all, {
       columns: ['id'],
       lateral: { author: db.selectExactlyOne('authors', { id: db.parent('authorId') }, { columns: ['name'] }) },
-      // a plain `result` here would mean the author, not the book, and would be ambiguous with two joins
-      order: [{ by: db.sql`"lateral_author".result->>'name' COLLATE "C"`, direction: 'ASC' }, byId],
+      // a plain `zapatos_result` here would mean the author, not the book, and would be ambiguous with two joins
+      order: [{ by: db.sql`"lateral_author".zapatos_result->>'name' COLLATE "C"`, direction: 'ASC' }, byId],
     }).run(pool);
     assertResult(books, [
       { id: 4, author: { name: 'Douglas Adams' } },
@@ -220,10 +220,10 @@ test('ordering and filtering by joined results (issue #62)', async () => {
   await db.insert('images', [imageA, imageB]).run(pool);
   const lateral = { file: db.selectExactlyOne('files', { id: db.parent('file_id') }) };
 
-  const sorted = await db.select('images', db.all, { lateral, order: { by: db.sql`"lateral_file".result->'created_at'`, direction: 'ASC' } }).run(pool);
+  const sorted = await db.select('images', db.all, { lateral, order: { by: db.sql`"lateral_file".zapatos_result->'created_at'`, direction: 'ASC' } }).run(pool);
   assertResult(sorted, [{ ...imageB, file: fileB }, { ...imageA, file: fileA }]);
 
-  const matching = await db.select('images', db.sql`"lateral_file".result->>'path' = ${db.param('/b.jpg')}`, { lateral }).run(pool);
+  const matching = await db.select('images', db.sql`"lateral_file".zapatos_result->>'path' = ${db.param('/b.jpg')}`, { lateral }).run(pool);
   assertResult(matching, [{ ...imageB, file: fileB }]);
 });
 
@@ -250,7 +250,7 @@ describe('nested counts and sums (issues #96 and #191)', () => {
       columns: ['id'], order: byId,
       lateral: {
         length: db.sql<s.chapters.SQL, number>`
-          SELECT sum("my_join"."result") AS "result" FROM ${"chapters"}
+          SELECT sum("my_join"."zapatos_result") AS "zapatos_result" FROM ${"chapters"}
           LEFT JOIN LATERAL (${db.count('paragraphs', { chapterId: db.sql`${db.self} = ${"chapters"}.${"id"}` })}) AS "my_join" ON TRUE
           WHERE ${{ bookId: db.parent('id') }}`,
       },
@@ -264,7 +264,7 @@ describe('nested counts and sums (issues #96 and #191)', () => {
       columns: ['id'], order: byId,
       lateral: {
         length: db.sum('chapters', { bookId: db.parent('id') }, {
-          columns: ['result' as any],  // the documented workaround: not a column, but there in the query
+          columns: ['zapatos_result' as any],  // the documented workaround: not a column, but there in the query
           lateral: { count: paragraphs },
         }),
       },

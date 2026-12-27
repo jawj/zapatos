@@ -135,12 +135,12 @@ export const insert: InsertSignatures = function (
       returningSQL = SQLForColumnsOfTable(options?.returning, table),
       extrasSQL = SQLForExtras(options?.extras);
 
-    query = sql`INSERT INTO ${table} (${colsSQL}) VALUES ${valuesSQL} RETURNING ${returningSQL}${extrasSQL} AS result`;
+    query = sql`INSERT INTO ${table} (${colsSQL}) VALUES ${valuesSQL} RETURNING ${returningSQL}${extrasSQL} AS zapatos_result`;
   }
 
   query.runResultTransform = Array.isArray(values) ?
-    (qr) => qr.rows.map(r => r.result) :
-    (qr) => qr.rows[0].result;
+    (qr) => qr.rows.map(r => r.zapatos_result) :
+    (qr) => qr.rows[0].zapatos_result;
 
   return query;
 };
@@ -278,12 +278,12 @@ export const upsert: UpsertSignatures = function (
     conflictPart = sql`ON CONFLICT ${conflictTargetSQL} DO`,
     conflictActionPart = updateColsSQL.length > 0 ? sql`UPDATE SET (${updateColsSQL}) = ROW(${updateValuesSQL})` : sql`NOTHING`,
     reportPart = sql` || jsonb_build_object('$action', CASE xmax WHEN 0 THEN 'INSERT' ELSE 'UPDATE' END)`,
-    returningPart = sql`RETURNING ${returningSQL}${extrasSQL}${suppressReport ? [] : reportPart} AS result`,
+    returningPart = sql`RETURNING ${returningSQL}${extrasSQL}${suppressReport ? [] : reportPart} AS zapatos_result`,
     query = sql`${insertPart} ${conflictPart} ${conflictActionPart} ${returningPart}`;
 
   query.runResultTransform = Array.isArray(values) ?
-    (qr) => qr.rows.map(r => r.result) :
-    (qr) => qr.rows[0]?.result;
+    (qr) => qr.rows.map(r => r.zapatos_result) :
+    (qr) => qr.rows[0]?.zapatos_result;
 
   return query;
 };
@@ -319,9 +319,9 @@ export const update: UpdateSignatures = function (
   const
     returningSQL = SQLForColumnsOfTable(options?.returning, table),
     extrasSQL = SQLForExtras(options?.extras),
-    query = sql`UPDATE ${table} SET (${cols(values)}) = ROW(${vals(values)}) WHERE ${where} RETURNING ${returningSQL}${extrasSQL} AS result`;
+    query = sql`UPDATE ${table} SET (${cols(values)}) = ROW(${vals(values)}) WHERE ${where} RETURNING ${returningSQL}${extrasSQL} AS zapatos_result`;
 
-  query.runResultTransform = (qr) => qr.rows.map(r => r.result);
+  query.runResultTransform = (qr) => qr.rows.map(r => r.zapatos_result);
   return query;
 };
 
@@ -350,9 +350,9 @@ export const deletes: DeleteSignatures = function (
   const
     returningSQL = SQLForColumnsOfTable(options?.returning, table),
     extrasSQL = SQLForExtras(options?.extras),
-    query = sql`DELETE FROM ${table} WHERE ${where} RETURNING ${returningSQL}${extrasSQL} AS result`;
+    query = sql`DELETE FROM ${table} WHERE ${where} RETURNING ${returningSQL}${extrasSQL} AS zapatos_result`;
 
-  query.runResultTransform = (qr) => qr.rows.map(r => r.result);
+  query.runResultTransform = (qr) => qr.rows.map(r => r.zapatos_result);
   return query;
 };
 
@@ -530,9 +530,9 @@ export const select: SelectSignatures = function (
         SQLForColumnsOfTable(columns, alias as Table),
     colsExtraSQL = lateral instanceof SQLFragment || mode === SelectResultMode.Numeric ? [] : SQLForExtras(extras),
     colsLateralSQL = lateral === undefined || mode === SelectResultMode.Numeric ? [] :
-      lateral instanceof SQLFragment ? sql`"lateral_passthru".result` :
+      lateral instanceof SQLFragment ? sql`"lateral_passthru".zapatos_result` :
         sql` || jsonb_build_object(${mapWithSeparator(
-          Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, ${raw(quoteIdentifier(`lateral_${k}`))}.result`)})`,
+          Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, ${raw(quoteIdentifier(`lateral_${k}`))}.zapatos_result`)})`,
     allColsSQL = sql`${colsSQL}${colsExtraSQL}${colsLateralSQL}`,
     whereSQL = where === all ? [] : sql` WHERE ${where}`,
     groupBySQL = !groupBy ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
@@ -566,10 +566,10 @@ export const select: SelectSignatures = function (
         });
 
   const
-    rowsQuery = sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS result FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
+    rowsQuery = sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS zapatos_result FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
     query = mode !== SelectResultMode.Many ? rowsQuery :
       // we need the aggregate to sit in a sub-SELECT in order to keep ORDER and LIMIT working as usual
-      sql<SQL, any>`SELECT coalesce(jsonb_agg(result), '[]') AS result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`;
+      sql<SQL, any>`SELECT coalesce(jsonb_agg(zapatos_result), '[]') AS zapatos_result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`;
 
   query.runResultTransform =
 
@@ -577,16 +577,16 @@ export const select: SelectSignatures = function (
       // note: pg deliberately returns strings for int8 in case 64-bit numbers overflow
       // (see https://github.com/brianc/node-pg-types#use), but we assume our counts aren't that big
       // null is the result of any aggregate except count when there are no (non-null) values
-      (qr) => qr.rows[0].result === null ? null : Number(qr.rows[0].result) :
+      (qr) => qr.rows[0].zapatos_result === null ? null : Number(qr.rows[0].zapatos_result) :
 
       mode === SelectResultMode.ExactlyOne ?
         (qr) => {
-          const result = qr.rows[0]?.result;
+          const result = qr.rows[0]?.zapatos_result;
           if (result === undefined) throw new NotExactlyOneError(query, 'One result expected but none returned (hint: check `.query.compile()` on this Error)');
           return result;
         } :
         // SelectResultMode.One or SelectResultMode.Many
-        (qr) => qr.rows[0]?.result;
+        (qr) => qr.rows[0]?.zapatos_result;
 
   return query;
 };

@@ -284,6 +284,11 @@ CREATE TRIGGER "updateTriggerUKConstituenciesUpdatedAt" BEFORE UPDATE ON "UK"."c
 
 CREATE TABLE "tableWithColumnWithSpaces" ( "column name has spaces" text );
 
+CREATE TABLE "testResults"
+( "id" SERIAL PRIMARY KEY
+, "result" TEXT  -- Zapatos used to give its query output this name
+);
+
 create table "urls" 
 ( "id" bigint primary key generated always as identity (start with 1000)
 , "url" text not null unique

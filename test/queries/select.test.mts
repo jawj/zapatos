@@ -1,6 +1,6 @@
 // the shortcut functions select, selectOne, selectExactlyOne, count, sum, avg, min and max
 
-import { describe, test } from 'node:test';
+import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as db from 'zapatos/db';
 import type * as s from 'zapatos/schema';
@@ -105,6 +105,70 @@ describe('columns', () => {
     const authors = await db.select('authors', { id: 1 }, { columns: [] }).run(pool);
     assertType<{}[]>()(authors);
     assert.deepEqual(authors, [{}]);
+  });
+});
+
+describe('a column named result', () => {
+  // we used to name the output of our own queries `result` too (now it's `zapatos_result`), and the two got confused
+  const rows: s.testResults.JSONSelectable[] = [{ id: 1, result: 'pass' }, { id: 2, result: 'fail' }, { id: 3, result: 'pass' }];
+  before(() => db.insert('testResults', rows.map(({ result }) => ({ result }))).run(pool));
+
+  const byResult = { by: 'result', direction: 'ASC' } as const;
+  const lateral = { author: db.selectExactlyOne('authors', { id: db.parent('id') }, { columns: ['id'] }) };
+  const [pass1, fail2, pass3] = rows.map(row => ({ ...row, author: { id: row.id } }));
+
+  test('order', async () => {
+    assertResult(await db.select('testResults', db.all, { order: [byResult, byId] }).run(pool), [rows[1], rows[0], rows[2]]);
+    assertResult(await db.select('testResults', db.all, { order: [byResult, byId], lateral }).run(pool), [fail2, pass1, pass3]);
+    assertResult(await db.select('testResults', db.all, { order: [byResult, byId], alias: 'tr', lateral }).run(pool), [fail2, pass1, pass3]);
+  });
+
+  test('columns and extras', async () => {
+    const query = db.select('testResults', { id: 2 }, { columns: ['result'], extras: { alias: 'result' }, lateral });
+    assertResult(await query.run(pool), [{ result: 'fail', alias: 'fail', author: { id: 2 } }]);
+  });
+
+  test('conditions', async () => {
+    assertResult(await db.select('testResults', { result: 'fail' }).run(pool), [rows[1]]);
+    assertResult(await db.select('testResults', { result: 'fail' }, { lateral }).run(pool), [fail2]);
+    assertResult(await db.select('testResults', { result: db.conditions.like('p%'), id: 3 }, { lateral }).run(pool), [pass3]);
+    assertResult(await db.count('testResults', { result: 'pass' }, { lateral }).run(pool), 2);
+  });
+
+  test('conditions within and, or, not and sql', async () => {
+    const { and, or, not, eq } = db.conditions;
+    assertResult(await db.select('testResults', or({ result: 'fail' }, { id: 3 }), { order: byId, lateral }).run(pool), [fail2, pass3]);
+    assertResult(await db.select('testResults', and({ result: 'pass' }, not({ id: 1 })), { lateral }).run(pool), [pass3]);
+    assertResult(await db.select('testResults', { result: not(eq('pass')) }, { lateral }).run(pool), [fail2]);
+    assertResult(await db.select('testResults', db.sql`${"result"} = ${db.param('fail')}`, { lateral }).run(pool), [fail2]);
+  });
+
+  test('aggregates', async () => {
+    assertResult(await db.count('testResults', { result: 'pass' }, { columns: ['result'], lateral }).run(pool), 2);
+  });
+
+  test('insert, upsert, update and deletes', async () => {
+    const inserted = await db.insert('testResults', { result: 'new' }, { returning: ['result'] }).run(pool);
+    assertResult(inserted, { result: 'new' });
+    assertResult(await db.update('testResults', { result: 'newer' }, { result: 'new' }, { returning: ['result'] }).run(pool), [{ result: 'newer' }]);
+    const upserted = await db.upsert('testResults', { id: 1, result: 'pass' }, 'id', { returning: ['result'] }).run(pool);
+    assertResult(upserted, { result: 'pass', $action: 'UPDATE' });
+    assertResult(await db.deletes('testResults', { result: 'newer' }, { returning: ['result'] }).run(pool), [{ result: 'newer' }]);
+  });
+
+  test('distinct and groupBy', async () => {
+    assertResult(await db.select('testResults', db.all, { distinct: 'result', order: [byResult, byId], lateral }).run(pool), [fail2, pass1]);
+    assertResult(await db.select('testResults', db.all, { distinct: ['result'], order: [byResult, byId] }).run(pool), [rows[1], rows[0]]);
+
+    const extras = { howMany: db.sql<db.SQL, number>`count(*)` };
+    const grouped = await db.select('testResults', db.all, { columns: ['result'], extras, groupBy: 'result', having: { result: 'pass' }, order: byResult }).run(pool);
+    assertResult(grouped, [{ result: 'pass', howMany: 2 }]);
+  });
+
+  test('in parent()', async () => {
+    const same = db.select('testResults', { result: db.parent() }, { alias: 'other', order: byId, columns: ['id'], lateral });
+    const result = await db.selectOne('testResults', { id: 1 }, { columns: ['result'], lateral: { same } }).run(pool);
+    assertResult(result, { result: 'pass', same: [{ id: 1, author: { id: 1 } }, { id: 3, author: { id: 3 } }] });
   });
 });
 
