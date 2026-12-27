@@ -18,7 +18,7 @@
     "test:queries": "tsc -p test/queries && node --test --test-global-setup=test/queries/support/setup.mts \"test/queries/*.test.mts\"",
     "test:schema": "npm run build && node test/queries/support/updateSchema.mts",
     "version": "npm run lint && npm run test",
-    "postversion": "git push && git push --tags && npm publish",
+    "postversion": "npm publish && git push && git push --tags",
     "postinstall": "node -e \"console.warn('>>> \\u001b[1;33mZapatos was installed or upgraded. Please (re-)run \\u001b[1;32mnpx zapatos\\u001b[1;33m.\\u001b[0m <<<\\u000a')\""
   },
   "files": [
