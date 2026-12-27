@@ -1,0 +1,279 @@
+// the shortcut functions select, selectOne, selectExactlyOne, count, sum, avg, min and max
+
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as db from 'zapatos/db';
+import type * as s from 'zapatos/schema';
+import { assertResult, assertType } from './support/assertions.mts';
+import { adams, austen, cholera, ferrante, marquez, pride, resetLibrary, solitude, untitled } from './support/fixtures.mts';
+import { useTestDb } from './support/testDb.mts';
+
+const pool = await useTestDb();
+await resetLibrary(pool);
+
+const byId = { by: 'id', direction: 'ASC' } as const;
+
+describe('basics', () => {
+  test('select', async () => {
+    const books = await db.select('books', { authorId: 2 }, { order: byId }).run(pool);
+    assertType<s.books.JSONSelectable[]>()(books);
+    assertResult(books, [cholera, solitude]);
+  });
+
+  test('select all', async () => {
+    assertResult(await db.select('authors', db.all, { order: byId }).run(pool), [austen, marquez, adams, ferrante]);
+    assertResult(await db.select('authors', {}, { order: byId }).run(pool), [austen, marquez, adams, ferrante]);
+  });
+
+  test('select with a SQLFragment as the condition', async () => {
+    const authors = await db.select('authors', db.sql<s.authors.SQL>`${"name"} LIKE ${db.param('%s')}`).run(pool);
+    assertResult(authors, [adams]);
+  });
+
+  test('select comparing columns (issue #190)', async () => {
+    await db.insert('files', [1, 2].map(n => ({ path: `/${n}`, created_at: new Date(0), updated_at: new Date(0) }))).run(pool);
+    await db.insert('images', [{ file_id: 1, width: 10, height: 10 }, { file_id: 2, width: 20, height: 10 }]).run(pool);
+    const squares: s.images.JSONSelectable[] = [{ file_id: 1, width: 10, height: 10 }];
+
+    assertResult(await db.select('images', db.sql`${"width"} = ${"height"}`).run(pool), squares);
+    assertResult(await db.select('images', { width: db.sql`${db.self} = ${"height"}` }).run(pool), squares);
+    assertResult(await db.select('images', { width: db.conditions.eq(db.sql`${"height"}`) }).run(pool), squares);
+  });
+
+  test('selectOne', async () => {
+    const book = await db.selectOne('books', { authorId: 2 }, { order: { by: 'createdAt', direction: 'DESC' }, offset: 1 }).run(pool);
+    assertType<s.books.JSONSelectable | undefined>()(book);
+    assertResult(book, cholera);
+  });
+
+  test('selectExactlyOne', async () => {
+    const author = await db.selectExactlyOne('authors', { id: 1 }).run(pool);
+    assertType<s.authors.JSONSelectable>()(author);
+    assertResult(author, austen);
+  });
+
+  test('nothing found (issue #149)', async () => {
+    assertResult(await db.select('books', { id: -1 }).run(pool), []);
+    assertResult(await db.selectOne('books', { id: -1 }).run(pool), undefined);
+    assertResult(await db.count('books', { id: -1 }).run(pool), 0);
+
+    const query = db.selectExactlyOne('books', { id: -1 });
+    await assert.rejects(query.run(pool), (err: any) => err instanceof db.NotExactlyOneError && Object.is(err.query, query));
+  });
+
+  test('undefined is a type error, and matches nothing (issue #97)', async () => {
+    // @ts-expect-error
+    assertResult(await db.select('authors', { name: undefined }).run(pool), []);
+  });
+
+  test('from views', async () => {
+    await pool.query('REFRESH MATERIALIZED VIEW "matBooks"');
+    assertResult(await db.selectOne('matBooks', { title: 'Pride and Prejudice' }).run(pool), { name: 'Jane Austen', title: 'Pride and Prejudice' });
+    assertResult(await db.selectOne('testview', { id: 4 }).run(pool), ferrante);
+  });
+
+  test('column name with spaces (issue #122)', async () => {
+    await db.insert('tableWithColumnWithSpaces', { 'column name has spaces': 'x' }).run(pool);
+    const row = await db.selectOne('tableWithColumnWithSpaces', { 'column name has spaces': 'x' }, { columns: ['column name has spaces'] }).run(pool);
+    assertType<{ 'column name has spaces': string | null } | undefined>()(row);
+    assertResult(row, { 'column name has spaces': 'x' });
+  });
+});
+
+describe('columns', () => {
+  test('given inline', async () => {
+    const book = await db.selectOne('books', { id: 1 }, { columns: ['id', 'title'] }).run(pool);
+    assertType<{ id: number; title: string | null } | undefined>()(book);
+    assertResult(book, { id: 1, title: 'Pride and Prejudice' });
+  });
+
+  test('given as a variable (issue #135)', async () => {
+    const columns: ('id' | 'title')[] = ['id', 'title'];
+    const books = await db.select('books', { id: 1 }, { columns }).run(pool);
+    assertType<{ id: number; title: string | null }[]>()(books);
+    assertResult(books, [{ id: 1, title: 'Pride and Prejudice' }]);
+  });
+
+  test('given as a readonly variable (issue #135)', async () => {
+    const columns = ['id', 'title'] as const;
+    const books = await db.select('books', { id: 1 }, { columns }).run(pool);
+    assertType<{ id: number; title: string | null }[]>()(books);
+    assertResult(books, [{ id: 1, title: 'Pride and Prejudice' }]);
+  });
+
+  test('none', async () => {
+    const authors = await db.select('authors', { id: 1 }, { columns: [] }).run(pool);
+    assertType<{}[]>()(authors);
+    assert.deepEqual(authors, [{}]);
+  });
+});
+
+describe('extras', () => {
+  test('alongside all columns', async () => {
+    const book = await db.selectOne('books', { id: 1 }, {
+      extras: {
+        titleLength: db.sql<s.books.SQL, number | null>`char_length(${"title"})`,
+        aliasedTitle: 'title',  // equivalent to db.sql`${"title"}`
+        aliasedId: 'id',
+      },
+    }).run(pool);
+    assertType<s.books.JSONSelectable & { titleLength: number | null; aliasedTitle: string | null; aliasedId: number } | undefined>()(book);
+    assertResult(book, { ...pride, titleLength: 19, aliasedTitle: 'Pride and Prejudice', aliasedId: 1 });
+  });
+
+  test('without columns', async () => {
+    const authors = await db.select('authors', { id: 1 }, {
+      columns: [],
+      extras: { idPlusOne: db.sql<db.SQL, number>`${"id"} + 1` },
+    }).run(pool);
+    assertType<{ idPlusOne: number }[]>()(authors);
+    assertResult(authors, [{ idPlusOne: 2 }]);
+  });
+
+  test('aggregate', async () => {
+    const result = await db.selectOne('books', db.all, {
+      columns: [],
+      extras: { longest: db.sql<s.books.SQL, number>`max(char_length(${"title"}))` },
+    }).run(pool);
+    assertResult(result, { longest: 29 });
+  });
+});
+
+describe('ORDER BY, LIMIT and OFFSET (issue #89)', () => {
+  const ids = async (options: Pick<NonNullable<Parameters<typeof db.select<'books', undefined, undefined, undefined>>[2]>, 'order' | 'limit' | 'offset' | 'withTies'>) =>
+    (await db.select('books', db.all, options).run(pool)).map(book => book.id);
+
+  test('order', async () => {
+    assertResult(await ids({ order: { by: 'id', direction: 'DESC' } }), [4, 3, 2, 1]);
+    assertResult(await ids({ order: [{ by: 'authorId', direction: 'DESC' }, { by: 'id', direction: 'ASC' }] }), [4, 2, 3, 1]);
+    assertResult(await ids({ order: { by: db.sql<s.books.SQL>`- ${"id"}`, direction: 'ASC' } }), [4, 3, 2, 1]);
+  });
+
+  test('order of nulls', async () => {
+    assertResult((await ids({ order: { by: 'title', direction: 'ASC', nulls: 'FIRST' } }))[0], 4);
+    assertResult((await ids({ order: { by: 'title', direction: 'ASC', nulls: 'LAST' } }))[3], 4);
+  });
+
+  test('limit and offset', async () => {
+    assertResult(await ids({ limit: 2, order: byId }), [1, 2]);
+    assertResult(await ids({ offset: 3, order: byId }), [4]);
+    assertResult(await ids({ limit: 2, offset: 1, order: byId }), [2, 3]);
+  });
+
+  test('withTies', async () => {
+    const byAuthor = { by: 'authorId', direction: 'ASC' } as const;
+    assertResult(await ids({ limit: 1, withTies: true, order: byAuthor }), [1]);
+    assertResult((await ids({ limit: 2, withTies: true, order: byAuthor })).sort(), [1, 2, 3]);
+    assertResult((await ids({ limit: 1, offset: 1, withTies: true, order: byAuthor })).sort(), [2, 3]);
+  });
+});
+
+describe('DISTINCT, GROUP BY and HAVING', () => {
+  const columns: 'authorId'[] = ['authorId'];
+  const byAuthor = { by: 'authorId', direction: 'ASC' } as const;
+
+  test('distinct', async () => {
+    // to_jsonb results aren't in the ORDER BY, so we can't order these in the database
+    const authorIds = await db.select('books', db.all, { distinct: true, columns }).run(pool);
+    assertResult(authorIds.map(b => b.authorId).sort(), [1, 2, 3]);
+  });
+
+  test('distinct on a column', async () => {
+    const books = await db.select('books', db.all, { distinct: 'authorId', order: [byAuthor, { by: 'id', direction: 'DESC' }] }).run(pool);
+    assertResult(books, [pride, solitude, untitled]);
+  });
+
+  test('distinct on several columns', async () => {
+    const books = await db.select('books', db.all, { distinct: ['authorId', 'title'], order: [byAuthor, { by: 'title', direction: 'ASC' }] }).run(pool);
+    assertResult(books, [pride, cholera, solitude, untitled]);
+  });
+
+  test('distinct on a SQLFragment', async () => {
+    const isEven = db.sql<s.books.SQL>`${"id"} % 2`;
+    const books = await db.select('books', db.all, { distinct: isEven, order: [{ by: isEven, direction: 'ASC' }, byId] }).run(pool);
+    assertResult(books, [cholera, pride]);
+  });
+
+  const extras = { howMany: db.sql<s.books.SQL, number>`count(*)` };
+
+  test('groupBy a column', async () => {
+    const result = await db.select('books', db.all, { columns: ['authorId'], extras, groupBy: 'authorId', order: byAuthor }).run(pool);
+    assertType<{ authorId: number; howMany: number }[]>()(result);
+    assertResult(result, [{ authorId: 1, howMany: 1 }, { authorId: 2, howMany: 2 }, { authorId: 3, howMany: 1 }]);
+  });
+
+  test('groupBy several columns, with having', async () => {
+    const result = await db.select('books', db.all, { columns: [], extras, groupBy: ['authorId', 'title'], having: { authorId: 2 } }).run(pool);
+    assertResult(result, [{ howMany: 1 }, { howMany: 1 }]);
+  });
+
+  test('groupBy and having with SQLFragments', async () => {
+    const result = await db.select('books', db.all, {
+      columns: [], extras, groupBy: db.sql`${"authorId"} + 1`, having: db.sql`count(*) > 1`,
+    }).run(pool);
+    assertResult(result, [{ howMany: 2 }]);
+  });
+});
+
+describe('aggregates', () => {
+  test('count, sum, avg, min and max', async () => {
+    const columns: 'id'[] = ['id'];
+    const count = await db.count('books', db.all).run(pool);
+    assertType<number>()(count);
+    assertResult(count, 4);
+    assertResult(await db.count('books', db.all, { columns: ['title'] }).run(pool), 3);  // nulls aren't counted
+    assertResult(await db.sum('books', { authorId: 2 }, { columns }).run(pool), 5);
+    assertResult(await db.avg('books', { authorId: 2 }, { columns }).run(pool), 2.5);
+    assertResult(await db.min('books', { authorId: 2 }, { columns }).run(pool), 2);
+    assertResult(await db.max('books', { authorId: 2 }, { columns }).run(pool), 3);
+  });
+});
+
+describe('locking', () => {
+  test('one lock', async () => {
+    assertResult(await db.select('authors', { id: 1 }, { lock: { for: 'NO KEY UPDATE' } }).run(pool), [austen]);
+    assertResult(await db.select('authors', { id: 1 }, { lock: { for: 'UPDATE', of: 'authors', wait: 'NOWAIT' } }).run(pool), [austen]);
+    assertResult(await db.select('authors', { id: 1 }, { alias: 'a', lock: { for: 'SHARE', of: 'a' } }).run(pool), [austen]);
+  });
+
+  test('locks take effect', async () => {
+    await db.readCommitted(pool, async txnClient => {
+      await db.select('authors', { id: 1 }, { lock: { for: 'UPDATE' } }).run(txnClient);
+
+      const others = await db.select('authors', db.all, { order: byId, lock: { for: 'UPDATE', wait: 'SKIP LOCKED' } }).run(pool);
+      assertResult(others, [marquez, adams, ferrante]);
+
+      await assert.rejects(
+        db.select('authors', { id: 1 }, { lock: { for: 'UPDATE', wait: 'NOWAIT' } }).run(pool),
+        (err: any) => db.isDatabaseError(err, 'ObjectNotInPrerequisiteState_LockNotAvailable')
+      );
+    });
+  });
+
+  test('several locks', () => {
+    // senseless, but produces valid SQL
+    const { text } = db.select('authors', db.all, {
+      lock: [
+        { for: 'UPDATE', of: ['authors', 'books'], wait: 'SKIP LOCKED' },
+        { for: 'SHARE', of: 'tags' },
+      ],
+    }).compile();
+    assert.ok(text.includes(' FOR UPDATE OF "authors", "books" SKIP LOCKED FOR SHARE OF "tags")'), text);
+  });
+
+  test('in another schema (issue #118)', async () => {
+    const [{ updatedAt: _, ...inserted }] = await db.insert('UK.constituencies', [{ constituencyName: 'Exeter', nation: 'England' }]).run(pool);
+    assertResult(inserted, { constituencyId: 1, constituencyName: 'Exeter', nation: 'England' });
+
+    const columns: 'constituencyId'[] = ['constituencyId'];
+    const expected = [{ constituencyId: 1 }];
+    assertResult(await db.select('UK.constituencies', db.all, { columns, lock: { for: 'NO KEY UPDATE' } }).run(pool), expected);
+    assertResult(await db.select('UK.constituencies', db.all, { columns, alias: 'uc', lock: { for: 'UPDATE', of: 'uc', wait: 'NOWAIT' } }).run(pool), expected);
+    assertResult(await db.select('UK.constituencies', db.all, { columns, lock: { for: 'UPDATE', of: 'constituencies' } }).run(pool), expected);
+
+    // @ts-expect-error -- Postgres doesn't allow a schema name here
+    db.select('UK.constituencies', db.all, { lock: { for: 'UPDATE', of: 'UK.constituencies' } });
+    // @ts-expect-error -- not a table or this query's alias
+    db.select('UK.constituencies', db.all, { alias: 'cons', lock: { for: 'UPDATE', of: 'con' } });
+  });
+});

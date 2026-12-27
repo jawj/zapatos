@@ -1,5 +1,5 @@
 {
-  "include": ["**/*.mts"],
+  "include": ["*.mts"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
