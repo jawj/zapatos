@@ -227,6 +227,24 @@ describe('aggregates', () => {
     assertResult(await db.min('books', { authorId: 2 }, { columns }).run(pool), 2);
     assertResult(await db.max('books', { authorId: 2 }, { columns }).run(pool), 3);
   });
+
+  test('of nothing', async () => {
+    const columns: 'id'[] = ['id'], nowhere = { id: -1 };
+    assertResult(await db.count('books', nowhere, { columns }).run(pool), 0);
+    for (const aggregate of [db.sum, db.avg, db.min, db.max]) {
+      const result = await aggregate('books', nowhere, { columns }).run(pool);
+      assertType<number | null>()(result);
+      assertResult(result, null);
+    }
+  });
+
+  test('of zero', async () => {
+    const columns: 'count'[] = ['count'];
+    await db.insert('nameCounts', { name: 'a', count: 0 }).run(pool);
+    for (const aggregate of [db.sum, db.avg, db.min, db.max]) {
+      assertResult(await aggregate('nameCounts', db.all, { columns }).run(pool), 0);
+    }
+  });
 });
 
 describe('locking', () => {

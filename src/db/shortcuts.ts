@@ -453,7 +453,7 @@ export type FullSelectReturnTypeForTable<
     [SelectResultMode.Many]: SelectReturnTypeForTable<T, C, L, E>[];
     [SelectResultMode.ExactlyOne]: SelectReturnTypeForTable<T, C, L, E>;
     [SelectResultMode.One]: SelectReturnTypeForTable<T, C, L, E> | undefined;
-    [SelectResultMode.Numeric]: number;
+    [SelectResultMode.Numeric]: number | null;
   }[M];
 
 export interface SelectSignatures {
@@ -576,7 +576,8 @@ export const select: SelectSignatures = function (
     mode === SelectResultMode.Numeric ?
       // note: pg deliberately returns strings for int8 in case 64-bit numbers overflow
       // (see https://github.com/brianc/node-pg-types#use), but we assume our counts aren't that big
-      (qr) => Number(qr.rows[0].result) :
+      // null is the result of any aggregate except count when there are no (non-null) values
+      (qr) => qr.rows[0].result === null ? null : Number(qr.rows[0].result) :
 
       mode === SelectResultMode.ExactlyOne ?
         (qr) => {
@@ -662,7 +663,7 @@ export const selectExactlyOne: SelectExactlyOneSignatures = function (table, whe
 
 /* === count, sum, avg === */
 
-export interface NumericAggregateSignatures {
+export interface NumericAggregateSignatures<Result extends number | null = number | null> {
   <
     T extends Table,
     C extends ColumnsOption<T>,
@@ -673,23 +674,24 @@ export interface NumericAggregateSignatures {
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
     options?: SelectOptionsForTable<T, C, L, E, A>,
-  ): SQLFragment<number>;
+  ): SQLFragment<Result>;
 }
 
 /**
- * Generate a `SELECT` query `SQLFragment` that returns a count. This can be 
+ * Generate a `SELECT` query `SQLFragment` that returns a count. This can be
  * nested in other `select`/`selectOne` queries using their `lateral` option.
  * @param table The table to count from
- * @param where A `Whereable` or `SQLFragment` defining the rows to be counted, 
+ * @param where A `Whereable` or `SQLFragment` defining the rows to be counted,
  * or `all`
  * @param options Options object. Useful keys may be: `columns`, `alias`.
  */
-export const count: NumericAggregateSignatures = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric);
+export const count: NumericAggregateSignatures<number> = function (table, where, options?) {
+  return select(table, where, options, SelectResultMode.Numeric) as SQLFragment<number>;  // count is never null
 };
 
 /**
- * Generate a `SELECT` query `SQLFragment` that returns a sum. This can be 
+ * Generate a `SELECT` query `SQLFragment` that returns a sum, or `null` if
+ * there are no (non-null) values to aggregate. This can be
  * nested in other `select`/`selectOne` queries using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
@@ -702,7 +704,8 @@ export const sum: NumericAggregateSignatures = function (table, where, options?)
 
 /**
  * Generate a `SELECT` query `SQLFragment` that returns an arithmetic mean via
- * the `avg` aggregate function. This can be nested in other `select`/
+ * the `avg` aggregate function, or `null` if there are no (non-null) values to
+ * aggregate. This can be nested in other `select`/
  * `selectOne` queries using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
@@ -715,7 +718,8 @@ export const avg: NumericAggregateSignatures = function (table, where, options?)
 
 /**
  * Generate a `SELECT` query `SQLFragment` that returns a minimum via the `min`
- * aggregate function. This can be nested in other `select`/`selectOne` queries
+ * aggregate function, or `null` if there are no (non-null) values to aggregate.
+ * This can be nested in other `select`/`selectOne` queries
  * using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be 
@@ -728,7 +732,8 @@ export const min: NumericAggregateSignatures = function (table, where, options?)
 
 /**
  * Generate a `SELECT` query `SQLFragment` that returns a maximum via the `max`
- * aggregate function. This can be nested in other `select`/`selectOne` queries
+ * aggregate function, or `null` if there are no (non-null) values to aggregate.
+ * This can be nested in other `select`/`selectOne` queries
  * using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be

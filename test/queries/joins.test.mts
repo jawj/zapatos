@@ -260,7 +260,7 @@ describe('nested counts and sums (issues #96 and #191)', () => {
   });
 
   test('sum of nested counts, with db.sum', async () => {
-    const books = await db.select('books', where, {
+    const books = await db.select('books', { id: db.conditions.lte(3) }, {
       columns: ['id'], order: byId,
       lateral: {
         length: db.sum('chapters', { bookId: db.parent('id') }, {
@@ -269,8 +269,8 @@ describe('nested counts and sums (issues #96 and #191)', () => {
         }),
       },
     }).run(pool);
-    assertType<{ id: number; length: number }[]>()(books);
-    assertResult(books, [{ id: 1, length: 5 }, { id: 2, length: 1 }]);
+    assertType<{ id: number; length: number | null }[]>()(books);
+    assertResult(books, [{ id: 1, length: 5 }, { id: 2, length: 1 }, { id: 3, length: null }]);
   });
 });
 
