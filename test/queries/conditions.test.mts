@@ -92,6 +92,23 @@ describe('and, or and not', () => {
     assertResult(await authors(dc.not({ name: 'Jane Austen' })), [2, 3, 4]);
   });
 
+  test('of SQLFragments that include their own AND or OR', async () => {
+    const id1or2 = db.sql<s.books.SQL>`${"id"} = 1 OR ${"id"} = 2`;
+    assertResult(await books(dc.and(id1or2, { authorId: 2 })), [2]);
+    assertResult(await books(dc.and({ authorId: 2 }, id1or2)), [2]);
+    assertResult(await books(dc.not(id1or2)), [3, 4]);
+    assertResult(await books(dc.not(db.sql<s.books.SQL>`${"id"} > 1 AND ${"id"} < 4`)), [1, 4]);
+    assertResult(await books(dc.or(db.sql<s.books.SQL>`${"id"} > 1 AND ${"id"} < 3`, { id: 4 })), [2, 4]);
+
+    const self1or2 = db.sql`${db.self} = 1 OR ${db.self} = 2`;
+    assertResult(await books({ id: dc.and(self1or2, dc.gt(1)) }), [2]);
+    assertResult(await books({ id: dc.not(self1or2) }), [3, 4]);
+  });
+
+  test('nested in each other', async () => {
+    assertResult(await books({ id: dc.not(dc.or(dc.eq(1), dc.and(dc.gt(2), dc.not(dc.eq(4))))) }), [2, 4]);
+  });
+
   test('nested (issue #178)', async () => {
     const query = db.select('books', dc.and(
       { title: dc.isIn(['Pride and Prejudice', 'Love in the Time of Cholera']) },
