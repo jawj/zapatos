@@ -6,7 +6,8 @@ Released under the MIT licence: see LICENCE file
 
 import * as pg from 'pg';
 
-import { enumDataForSchema, enumTypesForEnumData } from './enums';
+import { EnumData, enumDataForSchema, enumTypesForEnumData } from './enums';
+import { isLegalIdentifier } from './escape';
 import { header } from './header';
 import type { CompleteConfig } from './config';
 import type { SchemaVersionCanary } from "../db/canary";
@@ -52,6 +53,25 @@ const sourceFilesForCustomTypes = (customTypes: CustomTypes) =>
         `export type ${name} = ${baseType};  // replace with your custom type or interface as desired`
       )
     ]));
+
+const checkNames = (schemaData: { schema: string; tables: Relation[]; enums: EnumData }[]) => {
+  const problems = schemaData.flatMap(({ schema, tables, enums }) => [
+    ...[schema].filter(name => !isLegalIdentifier(name))
+      .map(name => `schema ${JSON.stringify(name)}`),
+    ...tables.map(rel => rel.name).filter(name => !isLegalIdentifier(name))
+      .map(name => `table or view ${JSON.stringify(name)} in schema ${JSON.stringify(schema)}`),
+    ...Object.keys(enums).filter(name => !isLegalIdentifier(name))
+      .map(name => `enum ${JSON.stringify(name)} in schema ${JSON.stringify(schema)}`),
+  ]);
+
+  if (problems.length > 0) {
+    throw new Error(
+      `No types were generated, because these names can't be used as TypeScript identifiers:\n` +
+      problems.map(problem => `* ${problem}\n`).join('') +
+      `Please rename them or, for tables and views, add them to "exclude" in your Zapatos config.`
+    );
+  }
+};
 
 function indentAll(level: number, s: string) {
   if (level === 0) return s;
@@ -104,7 +124,7 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
             ) + '\n' +
             (schemaIsUnprefixed ? '' : `}\n`);
 
-        return { schemaDef, tables };
+        return { schemaDef, schema, tables, enums };
       }))
     ),
     schemaDefs = schemaData.map(r => r.schemaDef),
@@ -124,5 +144,6 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
     customTypeSourceFiles = sourceFilesForCustomTypes(customTypes);
 
   await pool.end();
+  checkNames(schemaData);
   return { ts, customTypeSourceFiles };
 };

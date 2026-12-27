@@ -9,6 +9,7 @@ import { tsTypeForPgType } from './pgTypes';
 import type { EnumData } from './enums';
 import type { CustomTypes } from './tsOutput';
 import { CompleteConfig } from './config';
+import { commentContent, propertyKey, stringLiteral } from './escape';
 
 
 export interface Relation {
@@ -91,11 +92,6 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
   return rows;
 };
 
-function quoteIfIllegalIdentifier(identifier: string) {
-  // note: we'll redundantly quote a bunch of non-ASCII characters like this
-  return identifier.match(/^[a-zA-Z_$][0-9a-zA-Z_$]*$/) ? identifier : `"${identifier}"`;
-}
-
 export const definitionForRelationInSchema = async (
   rel: Relation,
   schemaName: string,
@@ -133,7 +129,7 @@ export const definitionForRelationInSchema = async (
       insertablyOptional = isNullable || hasDefault || columnOptions?.insert === 'optional' ? '?' : '',
       orNull = isNullable ? ' | null' : '',
       orDefault = isNullable || hasDefault ? ' | db.DefaultType' : '',
-      possiblyQuotedColumn = quoteIfIllegalIdentifier(column);
+      possiblyQuotedColumn = propertyKey(column);
 
     // Now, 4 cases: 
     //   1. null domain, known udt        <-- standard case
@@ -212,7 +208,7 @@ export namespace ${rel.name} {
     ${updatables.length > 0 ? updatables.join('\n    ') : `[key: string]: never;`}
   }
   export type UniqueIndex = ${uniqueIndexes.length > 0 ?
-        uniqueIndexes.map(ui => "'" + ui.indexname + "'").join(' | ') :
+        uniqueIndexes.map(ui => stringLiteral(ui.indexname)).join(' | ') :
         'never'};
   export type Column = keyof Selectable;
   export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
@@ -304,12 +300,13 @@ const createColumnDoc = (config: CompleteConfig, schemaName: string, rel: Relati
       domainName,
       description,
     } = columnDetails,
-    doc = `/**
-    * **${schemaPrefix}${rel.name}.${column}**${description ? '\n    *\n    * ' + description : ''}
+    content = `**${schemaPrefix}${rel.name}.${column}**${description ? '\n    *\n    * ' + description : ''}
     * - ${domainName ? `\`${domainName}\` (base type: \`${udtName ?? '(none)'}\`)` : `\`${udtName ?? '(none)'}\``} in database
     * - ${rel.type === 'mview' ? 'Materialized view column' : isGenerated ? 'Generated column' :
-        `${isNullable ? 'Nullable' : '`NOT NULL`'}, ${hasDefault && defaultValue === null ? `identity column` : hasDefault ? `default: \`${defaultValue}\`` : `no default`}`}
+        `${isNullable ? 'Nullable' : '`NOT NULL`'}, ${hasDefault && defaultValue === null ? `identity column` : hasDefault ? `default: \`${defaultValue}\`` : `no default`}`}`;
+
+  return `/**
+    * ${commentContent(content)}
     */
     `;
-  return doc;
 };
