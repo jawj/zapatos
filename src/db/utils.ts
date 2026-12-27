@@ -67,3 +67,9 @@ export const isPOJO = (x: any) =>
   x !== null &&
   x.constructor === Object &&
   x.toString() === '[object Object]';
+
+/**
+ * Double-quote a Postgres identifier, escaping any double-quotes within it
+ * @param s The identifier
+ */
+export const quoteIdentifier = (s: string) => `"${s.replace(/"/g, '""')}"`;

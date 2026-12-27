@@ -7,7 +7,7 @@ Released under the MIT licence: see LICENCE file
 import type * as pg from 'pg';
 
 import { getConfig, SQLQuery } from './config';
-import { isPOJO, NoInfer } from './utils';
+import { isPOJO, NoInfer, quoteIdentifier } from './utils';
 
 import type {
   Updatable,
@@ -335,8 +335,9 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
 
     } else if (typeof expression === 'string') {
       // if it's a string, it should be a x.Table or x.Column type, so just needs quoting
-      result.text += expression.startsWith('"') && expression.endsWith('"') ? expression :
-        `"${expression.replace(/[.]/g, '"."')}"`;
+      // (optionally schema-qualified) identifiers that are already validly quoted are passed through
+      result.text += /^"([^"]|"")+"([.]"([^"]|"")+")*$/.test(expression) ? expression :
+        quoteIdentifier(expression).replace(/[.]/g, '"."');
 
     } else if (expression instanceof DangerousRawString) {
       // Little Bobby Tables passes straight through ...
@@ -363,7 +364,7 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
 
       } else if (typeof expression.cast === 'string') {
         result.values.push(expression.value);
-        result.text += `CAST(${placeholder} AS "${expression.cast}")`;
+        result.text += `CAST(${placeholder} AS ${quoteIdentifier(expression.cast)})`;
 
       } else {
         result.values.push(expression.value);

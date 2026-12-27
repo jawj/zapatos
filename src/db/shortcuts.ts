@@ -37,6 +37,7 @@ import {
   completeKeysWithDefaultValue,
   mapWithSeparator,
   NoInfer,
+  quoteIdentifier,
 } from './utils';
 
 
@@ -380,6 +381,9 @@ export const truncate: TruncateSignatures = function (
 ): SQLFragment<undefined> {
 
   if (!Array.isArray(table)) table = [table];
+  for (const opt of opts) {
+    if (!['CONTINUE IDENTITY', 'RESTART IDENTITY', 'RESTRICT', 'CASCADE'].includes(opt)) throw new Error(`Invalid TRUNCATE option: '${opt}'`);
+  }
   const
     tables = mapWithSeparator(table, sql`, `, t => t),
     query = sql<SQL, undefined>`TRUNCATE ${tables}${raw((opts.length ? ' ' : '') + opts.join(' '))}`;
@@ -508,6 +512,8 @@ export const select: SelectSignatures = function (
   aggregate: string = 'count',
 ) {
 
+  if (!/^[a-z_][a-z0-9_]*$/i.test(aggregate)) throw new Error(`Invalid aggregate function name: '${aggregate}'`);
+
   const
     limit1 = mode === SelectResultMode.One || mode === SelectResultMode.ExactlyOne,
     allOptions = limit1 ? { ...options, limit: 1 } : options,
@@ -526,7 +532,7 @@ export const select: SelectSignatures = function (
     colsLateralSQL = lateral === undefined || mode === SelectResultMode.Numeric ? [] :
       lateral instanceof SQLFragment ? sql`"lateral_passthru".result` :
         sql` || jsonb_build_object(${mapWithSeparator(
-          Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, "lateral_${raw(k)}".result`)})`,
+          Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, ${raw(quoteIdentifier(`lateral_${k}`))}.result`)})`,
     allColsSQL = sql`${colsSQL}${colsExtraSQL}${colsLateralSQL}`,
     whereSQL = where === all ? [] : sql` WHERE ${where}`,
     groupBySQL = !groupBy ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
@@ -542,6 +548,8 @@ export const select: SelectSignatures = function (
         sql` LIMIT ${param(allOptions.limit)}`,  // compatibility with pg pre-10.5; and fewer bytes!
     offsetSQL = allOptions.offset === undefined ? [] : sql` OFFSET ${param(allOptions.offset)}`,  // pg is lax about OFFSET following FETCH, and we exploit that
     lockSQL = lock === undefined ? [] : (lock as SelectLockingOptions<string>[]).map(lock => {  // `as` clause is required when TS not strict
+      if (!['UPDATE', 'NO KEY UPDATE', 'SHARE', 'KEY SHARE'].includes(lock.for)) throw new Error(`Invalid lock strength: '${lock.for}'`);
+      if (lock.wait && !['NOWAIT', 'SKIP LOCKED'].includes(lock.wait)) throw new Error(`Lock wait must be NOWAIT/SKIP LOCKED/undefined, not '${lock.wait}'`);
       const
         ofTables = lock.of === undefined || Array.isArray(lock.of) ? lock.of : [lock.of],
         ofClause = ofTables === undefined ? [] : sql` OF ${mapWithSeparator(ofTables as Table[], sql`, `, t => t)}`;  // `as` clause is required when TS not strict
@@ -554,14 +562,14 @@ export const select: SelectSignatures = function (
         Object.keys(lateral).sort().map(k => {
           /// enables `parent('column')` in subquery's Whereables
           const subQ = lateral[k].copy({ parentTable: alias });
-          return sql` LEFT JOIN LATERAL (${subQ}) AS "lateral_${raw(k)}" ON true`;
+          return sql` LEFT JOIN LATERAL (${subQ}) AS ${raw(quoteIdentifier(`lateral_${k}`))} ON true`;
         });
 
   const
     rowsQuery = sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS result FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
     query = mode !== SelectResultMode.Many ? rowsQuery :
       // we need the aggregate to sit in a sub-SELECT in order to keep ORDER and LIMIT working as usual
-      sql<SQL, any>`SELECT coalesce(jsonb_agg(result), '[]') AS result FROM (${rowsQuery}) AS ${raw(`"sq_${alias}"`)}`;
+      sql<SQL, any>`SELECT coalesce(jsonb_agg(result), '[]') AS result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`;
 
   query.runResultTransform =
 
