@@ -109,7 +109,14 @@ export async function transaction<T, M extends IsolationLevel>(
     config = getConfig(),
     { transactionListener } = config,
     maxAttempts = config.transactionAttemptsMax,
-    { minMs, maxMs } = config.transactionRetryDelay;
+    { minMs, maxMs } = config.transactionRetryDelay,
+    ignoreError = () => { };
+
+  let rollbackError: Error | undefined;
+
+  // if the connection is lost, `pg` emits an 'error' event on the client, and with no listener that would
+  // crash the process: it's safe to ignore because the current or next query (or COMMIT) fails as well
+  if (clientIsOurs) txnClient.on('error', ignoreError);
 
   try {
     for (let attempt = 1; ; attempt++) {
@@ -123,7 +130,15 @@ export async function transaction<T, M extends IsolationLevel>(
         return result;
 
       } catch (err: any) {
-        await sql`ROLLBACK`.run(txnClient);
+        try {
+          await sql`ROLLBACK`.run(txnClient);
+
+        } catch (rollbackErr: any) {
+          // the original error is the useful one, and there's no point retrying on this connection
+          rollbackError = rollbackErr instanceof Error ? rollbackErr : new Error(String(rollbackErr));
+          if (transactionListener) transactionListener(`ROLLBACK failed on attempt ${attempt} of ${maxAttempts}, giving up: ${rollbackError.message}`, txnId);
+          throw err;
+        }
 
         // on trapping the following two rollback error codes, see:
         // https://www.postgresql.org/message-id/1368066680.60649.YahooMailNeo@web162902.mail.bf1.yahoo.com
@@ -149,7 +164,11 @@ export async function transaction<T, M extends IsolationLevel>(
 
   } finally {
     delete txnClient._zapatos;
-    if (clientIsOurs) txnClient.release();
+    if (clientIsOurs) {
+      // after a failed ROLLBACK the transaction could still be open, so have the pool discard the connection
+      txnClient.release(rollbackError);
+      txnClient.removeListener('error', ignoreError);
+    }
   }
 }
 

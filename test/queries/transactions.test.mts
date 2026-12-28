@@ -14,8 +14,10 @@ beforeEach(async () => {
   await db.insert('bankAccounts', [{ balance: 50 }, { balance: 50 }, { balance: 50 }]).run(pool);
 });
 
-const balances = async () =>
-  (await db.select('bankAccounts', db.all, { order: { by: 'id', direction: 'ASC' } }).run(pool)).map(a => a.balance);
+const balancesFrom = async (queryable: db.Queryable) =>
+  (await db.select('bankAccounts', db.all, { order: { by: 'id', direction: 'ASC' } }).run(queryable)).map(a => a.balance);
+
+const balances = () => balancesFrom(pool);
 
 // there's a constraint that balances must be positive
 const isOverdrawn = (err: any) => db.isDatabaseError(err, 'IntegrityConstraintViolation_CheckViolation');
@@ -125,5 +127,75 @@ describe('retries', () => {
     await assert.rejects(conflictingTransaction(Infinity), (err: any) => db.isDatabaseError(err, 'TransactionRollback_SerializationFailure'));
     assertResult(await balances(), [350, 50, 50]);  // from the three conflicting updates only
     assert.match(messages.at(-1)!, /attempt 3 of 3, giving up$/);
+  }));
+});
+
+describe('when the rollback fails too', () => {
+  const original = new Error('The original error');
+
+  // kills the client's connection, and waits until the client knows about it
+  const disconnect = async (client: db.Queryable) => {
+    const [{ pid }] = await db.sql<db.SQL, [{ pid: number }]>`SELECT pg_backend_pid() AS pid`.run(client);
+    const ended = new Promise(resolve => (client as pg.Client).once('end', resolve));
+    await db.sql`SELECT pg_terminate_backend(${db.param(pid)})`.run(pool);
+    await ended;
+  };
+
+  const usingOwnPool = async (options: pg.PoolConfig, fn: (ownPool: pg.Pool) => Promise<void>) => {
+    const ownPool = new pg.Pool({ ...pool.options, max: 1, ...options });
+    try { await fn(ownPool); } finally { await ownPool.end(); }
+  };
+
+  // note: with no 'error' listeners here, these also check that a lost connection isn't an uncaught exception
+  test('the original error is thrown', () => usingOwnPool({}, async ownPool => {
+    await assert.rejects(db.serializable(ownPool, async txnClient => {
+      await disconnect(txnClient);
+      throw original;
+    }), err => err === original);
+    assert.deepEqual(await balancesFrom(ownPool), [50, 50, 50]);  // the pool is still usable
+  }));
+
+  test('the original error is thrown, given a Client', async () => {
+    const client = new pg.Client(pool.options);
+    client.on('error', () => { });  // it's not our client, so this is up to the user
+    await client.connect();
+    await assert.rejects(db.serializable(client, async txnClient => {
+      await disconnect(txnClient);
+      throw original;
+    }), err => err === original);
+  });
+
+  test('losing the connection is an error even if the callback succeeds', () => usingOwnPool({}, ownPool =>
+    assert.rejects(db.serializable(ownPool, disconnect), /not queryable|Connection terminated/)));
+
+  test('there is no retry', () => usingOwnPool({}, async ownPool => {
+    const failure = Object.assign(new pg.DatabaseError('Serialization failure', 0, 'error'), { code: '40001' });
+    let attempts = 0;
+    await assert.rejects(db.serializable(ownPool, async txnClient => {
+      attempts += 1;
+      await disconnect(txnClient);
+      throw failure;
+    }), err => err === failure);
+    assert.equal(attempts, 1);
+  }));
+
+  test('the connection is not reused with its transaction still open', () => usingOwnPool({ query_timeout: 200 }, async ownPool => {
+    // the rollback has to wait for the slow query, so it times out as well
+    await assert.rejects(db.serializable(ownPool, async txnClient => {
+      await db.update('bankAccounts', { balance: 99 }, { id: 1 }).run(txnClient);
+      await db.sql`SELECT pg_sleep(0.6)`.run(txnClient);
+    }), /timeout/);
+    await new Promise(resolve => setTimeout(resolve, 600));
+    assert.deepEqual(await balancesFrom(ownPool), [50, 50, 50]);
+  }));
+
+  test('error listeners are not left on pooled clients', () => usingOwnPool({}, async ownPool => {
+    const listenerCount = async () => {
+      const client = await ownPool.connect();
+      try { return client.listenerCount('error'); } finally { client.release(); }
+    };
+    const before = await listenerCount();
+    for (let i = 0; i < 3; i++) await db.serializable(ownPool, async () => { });
+    assert.equal(await listenerCount(), before);
   }));
 });
