@@ -400,6 +400,49 @@ interface OrderSpecForTable<T extends Table> {
   nulls?: 'FIRST' | 'LAST';
 }
 
+interface OutputColumn { column: Column; name: string }
+
+/**
+ * A `SQLFragment` that knows how to sort its enclosing query when nested with `lateral`.
+ * Produced by `select`, `selectOne`, `count`, etc.
+ */
+export class SelectFragment<RunResult, T extends Table, M extends SelectResultMode> extends SQLFragment<RunResult> {
+  // this exists only in the type, and isn't optional because then any `SQLFragment` would match
+  protected declare readonly source: { table: T; mode: M };
+
+  /** Is the output a single number? */
+  isNumeric = false;
+
+  /** For single-row queries, regenerates the query with additional output columns */
+  withOutputs: ((outputs: OutputColumn[]) => SQLFragment<any>) | undefined = undefined;
+
+  copy(override?: Parameters<SQLFragment['copy']>[0]): SelectFragment<RunResult, T, M> {
+    const copy = super.copy(override) as SelectFragment<RunResult, T, M>;
+    if (!override?.literals && !override?.expressions) {  // if the SQL is replaced, these no longer apply
+      copy.isNumeric = this.isNumeric;
+      copy.withOutputs = this.withOutputs;
+    }
+    return copy;
+  }
+}
+
+interface LateralOrderSpec<K> {
+  lateral: K;
+  direction: 'ASC' | 'DESC';
+  nulls?: 'FIRST' | 'LAST';
+}
+
+type LateralOrderSpecForFragment<K, F> =
+  F extends SelectFragment<any, infer T, infer M> ?
+  M extends SelectResultMode.One | SelectResultMode.ExactlyOne ? LateralOrderSpec<K> & { by: ColumnForTable<T> } :
+  M extends SelectResultMode.Numeric ? LateralOrderSpec<K> & { by?: never } :
+  never : never;
+
+export type OrderSpecForLateral<L> =
+  L extends SQLFragmentMap ? { [K in keyof L]: LateralOrderSpecForFragment<K, L[K]> }[keyof L] : never;
+
+type OrderSpec<T extends Table, L> = (OrderSpecForTable<T> & { lateral?: never }) | OrderSpecForLateral<L>;
+
 type Unprefixed<S extends string> = S extends `${infer _}.${infer Rest}` ? Rest : S;
 
 export interface SelectLockingOptions<A extends string> {
@@ -416,7 +459,7 @@ export interface SelectOptionsForTable<
   A extends string,
 > {
   distinct?: boolean | ColumnForTable<T> | ColumnForTable<T>[] | SQLFragment<any>;
-  order?: OrderSpecForTable<T> | OrderSpecForTable<T>[];
+  order?: OrderSpec<T, NoInfer<L>> | OrderSpec<T, NoInfer<L>>[];
   limit?: number;
   offset?: number;
   withTies?: boolean;
@@ -469,7 +512,44 @@ export interface SelectSignatures {
     options?: SelectOptionsForTable<T, C, L, E, A>,
     mode?: M,
     aggregate?: string,
-  ): SQLFragment<FullSelectReturnTypeForTable<T, C, L, E, M>>;
+  ): SelectFragment<FullSelectReturnTypeForTable<T, C, L, E, M>, T, M>;
+}
+
+interface AnyOrderSpec extends Omit<OrderSpecForTable<Table>, 'by'> {
+  by?: SQLForTable<Table>;
+  lateral?: string;
+}
+
+/**
+ * Returns the SQL by which to sort by a lateral query. In the case of a single row, that's an extra
+ * output, which is added to `outputs`: sorting by the row's JSON would mean different treatment of
+ * NULLs, timestamps and so on, and wouldn't work for columns that aren't selected.
+ */
+function SQLForLateralOrder(
+  key: string,
+  by: unknown,
+  index: number,
+  lateral: LateralOption<undefined, undefined>,
+  outputs: { [k: string]: OutputColumn[] },  // updated as a side-effect
+) {
+  const
+    isMap = lateral !== undefined && !(lateral instanceof SQLFragment),
+    query = isMap && Object.prototype.hasOwnProperty.call(lateral, key) ? lateral[key] : undefined,
+    lateralName = raw(quoteIdentifier(`lateral_${key}`));
+
+  if (query === undefined) throw new Error(`Can't order by lateral query '${key}': there is no such query`);
+
+  if (query instanceof SelectFragment && query.isNumeric) {
+    if (by !== undefined) throw new Error(`Can't order by a column of lateral query '${key}': it returns a single number, so omit 'by'`);
+    return sql`${lateralName}.zapatos_result`;
+  }
+
+  if (!(query instanceof SelectFragment) || !query.withOutputs) throw new Error(`Can't order by lateral query '${key}': it must be a selectOne, selectExactlyOne, count, sum, avg, min or max query`);
+  if (typeof by !== 'string') throw new Error(`To order by lateral query '${key}', 'by' must be one of its table's columns`);
+
+  const name = `zapatos_order_${index + 1}`;
+  (outputs[key] ??= []).push({ column: by, name });
+  return sql`${lateralName}.${raw(name)}`;
 }
 
 export class NotExactlyOneError extends Error {
@@ -492,7 +572,9 @@ export class NotExactlyOneError extends Error {
  * @param options Options object. Keys (all optional) are: 
  * * `columns` — an array of column names: only these columns will be returned
  * * `order` – an array of `OrderSpec` objects, such as 
- * `{ by: 'column', direction: 'ASC' }`  
+ * `{ by: 'column', direction: 'ASC' }`. To sort by a `selectOne` or
+ * `selectExactlyOne` query in `lateral`, add its key: `{ lateral: 'key',
+ * by: 'column', direction: 'ASC' }`. For `count`, `sum`, etc., omit `by`
  * * `limit` and `offset` – numbers: apply this limit and offset to the query
  * * `lateral` — either an object mapping keys to nested `select`/`selectOne`/
  * `count` queries to be `LATERAL JOIN`ed, or a single `select`/`selectOne`/
@@ -520,7 +602,8 @@ export const select: SelectSignatures = function (
     alias = allOptions.alias || table,
     { distinct, groupBy, having, lateral, columns, extras } = allOptions,
     lock = allOptions.lock === undefined || Array.isArray(allOptions.lock) ? allOptions.lock : [allOptions.lock],
-    order = allOptions.order === undefined || Array.isArray(allOptions.order) ? allOptions.order : [allOptions.order],
+    order = (allOptions.order === undefined || Array.isArray(allOptions.order) ? allOptions.order : [allOptions.order]) as AnyOrderSpec[] | undefined,
+    lateralOutputs: { [k: string]: OutputColumn[] } = Object.create(null),  // extra outputs needed from lateral queries, for sorting
     tableAliasSQL = alias === table ? [] : sql<string>` AS ${alias}`,
     distinctSQL = !distinct ? [] : sql` DISTINCT${distinct instanceof SQLFragment || typeof distinct === 'string' ? sql` ON (${distinct})` :
       Array.isArray(distinct) ? sql` ON (${cols(distinct)})` : []}`,
@@ -538,10 +621,11 @@ export const select: SelectSignatures = function (
     groupBySQL = !groupBy ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
     havingSQL = !having ? [] : sql` HAVING ${having}`,
     orderSQL = order === undefined ? [] :
-      sql` ORDER BY ${mapWithSeparator(order as OrderSpecForTable<Table>[], sql`, `, o => {  // `as` clause is required when TS not strict
+      sql` ORDER BY ${mapWithSeparator(order, sql`, `, (o, i) => {
         if (!['ASC', 'DESC'].includes(o.direction)) throw new Error(`Direction must be ASC/DESC, not '${o.direction}'`);
         if (o.nulls && !['FIRST', 'LAST'].includes(o.nulls)) throw new Error(`Nulls must be FIRST/LAST/undefined, not '${o.nulls}'`);
-        return sql`${o.by} ${raw(o.direction)}${o.nulls ? sql` NULLS ${raw(o.nulls)}` : []}`;
+        const by = o.lateral === undefined ? o.by! : SQLForLateralOrder(o.lateral, o.by, i, lateral, lateralOutputs);
+        return sql`${by} ${raw(o.direction)}${o.nulls ? sql` NULLS ${raw(o.nulls)}` : []}`;
       })}`,
     limitSQL = allOptions.limit === undefined ? [] :
       allOptions.withTies ? sql` FETCH FIRST ${param(allOptions.limit)} ROWS WITH TIES` :
@@ -561,15 +645,22 @@ export const select: SelectSignatures = function (
       })() :
         Object.keys(lateral).sort().map(k => {
           /// enables `parent('column')` in subquery's Whereables
-          const subQ = lateral[k].copy({ parentTable: alias });
+          const
+            outputs = lateralOutputs[k],
+            unparentedSubQ = outputs ? (lateral[k] as SelectFragment<any, any, any>).withOutputs!(outputs) : lateral[k],
+            subQ = unparentedSubQ.copy({ parentTable: alias });
           return sql` LEFT JOIN LATERAL (${subQ}) AS ${raw(quoteIdentifier(`lateral_${k}`))} ON true`;
         });
 
   const
-    rowsQuery = sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS zapatos_result FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
-    query = mode !== SelectResultMode.Many ? rowsQuery :
+    rowsQueryWithOutputs = (outputs: SQL) => sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS zapatos_result${outputs} FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
+    rowsQuery = rowsQueryWithOutputs([]),
+    query = new SelectFragment<any, any, any>(['', ''], [mode !== SelectResultMode.Many ? rowsQuery :
       // we need the aggregate to sit in a sub-SELECT in order to keep ORDER and LIMIT working as usual
-      sql<SQL, any>`SELECT coalesce(jsonb_agg(zapatos_result), '[]') AS zapatos_result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`;
+      sql<SQL, any>`SELECT coalesce(jsonb_agg(zapatos_result), '[]') AS zapatos_result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`]);
+
+  query.isNumeric = mode === SelectResultMode.Numeric;
+  if (limit1) query.withOutputs = outputs => rowsQueryWithOutputs(outputs.map(({ column, name }) => sql`, ${alias}.${column} AS ${raw(name)}`));
 
   query.runResultTransform =
 
@@ -577,7 +668,7 @@ export const select: SelectSignatures = function (
       // note: pg deliberately returns strings for int8 in case 64-bit numbers overflow
       // (see https://github.com/brianc/node-pg-types#use), but we assume our counts aren't that big
       // null is the result of any aggregate except count when there are no (non-null) values
-      (qr) => qr.rows[0].zapatos_result === null ? null : Number(qr.rows[0].zapatos_result) :
+      ({ rows: [{ zapatos_result }] }) => zapatos_result === null ? null : Number(zapatos_result) :
 
       mode === SelectResultMode.ExactlyOne ?
         (qr) => {
@@ -605,7 +696,7 @@ export interface SelectOneSignatures {
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
     options?: SelectOptionsForTable<T, C, L, E, A>,
-  ): SQLFragment<FullSelectReturnTypeForTable<T, C, L, E, SelectResultMode.One>>;
+  ): SelectFragment<FullSelectReturnTypeForTable<T, C, L, E, SelectResultMode.One>, T, SelectResultMode.One>;
 }
 
 /**
@@ -642,7 +733,7 @@ export interface SelectExactlyOneSignatures {
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
     options?: SelectOptionsForTable<T, C, L, E, A>,
-  ): SQLFragment<FullSelectReturnTypeForTable<T, C, L, E, SelectResultMode.ExactlyOne>>;
+  ): SelectFragment<FullSelectReturnTypeForTable<T, C, L, E, SelectResultMode.ExactlyOne>, T, SelectResultMode.ExactlyOne>;
 }
 
 /**
@@ -674,7 +765,7 @@ export interface NumericAggregateSignatures<Result extends number | null = numbe
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
     options?: SelectOptionsForTable<T, C, L, E, A>,
-  ): SQLFragment<Result>;
+  ): SelectFragment<Result, T, SelectResultMode.Numeric>;
 }
 
 /**
@@ -686,7 +777,7 @@ export interface NumericAggregateSignatures<Result extends number | null = numbe
  * @param options Options object. Useful keys may be: `columns`, `alias`.
  */
 export const count: NumericAggregateSignatures<number> = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric) as SQLFragment<number>;  // count is never null
+  return select(table, where, options, SelectResultMode.Numeric) as SelectFragment<number, any, SelectResultMode.Numeric>;  // count is never null
 };
 
 /**

@@ -257,7 +257,7 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
     noopResult?: any;
   }): SQLFragment<RunResult, Constraint> {
     const { literals = this.literals, expressions = this.expressions, ...overrideRest } = override ?? {};
-    const copy = new SQLFragment<RunResult, Constraint>(literals, expressions);
+    const copy = new (this.constructor as typeof SQLFragment)<RunResult, Constraint>(literals, expressions);
     return Object.assign(copy, {
       runResultTransform: this.runResultTransform,
       parentTable: this.parentTable,

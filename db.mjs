@@ -11,6 +11,7 @@ export const NotExactlyOneError = mod.NotExactlyOneError;
 export const Parameter = mod.Parameter;
 export const ParentColumn = mod.ParentColumn;
 export const SQLFragment = mod.SQLFragment;
+export const SelectFragment = mod.SelectFragment;
 export const SelectResultMode = mod.SelectResultMode;
 export const all = mod.all;
 export const avg = mod.avg;
