@@ -18,6 +18,7 @@ export interface Relation {
   name: string;
   type: 'table' | 'view' | 'fdw' | 'mview';
   insertable: boolean;
+  description: string | null;
 }
 
 export const relationsInSchema = async (schemaName: string, queryFn: (q: pg.QueryConfig) => Promise<pg.QueryResult<any>>): Promise<Relation[]> => {
@@ -28,7 +29,10 @@ export const relationsInSchema = async (schemaName: string, queryFn: (q: pg.Quer
       , lower(table_name) AS lname  -- using a case-insensitive sort, but you can't order by a function in a UNION query
       , CASE table_type WHEN 'VIEW' THEN 'view' WHEN 'FOREIGN' THEN 'fdw' ELSE 'table' END AS type
       , CASE WHEN is_insertable_into = 'YES' THEN true ELSE false END AS insertable
+      , pg_catalog.obj_description(c.oid, 'pg_class') AS description
       FROM information_schema.tables
+      LEFT JOIN pg_catalog.pg_namespace n ON n.nspname = table_schema
+      LEFT JOIN pg_catalog.pg_class c ON c.relname = table_name AND c.relnamespace = n.oid
       WHERE table_schema = $1 AND table_type != 'LOCAL TEMPORARY'
 
       UNION ALL
@@ -38,7 +42,10 @@ export const relationsInSchema = async (schemaName: string, queryFn: (q: pg.Quer
       , lower(matviewname) AS lname
       , 'mview'::text AS type
       , false AS insertable
+      , pg_catalog.obj_description(c.oid, 'pg_class') AS description
       FROM pg_catalog.pg_matviews
+      LEFT JOIN pg_catalog.pg_namespace n ON n.nspname = schemaname
+      LEFT JOIN pg_catalog.pg_class c ON c.relname = matviewname AND c.relnamespace = n.oid
       WHERE schemaname = $1
 
       ORDER BY lname, name
@@ -87,7 +94,7 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
         , d.description AS "description"
         FROM information_schema.columns AS c
         LEFT JOIN pg_catalog.pg_namespace ns ON ns.nspname = c.table_schema
-        LEFT JOIN pg_catalog.pg_class cl ON cl.relkind = 'r' AND cl.relname = c.table_name AND cl.relnamespace = ns.oid
+        LEFT JOIN pg_catalog.pg_class cl ON cl.relname = c.table_name AND cl.relnamespace = ns.oid
         LEFT JOIN pg_catalog.pg_description d ON d.objoid = cl.oid AND d.objsubid = c.ordinal_position
         WHERE c.table_name = $1 AND c.table_schema = $2
         ORDER BY "column"`,
@@ -227,7 +234,7 @@ export const definitionForRelationInSchema = async (
     friendlyRelType = friendlyRelTypes[rel.type],
     tableComment = config.schemaJSDoc ? `
 /**
- * **${commentContent(schemaPrefix + rel.name)}**
+ * **${commentContent(schemaPrefix + rel.name)}**${rel.description ? '\n *\n * ' + commentContent(rel.description) : ''}
  * - ${friendlyRelType} in database
  */` : ``,
     tableDef = `${tableComment}

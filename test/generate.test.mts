@@ -19,6 +19,7 @@ interface FakeDb {
   udtSchema?: string;  // the default is the table's schema for an enum, or otherwise pg_catalog
   domainName?: string;
   description?: string;
+  tableDescription?: string;
   defaultValue?: string;
   constraint?: string;
   enums?: Record<string, string[]>;  // in every schema in the config
@@ -29,7 +30,7 @@ const useFakeDb = (fake: FakeDb, config: Config = {}) => {
   const { table = 't', tables = [table], relationType = 'table', enums = {}, udtName = 'text' } = fake;
   const { enumsBySchema = Object.fromEntries(Object.keys(config.schemas ?? { public: {} }).map(schema => [schema, enums])) } = fake;
   const rowsForQuery = (text: string, values: string[] = []) => {
-    if (text.includes('information_schema.tables')) return tables.map(name => ({ schema: values[0], name, type: relationType, insertable: true }));
+    if (text.includes('information_schema.tables')) return tables.map(name => ({ schema: values[0], name, type: relationType, insertable: true, description: fake.tableDescription ?? null }));
     if (text.includes('pg_enum')) return Object.entries(enumsBySchema).flatMap(([schema, enums]) =>
       Object.entries(enums).flatMap(([name, labels]) => labels.map(value => ({ schema, name, value }))));
     if (text.includes('pg_constraint')) return [{ name: fake.constraint ?? 't_pkey' }];
@@ -167,6 +168,11 @@ for (const [configName, config] of Object.entries(configs)) describe(configName,
     test(`column comment ${name}`, async () => {
       assertOnlyTypes(await tsFor({ description: s }, config));
       assertOnlyTypes(await tsFor({ description: s, relationType: 'mview' }, config));
+    });
+
+    test(`table comment ${name}`, async () => {
+      assertOnlyTypes(await tsFor({ tableDescription: s }, config));
+      assertOnlyTypes(await tsFor({ tableDescription: s, relationType: 'view' }, config));
     });
 
     test(`column default ${name}`, async () => {

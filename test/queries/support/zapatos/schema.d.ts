@@ -181,6 +181,8 @@ declare module 'zapatos/schema' {
 
   /**
    * **authors**
+   *
+   * People who write books
    * - Table in database
    */
   export namespace authors {
@@ -2711,6 +2713,8 @@ declare module 'zapatos/schema' {
 
   /**
    * **matBooks**
+   *
+   * A materialized view
    * - Materialized view in database
    */
   export namespace matBooks {
@@ -3483,6 +3487,184 @@ declare module 'zapatos/schema' {
       id?: number | db.Parameter<number> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = 'paragraphs_pkey';
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **partition2026**
+   * - Table in database
+   */
+  export namespace partition2026 {
+    export type Table = 'partition2026';
+    export interface Selectable {
+      /**
+      * **partition2026.date**
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: Date;
+      /**
+      * **partition2026.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id: number | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **partition2026.date**
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: db.DateString;
+      /**
+      * **partition2026.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id: number | null;
+    }
+    export interface Whereable {
+      /**
+      * **partition2026.date**
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **partition2026.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **partition2026.date**
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment;
+      /**
+      * **partition2026.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **partition2026.date**
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment>;
+      /**
+      * **partition2026.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **partitioned**
+   *
+   * A partitioned table
+   * - Table in database
+   */
+  export namespace partitioned {
+    export type Table = 'partitioned';
+    export interface Selectable {
+      /**
+      * **partitioned.date**
+      *
+      * Column of a partitioned table
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: Date;
+      /**
+      * **partitioned.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id: number | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **partitioned.date**
+      *
+      * Column of a partitioned table
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: db.DateString;
+      /**
+      * **partitioned.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id: number | null;
+    }
+    export interface Whereable {
+      /**
+      * **partitioned.date**
+      *
+      * Column of a partitioned table
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **partitioned.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **partitioned.date**
+      *
+      * Column of a partitioned table
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment;
+      /**
+      * **partitioned.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **partitioned.date**
+      *
+      * Column of a partitioned table
+      * - `date` in database
+      * - `NOT NULL`, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment>;
+      /**
+      * **partitioned.id**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      id?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
     export type Column = keyof Selectable;
     export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
     export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
@@ -4808,6 +4990,8 @@ declare module 'zapatos/schema' {
 
   /**
    * **testview**
+   *
+   * A view
    * - View in database
    */
   export namespace testview {
@@ -4827,6 +5011,8 @@ declare module 'zapatos/schema' {
       isLiving: boolean | null;
       /**
       * **testview.name**
+      *
+      * Column of a view
       * - `text` in database
       * - Nullable, no default
       */
@@ -4847,6 +5033,8 @@ declare module 'zapatos/schema' {
       isLiving: boolean | null;
       /**
       * **testview.name**
+      *
+      * Column of a view
       * - `text` in database
       * - Nullable, no default
       */
@@ -4867,6 +5055,8 @@ declare module 'zapatos/schema' {
       isLiving?: boolean | db.Parameter<boolean> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, boolean | db.Parameter<boolean> | db.SQLFragment | db.ParentColumn>;
       /**
       * **testview.name**
+      *
+      * Column of a view
       * - `text` in database
       * - Nullable, no default
       */
@@ -4887,6 +5077,8 @@ declare module 'zapatos/schema' {
       isLiving?: boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment;
       /**
       * **testview.name**
+      *
+      * Column of a view
       * - `text` in database
       * - Nullable, no default
       */
@@ -4907,6 +5099,8 @@ declare module 'zapatos/schema' {
       isLiving?: boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **testview.name**
+      *
+      * Column of a view
       * - `text` in database
       * - Nullable, no default
       */
@@ -5418,6 +5612,8 @@ declare module 'zapatos/schema' {
 
   /**
    * **words**
+   *
+   * A foreign table
    * - Foreign table in database
    */
   export namespace words {
@@ -5425,6 +5621,8 @@ declare module 'zapatos/schema' {
     export interface Selectable {
       /**
       * **words.word**
+      *
+      * Column of a foreign table
       * - `text` in database
       * - `NOT NULL`, no default
       */
@@ -5433,6 +5631,8 @@ declare module 'zapatos/schema' {
     export interface JSONSelectable {
       /**
       * **words.word**
+      *
+      * Column of a foreign table
       * - `text` in database
       * - `NOT NULL`, no default
       */
@@ -5441,6 +5641,8 @@ declare module 'zapatos/schema' {
     export interface Whereable {
       /**
       * **words.word**
+      *
+      * Column of a foreign table
       * - `text` in database
       * - `NOT NULL`, no default
       */
@@ -5462,20 +5664,20 @@ declare module 'zapatos/schema' {
   /* --- aggregate types --- */
 
   export namespace public {  
-    export type Table = appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | db_.Table | dimensions.Table | domains.Table | emailAuthentication.Table | employees.Table | enumsFromElsewhere.Table | enumsMatView.Table | enumsView.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | uniqueness.Table | urls.Table | words.Table;
-    export type Selectable = appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | db_.Selectable | dimensions.Selectable | domains.Selectable | emailAuthentication.Selectable | employees.Selectable | enumsFromElsewhere.Selectable | enumsMatView.Selectable | enumsView.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | uniqueness.Selectable | urls.Selectable | words.Selectable;
-    export type JSONSelectable = appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | db_.JSONSelectable | dimensions.JSONSelectable | domains.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | enumsFromElsewhere.JSONSelectable | enumsMatView.JSONSelectable | enumsView.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | uniqueness.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
-    export type Whereable = appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | db_.Whereable | dimensions.Whereable | domains.Whereable | emailAuthentication.Whereable | employees.Whereable | enumsFromElsewhere.Whereable | enumsMatView.Whereable | enumsView.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | uniqueness.Whereable | urls.Whereable | words.Whereable;
-    export type Insertable = appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | db_.Insertable | dimensions.Insertable | domains.Insertable | emailAuthentication.Insertable | employees.Insertable | enumsFromElsewhere.Insertable | enumsMatView.Insertable | enumsView.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | uniqueness.Insertable | urls.Insertable | words.Insertable;
-    export type Updatable = appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | db_.Updatable | dimensions.Updatable | domains.Updatable | emailAuthentication.Updatable | employees.Updatable | enumsFromElsewhere.Updatable | enumsMatView.Updatable | enumsView.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | uniqueness.Updatable | urls.Updatable | words.Updatable;
-    export type UniqueIndex = appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | db_.UniqueIndex | dimensions.UniqueIndex | domains.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | enumsFromElsewhere.UniqueIndex | enumsMatView.UniqueIndex | enumsView.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | uniqueness.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
-    export type Column = appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | db_.Column | dimensions.Column | domains.Column | emailAuthentication.Column | employees.Column | enumsFromElsewhere.Column | enumsMatView.Column | enumsView.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | uniqueness.Column | urls.Column | words.Column;
+    export type Table = appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | db_.Table | dimensions.Table | domains.Table | emailAuthentication.Table | employees.Table | enumsFromElsewhere.Table | enumsMatView.Table | enumsView.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | partition2026.Table | partitioned.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | uniqueness.Table | urls.Table | words.Table;
+    export type Selectable = appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | db_.Selectable | dimensions.Selectable | domains.Selectable | emailAuthentication.Selectable | employees.Selectable | enumsFromElsewhere.Selectable | enumsMatView.Selectable | enumsView.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | partition2026.Selectable | partitioned.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | uniqueness.Selectable | urls.Selectable | words.Selectable;
+    export type JSONSelectable = appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | db_.JSONSelectable | dimensions.JSONSelectable | domains.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | enumsFromElsewhere.JSONSelectable | enumsMatView.JSONSelectable | enumsView.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | partition2026.JSONSelectable | partitioned.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | uniqueness.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
+    export type Whereable = appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | db_.Whereable | dimensions.Whereable | domains.Whereable | emailAuthentication.Whereable | employees.Whereable | enumsFromElsewhere.Whereable | enumsMatView.Whereable | enumsView.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | partition2026.Whereable | partitioned.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | uniqueness.Whereable | urls.Whereable | words.Whereable;
+    export type Insertable = appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | db_.Insertable | dimensions.Insertable | domains.Insertable | emailAuthentication.Insertable | employees.Insertable | enumsFromElsewhere.Insertable | enumsMatView.Insertable | enumsView.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | partition2026.Insertable | partitioned.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | uniqueness.Insertable | urls.Insertable | words.Insertable;
+    export type Updatable = appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | db_.Updatable | dimensions.Updatable | domains.Updatable | emailAuthentication.Updatable | employees.Updatable | enumsFromElsewhere.Updatable | enumsMatView.Updatable | enumsView.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | partition2026.Updatable | partitioned.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | uniqueness.Updatable | urls.Updatable | words.Updatable;
+    export type UniqueIndex = appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | db_.UniqueIndex | dimensions.UniqueIndex | domains.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | enumsFromElsewhere.UniqueIndex | enumsMatView.UniqueIndex | enumsView.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | partition2026.UniqueIndex | partitioned.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | uniqueness.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
+    export type Column = appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | db_.Column | dimensions.Column | domains.Column | emailAuthentication.Column | employees.Column | enumsFromElsewhere.Column | enumsMatView.Column | enumsView.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | partition2026.Column | partitioned.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | uniqueness.Column | urls.Column | words.Column;
   
-    export type AllBaseTables = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, uniqueness.Table, urls.Table];
+    export type AllBaseTables = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, uniqueness.Table, urls.Table];
     export type AllForeignTables = [words.Table];
     export type AllViews = [enumsView.Table, testview.Table, testviewnoins.Table];
     export type AllMaterializedViews = [enumsMatView.Table, matBooks.Table, matCustom.Table];
-    export type AllTablesAndViews = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, enumsMatView.Table, enumsView.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, uniqueness.Table, urls.Table, words.Table];
+    export type AllTablesAndViews = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, enumsMatView.Table, enumsView.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, uniqueness.Table, urls.Table, words.Table];
   }
 
 
@@ -5635,6 +5837,8 @@ declare module 'zapatos/schema' {
   
     /**
      * **extra.tableInOtherSchema**
+     *
+     * A table in another schema, src/**\/*.sql
      * - Table in database
      */
     export namespace tableInOtherSchema {
@@ -6829,6 +7033,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.Selectable;
     "orders": orders.Selectable;
     "paragraphs": paragraphs.Selectable;
+    "partition2026": partition2026.Selectable;
+    "partitioned": partitioned.Selectable;
     "photos": photos.Selectable;
     "products": products.Selectable;
     "stores": stores.Selectable;
@@ -6887,6 +7093,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.JSONSelectable;
     "orders": orders.JSONSelectable;
     "paragraphs": paragraphs.JSONSelectable;
+    "partition2026": partition2026.JSONSelectable;
+    "partitioned": partitioned.JSONSelectable;
     "photos": photos.JSONSelectable;
     "products": products.JSONSelectable;
     "stores": stores.JSONSelectable;
@@ -6945,6 +7153,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.Whereable;
     "orders": orders.Whereable;
     "paragraphs": paragraphs.Whereable;
+    "partition2026": partition2026.Whereable;
+    "partitioned": partitioned.Whereable;
     "photos": photos.Whereable;
     "products": products.Whereable;
     "stores": stores.Whereable;
@@ -7003,6 +7213,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.Insertable;
     "orders": orders.Insertable;
     "paragraphs": paragraphs.Insertable;
+    "partition2026": partition2026.Insertable;
+    "partitioned": partitioned.Insertable;
     "photos": photos.Insertable;
     "products": products.Insertable;
     "stores": stores.Insertable;
@@ -7061,6 +7273,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.Updatable;
     "orders": orders.Updatable;
     "paragraphs": paragraphs.Updatable;
+    "partition2026": partition2026.Updatable;
+    "partitioned": partitioned.Updatable;
     "photos": photos.Updatable;
     "products": products.Updatable;
     "stores": stores.Updatable;
@@ -7119,6 +7333,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.UniqueIndex;
     "orders": orders.UniqueIndex;
     "paragraphs": paragraphs.UniqueIndex;
+    "partition2026": partition2026.UniqueIndex;
+    "partitioned": partitioned.UniqueIndex;
     "photos": photos.UniqueIndex;
     "products": products.UniqueIndex;
     "stores": stores.UniqueIndex;
@@ -7177,6 +7393,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.Column;
     "orders": orders.Column;
     "paragraphs": paragraphs.Column;
+    "partition2026": partition2026.Column;
+    "partitioned": partitioned.Column;
     "photos": photos.Column;
     "products": products.Column;
     "stores": stores.Column;
@@ -7235,6 +7453,8 @@ declare module 'zapatos/schema' {
     "orderProducts": orderProducts.SQL;
     "orders": orders.SQL;
     "paragraphs": paragraphs.SQL;
+    "partition2026": partition2026.SQL;
+    "partitioned": partitioned.SQL;
     "photos": photos.SQL;
     "products": products.SQL;
     "stores": stores.SQL;

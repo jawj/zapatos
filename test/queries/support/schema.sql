@@ -400,3 +400,18 @@ CREATE UNIQUE INDEX "uniquenessPlainIdx" ON "uniqueness" ("nickname");
 CREATE INDEX "uniquenessSharedIdx" ON "uniqueness" ("last");
 CREATE TABLE "extra"."uniqueness" ( "last" TEXT, "first" TEXT CONSTRAINT "uniquenessExtra" UNIQUE );
 CREATE UNIQUE INDEX "uniquenessSharedIdx" ON "extra"."uniqueness" ("last");  -- same name as a non-unique index above
+
+-- comments on every kind of table and view
+
+CREATE TABLE "partitioned" ( "id" INT, "date" DATE NOT NULL ) PARTITION BY RANGE ("date");
+CREATE TABLE "partition2026" PARTITION OF "partitioned" FOR VALUES FROM ('2026-01-01') TO ('2027-01-01');
+
+COMMENT ON TABLE "authors" IS 'People who write books';
+COMMENT ON TABLE "partitioned" IS 'A partitioned table';
+COMMENT ON COLUMN "partitioned"."date" IS 'Column of a partitioned table';
+COMMENT ON VIEW "testview" IS 'A view';
+COMMENT ON COLUMN "testview"."name" IS 'Column of a view';
+COMMENT ON MATERIALIZED VIEW "matBooks" IS 'A materialized view';
+COMMENT ON FOREIGN TABLE "words" IS 'A foreign table';
+COMMENT ON COLUMN "words"."word" IS 'Column of a foreign table';
+COMMENT ON TABLE "extra"."tableInOtherSchema" IS 'A table in another schema, src/**/*.sql';
