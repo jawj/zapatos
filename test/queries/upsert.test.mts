@@ -31,7 +31,7 @@ describe('conflict targets', () => {
     assertResult(result, { ...transaction, $action: 'INSERT' });
     assertResult(await upsert(updated), { ...updated, $action: 'UPDATE' });
 
-    // @ts-expect-error -- a unique index on a different table
+    // @ts-expect-error -- a constraint on a different table
     db.upsert('appleTransactions', transaction, db.constraint('chat_pkey'));
   });
 
@@ -151,5 +151,39 @@ describe('updateValues', () => {
     const { lastSubmitted: _, ...first } = await upsert();
     assertResult(first, { id: 1000, url: 'http://mackerron.com', timesSubmitted: 1, $action: 'INSERT' });
     assertResult(await upsert(), { id: 1000, url: 'http://mackerron.com', timesSubmitted: 2, lastSubmitted, $action: 'UPDATE' });
+  });
+});
+
+describe('db.constraint accepts only what Postgres does', () => {
+  const row = { id: 1, email: 'a@b.c', first: 'A', last: 'B', code: 'C', nickname: 'D' };
+  beforeEach(() => db.insert('uniqueness', row).run(pool));
+
+  test('primary keys and unique constraints', async () => {
+    assertType<'uniqueness_pkey' | 'uniqueness_email_key' | 'uniquenessNames'>()('uniqueness_pkey' as s.uniqueness.UniqueIndex);
+    assertType<'uniquenessExtra'>()('uniquenessExtra' as s.extra.uniqueness.UniqueIndex);
+    assertType<never>()(undefined as never as s.testview.UniqueIndex);
+
+    for (const name of ['uniqueness_pkey', 'uniqueness_email_key', 'uniquenessNames'] as const) {
+      const result = await db.upsert('uniqueness', { ...row, code: name }, db.constraint(name)).run(pool);
+      assertResult(result, { ...row, code: name, $action: 'UPDATE' });
+    }
+  });
+
+  const upsertUsing = (constraint: db.Constraint<'uniqueness'>) => db.upsert('uniqueness', row, constraint).run(pool);
+
+  test("not a plain unique index, although its columns do work", async () => {
+    // @ts-expect-error
+    await assert.rejects(upsertUsing(db.constraint('uniquenessPlainIdx')), /constraint "uniquenessPlainIdx" for table "uniqueness" does not exist/);
+    assertResult(await db.upsert('uniqueness', row, 'nickname').run(pool), { ...row, $action: 'UPDATE' });
+  });
+
+  test('not a non-unique index with the same name as a unique one in another schema', async () => {
+    // @ts-expect-error
+    await assert.rejects(upsertUsing(db.constraint('uniquenessSharedIdx')), /constraint "uniquenessSharedIdx" for table "uniqueness" does not exist/);
+  });
+
+  test('not a deferrable constraint', async () => {
+    // @ts-expect-error
+    await assert.rejects(upsertUsing(db.constraint('uniquenessDeferrable')), /does not support deferrable unique constraints/);
   });
 });

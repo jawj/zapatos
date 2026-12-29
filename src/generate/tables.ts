@@ -203,17 +203,18 @@ export const definitionForRelationInSchema = async (
   });
 
   const
-    result = await queryFn({
+    // these are for use with ON CONFLICT ON CONSTRAINT, which doesn't accept unique indexes
+    // that aren't constraints, or constraints that are deferrable
+    { rows: uniqueConstraints } = await queryFn({
       text: `
-        SELECT DISTINCT i.indexname
-        FROM pg_catalog.pg_indexes i
-        JOIN pg_catalog.pg_class c ON c.relname = i.indexname
-        JOIN pg_catalog.pg_index idx ON idx.indexrelid = c.oid AND idx.indisunique
-        WHERE i.tablename = $1 AND i.schemaname = $2
-        ORDER BY i.indexname`,
+        SELECT con.conname AS "name"
+        FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class c ON c.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE c.relname = $1 AND n.nspname = $2 AND con.contype IN ('p', 'u') AND NOT con.condeferrable
+        ORDER BY con.conname`,
       values: [rel.name, schemaName]
-    }),
-    uniqueIndexes = result.rows;
+    });
 
   const
     schemaPrefix = schemaName === config.unprefixedSchema ? '' : `${schemaName}.`,
@@ -247,8 +248,8 @@ export namespace ${identifierFor(rel.name)} {
   export interface Updatable {
     ${updatables.length > 0 ? updatables.join('\n    ') : `[key: string]: never;`}
   }
-  export type UniqueIndex = ${uniqueIndexes.length > 0 ?
-        uniqueIndexes.map(ui => stringLiteral(ui.indexname)).join(' | ') :
+  export type UniqueIndex = ${uniqueConstraints.length > 0 ?
+        uniqueConstraints.map(({ name }) => stringLiteral(name)).join(' | ') :
         'never'};
   export type Column = keyof Selectable;
   export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;

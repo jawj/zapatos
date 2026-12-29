@@ -164,13 +164,15 @@ export const insert: InsertSignatures = function (
 /* === upsert === */
 
 /**
- * Wraps a unique index of the target table for use as the arbiter constraint
- * of an `upsert` shortcut query.
+ * Wraps the name of a primary key or unique constraint of the target table for
+ * use as the arbiter constraint of an `upsert` shortcut query.
  */
 export class Constraint<T extends Table> { constructor(public value: UniqueIndexForTable<T>) { } }
 /**
- * Returns a `Constraint` instance, wrapping a unique index of the target table
- * for use as the arbiter constraint of an `upsert` shortcut query.
+ * Returns a `Constraint` instance, wrapping the name of a primary key or unique
+ * constraint of the target table for use as the arbiter constraint of an
+ * `upsert` shortcut query. A plain unique index (made with `CREATE UNIQUE
+ * INDEX`) can't be used here: instead, pass its column(s) to `upsert`.
  */
 export function constraint<T extends Table>(x: UniqueIndexForTable<T>) { return new Constraint<T>(x); }
 

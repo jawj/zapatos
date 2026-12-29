@@ -384,3 +384,19 @@ CREATE TABLE "extra"."c"
 ( "size" "s" NOT NULL
 , "price" "price"
 );
+
+-- only some unique indexes can be used by db.constraint
+
+CREATE TABLE "uniqueness"
+( "id" SERIAL PRIMARY KEY
+, "email" TEXT UNIQUE
+, "first" TEXT
+, "last" TEXT
+, "code" TEXT CONSTRAINT "uniquenessDeferrable" UNIQUE DEFERRABLE
+, "nickname" TEXT
+, CONSTRAINT "uniquenessNames" UNIQUE ("first", "last")
+);
+CREATE UNIQUE INDEX "uniquenessPlainIdx" ON "uniqueness" ("nickname");
+CREATE INDEX "uniquenessSharedIdx" ON "uniqueness" ("last");
+CREATE TABLE "extra"."uniqueness" ( "last" TEXT, "first" TEXT CONSTRAINT "uniquenessExtra" UNIQUE );
+CREATE UNIQUE INDEX "uniquenessSharedIdx" ON "extra"."uniqueness" ("last");  -- same name as a non-unique index above

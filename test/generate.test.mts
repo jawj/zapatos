@@ -20,7 +20,7 @@ interface FakeDb {
   domainName?: string;
   description?: string;
   defaultValue?: string;
-  index?: string;
+  constraint?: string;
   enums?: Record<string, string[]>;  // in every schema in the config
   enumsBySchema?: Record<string, Record<string, string[]>>;
 }
@@ -32,7 +32,7 @@ const useFakeDb = (fake: FakeDb, config: Config = {}) => {
     if (text.includes('information_schema.tables')) return tables.map(name => ({ schema: values[0], name, type: relationType, insertable: true }));
     if (text.includes('pg_enum')) return Object.entries(enumsBySchema).flatMap(([schema, enums]) =>
       Object.entries(enums).flatMap(([name, labels]) => labels.map(value => ({ schema, name, value }))));
-    if (text.includes('pg_indexes')) return [{ indexname: fake.index ?? 't_pkey' }];
+    if (text.includes('pg_constraint')) return [{ name: fake.constraint ?? 't_pkey' }];
     if (text.includes('AS "column"')) return [{
       column: fake.column ?? 'a',
       isNullable: false,
@@ -149,8 +149,8 @@ for (const [configName, config] of Object.entries(configs)) describe(configName,
       assert.deepEqual(literalsIn(file, 'e'), [[s, 'other'], [s, 'other']]);
     });
 
-    test(`index name ${name}`, async () => {
-      const file = assertOnlyTypes(await tsFor({ index: s }, config));
+    test(`constraint name ${name}`, async () => {
+      const file = assertOnlyTypes(await tsFor({ constraint: s }, config));
       assert.deepEqual(literalsIn(file, 'UniqueIndex'), [[s]]);
     });
 
