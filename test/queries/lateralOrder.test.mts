@@ -130,6 +130,26 @@ describe('by a column of a single-row query', () => {
 });
 
 describe('by an aggregate', () => {
+  test('max of timestamps, sorted as times, not text', async () => {
+    const client = await pool.connect();
+    try {
+      // the clocks go back in between these, so the later one has the earlier local time
+      await client.query(`BEGIN; SET LOCAL timezone = 'Europe/London'`);
+      await db.insert('emailAuthentication', [
+        { email: 'early', lastFailedLogin: '2020-10-25T00:45:00+00:00' }, { email: 'late', lastFailedLogin: '2020-10-25T01:15:00+00:00' },
+      ]).run(client);
+      const result = await db.select('emailAuthentication', db.all, {
+        columns: ['email'],
+        lateral: { last: db.max('emailAuthentication', { email: db.parent('email') }, { alias: 'self', columns: ['lastFailedLogin'] }) },
+        order: { lateral: 'last', direction: 'ASC' },
+      }).run(client);
+      assertResult(result, [{ email: 'early', last: '2020-10-25T01:45:00+01:00' }, { email: 'late', last: '2020-10-25T01:15:00+00:00' }]);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
+
   test('count', async () => {
     const result = await db.select('authors', db.all, { columns, lateral: { bookCount }, order: [{ lateral: 'bookCount', direction: 'DESC' }, byId] }).run(pool);
     assertType<{ id: number; bookCount: number }[]>()(result);

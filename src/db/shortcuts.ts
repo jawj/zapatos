@@ -435,8 +435,11 @@ export class SelectFragment<RunResult, T extends Table, M extends SelectResultMo
   // this exists only in the type, and isn't optional because then any `SQLFragment` would match
   protected declare readonly source: { table: T; mode: M };
 
-  /** Is the output a single number? */
-  isNumeric = false;
+  /** Is the output a single aggregate value? */
+  isAggregate = false;
+
+  /** For `min` and `max`, an equivalent query to use when nested, whose output isn't yet converted to JSON */
+  nestedQuery: SQLFragment<any> | undefined = undefined;
 
   /** For single-row queries, regenerates the query with additional output columns */
   withOutputs: ((outputs: OutputColumn[]) => SQLFragment<any>) | undefined = undefined;
@@ -444,7 +447,8 @@ export class SelectFragment<RunResult, T extends Table, M extends SelectResultMo
   copy(override?: Parameters<SQLFragment['copy']>[0]): SelectFragment<RunResult, T, M> {
     const copy = super.copy(override) as SelectFragment<RunResult, T, M>;
     if (!override?.literals && !override?.expressions) {  // if the SQL is replaced, these no longer apply
-      copy.isNumeric = this.isNumeric;
+      copy.isAggregate = this.isAggregate;
+      copy.nestedQuery = this.nestedQuery;
       copy.withOutputs = this.withOutputs;
     }
     return copy;
@@ -460,7 +464,7 @@ interface LateralOrderSpec<K> {
 type LateralOrderSpecForFragment<K, F> =
   F extends SelectFragment<any, infer T, infer M> ?
   M extends SelectResultMode.One | SelectResultMode.ExactlyOne ? LateralOrderSpec<K> & { by: ColumnForTable<T> } :
-  M extends SelectResultMode.Numeric ? LateralOrderSpec<K> & { by?: never } :
+  M extends SelectResultMode.Numeric | SelectResultMode.Value ? LateralOrderSpec<K> & { by?: never } :
   never : never;
 
 export type OrderSpecForLateral<L> =
@@ -508,7 +512,7 @@ type SelectReturnTypeForTable<
     L extends SQLFragment<any> ? RunResultForSQLFragment<L> :
     never);
 
-export enum SelectResultMode { Many, One, ExactlyOne, Numeric }
+export enum SelectResultMode { Many, One, ExactlyOne, Numeric, Value }
 
 export type FullSelectReturnTypeForTable<
   T extends Table,
@@ -522,6 +526,7 @@ export type FullSelectReturnTypeForTable<
     [SelectResultMode.ExactlyOne]: SelectReturnTypeForTable<T, C, L, E>;
     [SelectResultMode.One]: SelectReturnTypeForTable<T, C, L, E> | undefined;
     [SelectResultMode.Numeric]: number | null;
+    [SelectResultMode.Value]: C extends readonly (infer K)[] ? JSONSelectableForTable<T>[K & keyof JSONSelectableForTable<T>] | null : never;
   }[M];
 
 export interface SelectSignatures {
@@ -564,8 +569,8 @@ function SQLForLateralOrder(
 
   if (query === undefined) throw new Error(`Can't order by lateral query '${key}': there is no such query`);
 
-  if (query instanceof SelectFragment && query.isNumeric) {
-    if (by !== undefined) throw new Error(`Can't order by a column of lateral query '${key}': it returns a single number, so omit 'by'`);
+  if (query instanceof SelectFragment && query.isAggregate) {
+    if (by !== undefined) throw new Error(`Can't order by a column of lateral query '${key}': it returns a single value, so omit 'by'`);
     return sql`${lateralName}.zapatos_result`;
   }
 
@@ -620,10 +625,10 @@ export const select: SelectSignatures = function (
 ) {
 
   if (!/^[a-z_][a-z0-9_]*$/i.test(aggregate)) throw new Error(`Invalid aggregate function name: '${aggregate}'`);
-  if (mode === SelectResultMode.Numeric && options.columns?.length === 0) throw new Error(`The \`columns\` option for \`${aggregate}\` must not be empty`);
 
   const
     isEmpty = (x: unknown) => Array.isArray(x) && x.length === 0,  // empty arrays for some options have no effect
+    isAggregate = mode === SelectResultMode.Numeric || mode === SelectResultMode.Value,
     limit1 = mode === SelectResultMode.One || mode === SelectResultMode.ExactlyOne,
     allOptions = limit1 ? { ...options, limit: 1 } : options,
     alias = allOptions.alias || table,
@@ -635,11 +640,11 @@ export const select: SelectSignatures = function (
     distinctSQL = !distinct || isEmpty(distinct) ? [] : sql` DISTINCT${distinct instanceof SQLFragment || typeof distinct === 'string' ? sql` ON (${distinct})` :
       Array.isArray(distinct) ? sql` ON (${cols(distinct)})` : []}`,
     colsSQL = lateral instanceof SQLFragment ? [] :
-      mode === SelectResultMode.Numeric ?
+      isAggregate ?
         (columns ? sql`${raw(aggregate)}(${cols(columns)})` : sql`${raw(aggregate)}(*)`) :
         SQLForColumnsOfTable(columns, alias as Table),
-    colsExtraSQL = lateral instanceof SQLFragment || mode === SelectResultMode.Numeric ? [] : SQLForExtras(extras),
-    colsLateralSQL = lateral === undefined || mode === SelectResultMode.Numeric ? [] :
+    colsExtraSQL = lateral instanceof SQLFragment || isAggregate ? [] : SQLForExtras(extras),
+    colsLateralSQL = lateral === undefined || isAggregate ? [] :
       lateral instanceof SQLFragment ? sql`"lateral_passthru".zapatos_result` :
         sql` || ${SQLForJSONObject(Object.keys(lateral).sort(), k => sql`${raw(quoteIdentifier(`lateral_${k}`))}.zapatos_result`)}`,
     allColsSQL = sql`${colsSQL}${colsExtraSQL}${colsLateralSQL}`,
@@ -673,20 +678,25 @@ export const select: SelectSignatures = function (
         Object.keys(lateral).sort().map(k => {
           /// enables `parent('column')` in subquery's Whereables
           const
+            query = lateral[k],
             outputs = lateralOutputs[k],
-            unparentedSubQ = outputs ? (lateral[k] as SelectFragment<any, any, any>).withOutputs!(outputs) : lateral[k],
+            unparentedSubQ = !(query instanceof SelectFragment) ? query :
+              outputs ? query.withOutputs!(outputs) : query.nestedQuery ?? query,
             subQ = unparentedSubQ.copy({ parentTable: alias });
           return sql` LEFT JOIN LATERAL (${subQ}) AS ${raw(quoteIdentifier(`lateral_${k}`))} ON true`;
         });
 
   const
-    rowsQueryWithOutputs = (outputs: SQL) => sql<SQL, any>`SELECT${distinctSQL} ${allColsSQL} AS zapatos_result${outputs} FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
-    rowsQuery = rowsQueryWithOutputs([]),
+    rowsQueryWithOutputs = (outputs: SQL, resultSQL: SQL = allColsSQL) => sql<SQL, any>`SELECT${distinctSQL} ${resultSQL} AS zapatos_result${outputs} FROM ${table}${tableAliasSQL}${lateralSQL}${whereSQL}${groupBySQL}${havingSQL}${orderSQL}${limitSQL}${offsetSQL}${lockSQL}`,
+    // min and max can be of any type, so we convert to JSON to get the same values as from other shortcuts
+    rowsQuery = rowsQueryWithOutputs([], mode === SelectResultMode.Value ? sql`to_jsonb(${allColsSQL})` : allColsSQL),
     query = new SelectFragment<any, any, any>(['', ''], [mode !== SelectResultMode.Many ? rowsQuery :
       // we need the aggregate to sit in a sub-SELECT in order to keep ORDER and LIMIT working as usual
       sql<SQL, any>`SELECT coalesce(jsonb_agg(zapatos_result), '[]') AS zapatos_result FROM (${rowsQuery}) AS ${raw(quoteIdentifier(`sq_${alias}`))}`]);
 
-  query.isNumeric = mode === SelectResultMode.Numeric;
+  query.isAggregate = isAggregate;
+  // when nested, the value is converted to JSON by the enclosing query, and until then it's more useful (e.g. for sorting) as it is
+  if (mode === SelectResultMode.Value) query.nestedQuery = rowsQueryWithOutputs([]);
   if (limit1) query.withOutputs = outputs => rowsQueryWithOutputs(outputs.map(({ column, name }) => sql`, ${alias}.${column} AS ${raw(name)}`));
 
   query.runResultTransform =
@@ -703,7 +713,7 @@ export const select: SelectSignatures = function (
           if (result === undefined) throw new NotExactlyOneError(query, 'One result expected but none returned (hint: check `.query.compile()` on this Error)');
           return result;
         } :
-        // SelectResultMode.One or SelectResultMode.Many
+        // SelectResultMode.One, SelectResultMode.Many or SelectResultMode.Value
         (qr) => qr.rows[0]?.zapatos_result;
 
   return query;
@@ -781,18 +791,75 @@ export const selectExactlyOne: SelectExactlyOneSignatures = function (table, whe
 
 /* === count, sum, avg === */
 
-export interface NumericAggregateSignatures<Result extends number | null = number | null> {
-  <
-    T extends Table,
-    C extends ColumnsOption<T>,
-    L extends LateralOption<C, E>,
-    E extends ExtrasOption<T>,
-    A extends string,
-  >(
+export interface CountOptionsForTable<T extends Table> {
+  columns?: readonly [ColumnForTable<T>];
+  alias?: string;
+  lateral?: SQLFragmentMap;
+}
+
+export interface AggregateOptionsForTable<T extends Table> extends CountOptionsForTable<T> {
+  columns: readonly [ColumnForTable<T>];
+}
+
+/** The columns of a table that are numbers (which may be null) in the results of `select` */
+export type NumberColumnForTable<T extends Table> = {
+  [K in ColumnForTable<T>]: [Extract<JSONSelectableForTable<T>[K & keyof JSONSelectableForTable<T>], number>] extends [never] ? never : K
+}[ColumnForTable<T>];
+
+export interface CountSignatures {
+  <T extends Table>(
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
-    options?: SelectOptionsForTable<T, C, L, E, A>,
-  ): SelectFragment<Result, T, SelectResultMode.Numeric>;
+    options?: CountOptionsForTable<T>,
+  ): SelectFragment<number, T, SelectResultMode.Numeric>;
+}
+
+export interface NumericAggregateSignatures {
+  <T extends Table>(
+    table: T,
+    where: WhereableForTable<T> | SQLFragment<any> | AllType,
+    options: AggregateOptionsForTable<T> & { columns: readonly [NumberColumnForTable<T>] },
+  ): SelectFragment<number | null, T, SelectResultMode.Numeric>;
+}
+
+export interface ValueAggregateSignatures {
+  <T extends Table, C extends ColumnForTable<T>>(
+    table: T,
+    where: WhereableForTable<T> | SQLFragment<any> | AllType,
+    options: AggregateOptionsForTable<T> & { columns: readonly [C] },
+  ): SelectFragment<JSONSelectableForTable<T>[C & keyof JSONSelectableForTable<T>] | null, T, SelectResultMode.Value>;
+}
+
+const aggregateOptionNames = ['columns', 'alias', 'lateral'];
+
+/**
+ * Generates a query for one of the aggregates below. The options are checked here as well as by the
+ * types because, for example, a `limit` would be applied after aggregating, and thus have no effect.
+ */
+function selectAggregate(
+  aggregate: string,
+  table: Table,
+  where: Whereable | SQLFragment<any> | AllType,
+  options: CountOptionsForTable<Table> = {},
+  mode: SelectResultMode = SelectResultMode.Numeric,
+): SelectFragment<any, any, any> {
+
+  for (const [name, value] of Object.entries(options)) {
+    if (value !== undefined && !aggregateOptionNames.includes(name)) throw new Error(`The \`${name}\` option can't be used with \`${aggregate}\``);
+  }
+
+  // a single query's result would be passed through in place of our own output, leaving nothing to aggregate
+  if (options.lateral instanceof SQLFragment) throw new Error(`The \`lateral\` option for \`${aggregate}\` must be an object of queries, not a single query`);
+
+  const columnCount = options.columns?.length;
+  if (aggregate === 'count') {
+    if (columnCount !== undefined && columnCount !== 1) throw new Error(`If \`columns\` is given, \`count\` needs exactly one column, but got ${columnCount}`);
+
+  } else {
+    if (columnCount !== 1) throw new Error(`\`${aggregate}\` needs exactly one column, but got ${columnCount ?? 0} (hint: use the \`columns\` option)`);
+  }
+
+  return select(table, where, options, mode, aggregate);
 }
 
 /**
@@ -801,10 +868,11 @@ export interface NumericAggregateSignatures<Result extends number | null = numbe
  * @param table The table to count from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be counted,
  * or `all`
- * @param options Options object. Useful keys may be: `columns`, `alias`.
+ * @param options Options object. Keys (all optional) are: `columns` — an array of
+ * one column, whose non-null values are counted; `alias`; and `lateral`
  */
-export const count: NumericAggregateSignatures<number> = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric) as SelectFragment<number, any, SelectResultMode.Numeric>;  // count is never null
+export const count: CountSignatures = function (table, where, options?) {
+  return selectAggregate('count', table, where, options);
 };
 
 /**
@@ -814,10 +882,11 @@ export const count: NumericAggregateSignatures<number> = function (table, where,
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Useful keys may be: `columns`, `alias`.
+ * @param options Options object. Keys are: `columns` — an array of the one column
+ * to aggregate; and, optionally, `alias` and `lateral`
  */
-export const sum: NumericAggregateSignatures = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric, 'sum');
+export const sum: NumericAggregateSignatures = function (table, where, options) {
+  return selectAggregate('sum', table, where, options);
 };
 
 /**
@@ -828,36 +897,41 @@ export const sum: NumericAggregateSignatures = function (table, where, options?)
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Useful keys may be: `columns`, `alias`.
+ * @param options Options object. Keys are: `columns` — an array of the one column
+ * to aggregate; and, optionally, `alias` and `lateral`
  */
-export const avg: NumericAggregateSignatures = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric, 'avg');
+export const avg: NumericAggregateSignatures = function (table, where, options) {
+  return selectAggregate('avg', table, where, options);
 };
 
 /**
  * Generate a `SELECT` query `SQLFragment` that returns a minimum via the `min`
  * aggregate function, or `null` if there are no (non-null) values to aggregate.
+ * The value has the same type as the column does in the results of `select`.
  * This can be nested in other `select`/`selectOne` queries
  * using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be 
  * aggregated, or `all`
- * @param options Options object. Useful keys may be: `columns`, `alias`.
+ * @param options Options object. Keys are: `columns` — an array of the one column
+ * to aggregate; and, optionally, `alias` and `lateral`
  */
-export const min: NumericAggregateSignatures = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric, 'min');
+export const min: ValueAggregateSignatures = function (table, where, options) {
+  return selectAggregate('min', table, where, options, SelectResultMode.Value);
 };
 
 /**
  * Generate a `SELECT` query `SQLFragment` that returns a maximum via the `max`
  * aggregate function, or `null` if there are no (non-null) values to aggregate.
+ * The value has the same type as the column does in the results of `select`.
  * This can be nested in other `select`/`selectOne` queries
  * using their `lateral` option.
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Useful keys may be: `columns`, `alias`.
+ * @param options Options object. Keys are: `columns` — an array of the one column
+ * to aggregate; and, optionally, `alias` and `lateral`
  */
-export const max: NumericAggregateSignatures = function (table, where, options?) {
-  return select(table, where, options, SelectResultMode.Numeric, 'max');
+export const max: ValueAggregateSignatures = function (table, where, options) {
+  return selectAggregate('max', table, where, options, SelectResultMode.Value);
 };
