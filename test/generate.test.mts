@@ -264,7 +264,6 @@ describe('placeholders for custom types and domains', () => {
     ['jsonb', 'db.JSONValue', dbImport],
     ['_jsonb', 'db.JSONValue[]', dbImport],
     ['mood', 's.mood', schemaImport],
-    ['_mood', 's.mood[]', schemaImport],
     ['my-enum', 's.my_enum', schemaImport],
   ];
 
@@ -281,7 +280,12 @@ describe('placeholders for custom types and domains', () => {
     ['timestamp', 'Date', 'db.TimestampString', 'db.TimestampString | Date'],
     ['timestamptz', 'Date', 'db.TimestampTzString', 'db.TimestampTzString | Date'],
     ['bytea', 'Buffer', 'db.ByteArrayString', 'db.ByteArrayString | Buffer'],
-    ['_numeric', 'db.NumericString[]', 'number[]', '(number | db.NumericString)[]'],
+    ['_int8', 'db.Int8String[]', 'number[]', '(number | db.Int8String | bigint)[]'],
+    ['_numeric', 'number[]', 'number[]', '(number | db.NumericString)[]'],
+    ['interval', 'db.PostgresInterval', 'string', 'string | db.PostgresInterval'],
+    ['_interval', 'db.PostgresInterval[]', 'string[]', '(string | db.PostgresInterval)[]'],
+    ['oid', 'number', 'string', 'number | string'],
+    ['_daterange', 'string', 'db.DateRangeString[]', 'db.DateRangeString[]'],
   ];
 
   for (const [udtName, ...types] of casesByContext) test(`domain over ${udtName}, by context`, async () => {
@@ -311,12 +315,18 @@ describe('placeholders for custom types and domains', () => {
     });
   });
 
+  const arrayOfMood = 'db.TypeByContext<{\n    Selectable: string;  // from manual queries\n    JSONSelectable: s.mood[];  // from shortcuts\n    Input: s.mood[];  // to INSERT, UPDATE or WHERE\n  }>';
+
+  test('domain over an array of enums', async () => {
+    assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName: '_mood', enums })), { imports: [dbImport, schemaImport], types: [arrayOfMood] });
+  });
+
   test('domain over an enum in a prefixed schema', async () => {
     const schemas = { 'my-schema': { include: '*' as const, exclude: [] } };
     assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName: 'mood', enums }, { schemas })),
       { imports: [schemaImport], types: ['s.my_schema.mood'] });
     assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName: '_mood', enums }, { schemas, unprefixedSchema: 'my-schema' })),
-      { imports: [schemaImport], types: ['s.mood[]'] });
+      { imports: [dbImport, schemaImport], types: [arrayOfMood] });
   });
 });
 
@@ -331,12 +341,12 @@ describe('enums are looked up by schema as well as name', () => {
     hidden2: { secret: ['z'] },
   };
 
-  // the type of table t's column in the given schema, and any custom types' declarations
+  // the JSONSelectable type of table t's column in the given schema, and any custom types' declarations
   const typesFor = async (tableSchema: string, udtSchema: string, udtName: string, fake: FakeDb = {}) => {
     useFakeDb({ enumsBySchema, udtSchema, udtName, ...fake }, config);
     const { ts: source, customTypeSourceFiles } = await tsForConfig(finaliseConfig({ warningListener: false, ...config }), () => { });
     assertOnlyTypes(source);
-    const types = [...source.matchAll(/interface Selectable \{[^]*?\n +a: (.*);/g)].map(m => m[1]);
+    const types = [...source.matchAll(/interface JSONSelectable \{[^]*?\n +a: (.*);/g)].map(m => m[1]);
     assert.equal(types.length, 3);
     return {
       type: types[Object.keys(config.schemas!).indexOf(tableSchema)],
@@ -347,6 +357,16 @@ describe('enums are looked up by schema as well as name', () => {
       }),
     };
   };
+
+  // pg doesn't parse arrays of enums, so they're strings in manual queries
+  const byContext = (name: string, arrayType: string) => [
+    '// replace with your custom types or interfaces as desired',
+    `export type ${name} = db.TypeByContext<{`,
+    'Selectable: string;  // from manual queries',
+    `JSONSelectable: ${arrayType};  // from shortcuts`,
+    `Input: ${arrayType};  // to INSERT, UPDATE or WHERE`,
+    '}>;',
+  ];
 
   const cases: [description: string, tableSchema: string, udtSchema: string, udtName: string, type: string][] = [
     ['same schema', 'shared', 'shared', 'mood', 'mood'],
@@ -368,7 +388,7 @@ describe('enums are looked up by schema as well as name', () => {
   });
 
   test('built-in types are unaffected by enums with the same name', async () => {
-    assert.deepEqual(await typesFor('public', 'pg_catalog', 'date'), { type: 'Date', importsSelf: false, custom: [] });
+    assert.deepEqual(await typesFor('public', 'pg_catalog', 'date'), { type: 'db.DateString', importsSelf: false, custom: [] });
   });
 
   test('comments that mention s have no effect', async () => {
@@ -385,11 +405,12 @@ describe('enums are looked up by schema as well as name', () => {
 
   test('domains', async () => {
     assert.deepEqual(await typesFor('public', 'shared', '_status', { domainName: 'd' }), {
-      type: `db.InContext<c.PgD, 'Selectable'>`,
+      type: `db.InContext<c.PgD, 'JSONSelectable'>`,
       importsSelf: false,
       custom: [[
+        `import type * as db from 'zapatos/db';`,
         `import type * as s from 'zapatos/schema';`,
-        `export type PgD = s.shared.status[];  // replace with your custom type or interface as desired`,
+        ...byContext('PgD', 's.shared.status[]'),
       ]],
     });
   });
@@ -399,12 +420,12 @@ describe('enums are looked up by schema as well as name', () => {
 
     test('the placeholder has its values', async () => {
       assert.deepEqual(await typesFor('public', 'hidden', 'secret'), {
-        type: `db.InContext<c.PgSecret, 'Selectable'>`,
+        type: `db.InContext<c.PgSecret, 'JSONSelectable'>`,
         importsSelf: false,
         custom: [[`export type PgSecret = 'it\\'s' | 'a s.b';  ${comment}`]],
       });
-      assert.deepEqual((await typesFor('public', 'hidden', '_secret')).custom, [[`export type Pg_secret = ('it\\'s' | 'a s.b')[];  ${comment}`]]);
-      assert.deepEqual((await typesFor('public', 'hidden', '_single')).custom, [[`export type Pg_single = 'one'[];  ${comment}`]]);
+      assert.deepEqual((await typesFor('public', 'hidden', '_secret')).custom, [[`import type * as db from 'zapatos/db';`, ...byContext('Pg_secret', `('it\\'s' | 'a s.b')[]`)]]);
+      assert.deepEqual((await typesFor('public', 'hidden', '_single')).custom, [[`import type * as db from 'zapatos/db';`, ...byContext('Pg_single', `'one'[]`)]]);
     });
 
     test('an enum with the same name in the config is not used instead', async () => {
@@ -516,7 +537,7 @@ describe('names of tables, enums and schemas', () => {
         const file = assertOnlyTypes(source);
         assert.ok(namesIn(file).includes(identifier));
         assert.deepEqual(namesIn(file, 'every'), [identifier]);
-        return source.match(/interface Selectable \{[^]*?\n +a: (.*);/)?.[1];
+        return source.match(/interface JSONSelectable \{[^]*?\n +a: (.*);/)?.[1];
       };
       assert.equal(await column(name), identifier);
       assert.equal(await column(`_${name}`), `${identifier}[]`);

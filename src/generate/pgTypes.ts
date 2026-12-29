@@ -64,7 +64,10 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
     case "tstzrange":  // ditto
     case "daterange":  // ditto
       return 'db.DateRangeString';
-    case 'interval':  // format depends on IntervalStyle, hence only string-typed
+    case 'interval':  // string format depends on IntervalStyle, hence only string-typed
+      return context === 'JSONSelectable' ? 'string' :
+        context === 'Selectable' ? 'db.PostgresInterval' :
+          'string | db.PostgresInterval';
     case 'bpchar':
     case 'char':
     case 'varchar':
@@ -78,8 +81,11 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
     case 'int4':
     case 'float4':
     case 'float8':
-    case 'oid':
       return 'number';
+    case 'oid':  // Postgres converts these to JSON as strings
+      return context === 'JSONSelectable' ? 'string' :
+        context === 'Selectable' ? 'number' :
+          'number | string';
     case 'bool':
       return 'boolean';
     case 'json':
@@ -90,19 +96,35 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
   }
 };
 
-export const tsTypeForPgType = (pgSchema: string, pgType: string, enumType: EnumTypeFn, context: TypeContext, config: CompleteConfig) => {
-  // enums come first, because they can have the same name as a built-in type
-  const typeFor = (name: string) => enumType(pgSchema, name) ?? baseTsTypeForBasePgType(name, context, config);
+// arrays that `pg` doesn't parse, and so returns as strings such as '{a,b}' (the same is true of any enum)
+const unparsedArrays = new Set(['char', 'citext', 'name', 'int4range', 'int8range', 'tsrange', 'tstzrange', 'daterange']);
 
+const tsTypeForArrayFromPg = (elementPgType: string, elementTsType: string, isEnum: boolean) =>
+  isEnum || unparsedArrays.has(elementPgType) ? 'string' :
+    elementPgType === 'numeric' ? 'number[]' :  // unlike a single `numeric`, which `pg` leaves as a string
+      arrayOf(elementTsType);
+
+const arrayOf = (tsType: string) => tsType.includes(' | ') ? `(${tsType})[]` : `${tsType}[]`;
+
+export const tsTypeForPgType = (pgSchema: string, pgType: string, enumType: EnumTypeFn, context: TypeContext, config: CompleteConfig) => {
   // basic and enum types (enum names can begin with an underscore even if not an array)
-  const baseTsType = typeFor(pgType);
-  if (baseTsType !== null) return baseTsType;
+  // note: enums come first, because they can have the same name as a built-in type
+  const tsType = enumType(pgSchema, pgType) ?? baseTsTypeForBasePgType(pgType, context, config);
+  if (tsType !== null) return tsType;
 
   // arrays of basic and enum types: pg prefixes these with underscore (_)
   // see https://www.postgresql.org/docs/current/sql-createtype.html#id-1.9.3.94.5.9
   if (pgType.charAt(0) === '_') {
-    const arrayTsType = typeFor(pgType.slice(1));
-    if (arrayTsType !== null) return arrayTsType.includes(' | ') ? `(${arrayTsType})[]` : `${arrayTsType}[]`;
+    const
+      elementPgType = pgType.slice(1),
+      enumTsType = enumType(pgSchema, elementPgType),
+      elementTsType = enumTsType ?? baseTsTypeForBasePgType(elementPgType, context, config);
+
+    if (elementTsType !== null) {
+      return context === 'Selectable' ?
+        tsTypeForArrayFromPg(elementPgType, elementTsType, enumTsType !== null) :
+        arrayOf(elementTsType);
+    }
   }
 
   return 'any';

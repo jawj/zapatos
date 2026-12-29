@@ -131,3 +131,22 @@ export const toString: ToString = function (d: Date | null, stringTypeTz: 'times
 
   return `${year}-${month}-${day}T${hour}:${min}:${sec}.${ms}`;
 };
+
+/**
+ * What `pg` returns for an `interval` in a manual query. Any part that's zero
+ * is missing. You can also use one of these as a value in an `INSERT`, `UPDATE`
+ * or `WHERE`.
+ *
+ * (In the results of a shortcut query, an `interval` is a plain `string`).
+ */
+export interface PostgresInterval {
+  years?: number;
+  months?: number;
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
+  milliseconds?: number;
+  toPostgres(): string;
+  toISO(): string;
+}

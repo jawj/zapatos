@@ -415,3 +415,77 @@ COMMENT ON MATERIALIZED VIEW "matBooks" IS 'A materialized view';
 COMMENT ON FOREIGN TABLE "words" IS 'A foreign table';
 COMMENT ON COLUMN "words"."word" IS 'Column of a foreign table';
 COMMENT ON TABLE "extra"."tableInOtherSchema" IS 'A table in another schema, src/**/*.sql';
+
+-- every type that Zapatos knows, and arrays of them
+
+CREATE EXTENSION citext;
+CREATE TABLE "allTypes"
+( "money" money
+, "int8" int8
+, "numeric" numeric
+, "bytea" bytea
+, "date" date
+, "timestamp" timestamp
+, "timestamptz" timestamptz
+, "time" time
+, "timetz" timetz
+, "int4range" int4range
+, "int8range" int8range
+, "numrange" numrange
+, "tsrange" tsrange
+, "tstzrange" tstzrange
+, "daterange" daterange
+, "interval" interval
+, "bpchar" bpchar
+, "varchar" varchar
+, "text" text
+, "citext" citext
+, "uuid" uuid
+, "inet" inet
+, "name" name
+, "int2" int2
+, "int4" int4
+, "float4" float4
+, "float8" float8
+, "oid" oid
+, "bool" bool
+, "json" json
+, "jsonb" jsonb
+, "char" "char"
+, "enum" "extra"."mood"
+);
+CREATE TABLE "allArrays"
+( "money" money[]
+, "int8" int8[]
+, "numeric" numeric[]
+, "bytea" bytea[]
+, "date" date[]
+, "timestamp" timestamp[]
+, "timestamptz" timestamptz[]
+, "time" time[]
+, "timetz" timetz[]
+, "int4range" int4range[]
+, "int8range" int8range[]
+, "numrange" numrange[]
+, "tsrange" tsrange[]
+, "tstzrange" tstzrange[]
+, "daterange" daterange[]
+, "interval" interval[]
+, "bpchar" bpchar[]
+, "varchar" varchar[]
+, "text" text[]
+, "citext" citext[]
+, "uuid" uuid[]
+, "inet" inet[]
+, "name" name[]
+, "int2" int2[]
+, "int4" int4[]
+, "float4" float4[]
+, "float8" float8[]
+, "oid" oid[]
+, "bool" bool[]
+, "json" json[]
+, "jsonb" jsonb[]
+, "char" "char"[]
+, "enum" "extra"."mood"[]
+);

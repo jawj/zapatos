@@ -37,6 +37,2032 @@ declare module 'zapatos/schema' {
   /* --- tables --- */
 
   /**
+   * **allArrays**
+   * - Table in database
+   */
+  export namespace allArrays {
+    export type Table = 'allArrays';
+    export interface Selectable {
+      /**
+      * **allArrays.bool**
+      * - `_bool` in database
+      * - Nullable, no default
+      */
+      bool: boolean[] | null;
+      /**
+      * **allArrays.bpchar**
+      * - `_bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar: string[] | null;
+      /**
+      * **allArrays.bytea**
+      * - `_bytea` in database
+      * - Nullable, no default
+      */
+      bytea: Buffer[] | null;
+      /**
+      * **allArrays.char**
+      * - `_char` in database
+      * - Nullable, no default
+      */
+      char: string | null;
+      /**
+      * **allArrays.citext**
+      * - `_citext` in database
+      * - Nullable, no default
+      */
+      citext: string | null;
+      /**
+      * **allArrays.date**
+      * - `_date` in database
+      * - Nullable, no default
+      */
+      date: Date[] | null;
+      /**
+      * **allArrays.daterange**
+      * - `_daterange` in database
+      * - Nullable, no default
+      */
+      daterange: string | null;
+      /**
+      * **allArrays.enum**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      enum: string | null;
+      /**
+      * **allArrays.float4**
+      * - `_float4` in database
+      * - Nullable, no default
+      */
+      float4: number[] | null;
+      /**
+      * **allArrays.float8**
+      * - `_float8` in database
+      * - Nullable, no default
+      */
+      float8: number[] | null;
+      /**
+      * **allArrays.inet**
+      * - `_inet` in database
+      * - Nullable, no default
+      */
+      inet: string[] | null;
+      /**
+      * **allArrays.int2**
+      * - `_int2` in database
+      * - Nullable, no default
+      */
+      int2: number[] | null;
+      /**
+      * **allArrays.int4**
+      * - `_int4` in database
+      * - Nullable, no default
+      */
+      int4: number[] | null;
+      /**
+      * **allArrays.int4range**
+      * - `_int4range` in database
+      * - Nullable, no default
+      */
+      int4range: string | null;
+      /**
+      * **allArrays.int8**
+      * - `_int8` in database
+      * - Nullable, no default
+      */
+      int8: db.Int8String[] | null;
+      /**
+      * **allArrays.int8range**
+      * - `_int8range` in database
+      * - Nullable, no default
+      */
+      int8range: string | null;
+      /**
+      * **allArrays.interval**
+      * - `_interval` in database
+      * - Nullable, no default
+      */
+      interval: db.PostgresInterval[] | null;
+      /**
+      * **allArrays.json**
+      * - `_json` in database
+      * - Nullable, no default
+      */
+      json: db.JSONValue[] | null;
+      /**
+      * **allArrays.jsonb**
+      * - `_jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb: db.JSONValue[] | null;
+      /**
+      * **allArrays.money**
+      * - `_money` in database
+      * - Nullable, no default
+      */
+      money: string[] | null;
+      /**
+      * **allArrays.name**
+      * - `_name` in database
+      * - Nullable, no default
+      */
+      name: string | null;
+      /**
+      * **allArrays.numeric**
+      * - `_numeric` in database
+      * - Nullable, no default
+      */
+      numeric: number[] | null;
+      /**
+      * **allArrays.numrange**
+      * - `_numrange` in database
+      * - Nullable, no default
+      */
+      numrange: db.NumberRangeString[] | null;
+      /**
+      * **allArrays.oid**
+      * - `_oid` in database
+      * - Nullable, no default
+      */
+      oid: number[] | null;
+      /**
+      * **allArrays.text**
+      * - `_text` in database
+      * - Nullable, no default
+      */
+      text: string[] | null;
+      /**
+      * **allArrays.time**
+      * - `_time` in database
+      * - Nullable, no default
+      */
+      time: db.TimeString[] | null;
+      /**
+      * **allArrays.timestamp**
+      * - `_timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp: Date[] | null;
+      /**
+      * **allArrays.timestamptz**
+      * - `_timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz: Date[] | null;
+      /**
+      * **allArrays.timetz**
+      * - `_timetz` in database
+      * - Nullable, no default
+      */
+      timetz: db.TimeTzString[] | null;
+      /**
+      * **allArrays.tsrange**
+      * - `_tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange: string | null;
+      /**
+      * **allArrays.tstzrange**
+      * - `_tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange: string | null;
+      /**
+      * **allArrays.uuid**
+      * - `_uuid` in database
+      * - Nullable, no default
+      */
+      uuid: string[] | null;
+      /**
+      * **allArrays.varchar**
+      * - `_varchar` in database
+      * - Nullable, no default
+      */
+      varchar: string[] | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **allArrays.bool**
+      * - `_bool` in database
+      * - Nullable, no default
+      */
+      bool: boolean[] | null;
+      /**
+      * **allArrays.bpchar**
+      * - `_bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar: string[] | null;
+      /**
+      * **allArrays.bytea**
+      * - `_bytea` in database
+      * - Nullable, no default
+      */
+      bytea: db.ByteArrayString[] | null;
+      /**
+      * **allArrays.char**
+      * - `_char` in database
+      * - Nullable, no default
+      */
+      char: string[] | null;
+      /**
+      * **allArrays.citext**
+      * - `_citext` in database
+      * - Nullable, no default
+      */
+      citext: string[] | null;
+      /**
+      * **allArrays.date**
+      * - `_date` in database
+      * - Nullable, no default
+      */
+      date: db.DateString[] | null;
+      /**
+      * **allArrays.daterange**
+      * - `_daterange` in database
+      * - Nullable, no default
+      */
+      daterange: db.DateRangeString[] | null;
+      /**
+      * **allArrays.enum**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      enum: s.extra.mood[] | null;
+      /**
+      * **allArrays.float4**
+      * - `_float4` in database
+      * - Nullable, no default
+      */
+      float4: number[] | null;
+      /**
+      * **allArrays.float8**
+      * - `_float8` in database
+      * - Nullable, no default
+      */
+      float8: number[] | null;
+      /**
+      * **allArrays.inet**
+      * - `_inet` in database
+      * - Nullable, no default
+      */
+      inet: string[] | null;
+      /**
+      * **allArrays.int2**
+      * - `_int2` in database
+      * - Nullable, no default
+      */
+      int2: number[] | null;
+      /**
+      * **allArrays.int4**
+      * - `_int4` in database
+      * - Nullable, no default
+      */
+      int4: number[] | null;
+      /**
+      * **allArrays.int4range**
+      * - `_int4range` in database
+      * - Nullable, no default
+      */
+      int4range: db.NumberRangeString[] | null;
+      /**
+      * **allArrays.int8**
+      * - `_int8` in database
+      * - Nullable, no default
+      */
+      int8: number[] | null;
+      /**
+      * **allArrays.int8range**
+      * - `_int8range` in database
+      * - Nullable, no default
+      */
+      int8range: db.NumberRangeString[] | null;
+      /**
+      * **allArrays.interval**
+      * - `_interval` in database
+      * - Nullable, no default
+      */
+      interval: string[] | null;
+      /**
+      * **allArrays.json**
+      * - `_json` in database
+      * - Nullable, no default
+      */
+      json: db.JSONValue[] | null;
+      /**
+      * **allArrays.jsonb**
+      * - `_jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb: db.JSONValue[] | null;
+      /**
+      * **allArrays.money**
+      * - `_money` in database
+      * - Nullable, no default
+      */
+      money: string[] | null;
+      /**
+      * **allArrays.name**
+      * - `_name` in database
+      * - Nullable, no default
+      */
+      name: string[] | null;
+      /**
+      * **allArrays.numeric**
+      * - `_numeric` in database
+      * - Nullable, no default
+      */
+      numeric: number[] | null;
+      /**
+      * **allArrays.numrange**
+      * - `_numrange` in database
+      * - Nullable, no default
+      */
+      numrange: db.NumberRangeString[] | null;
+      /**
+      * **allArrays.oid**
+      * - `_oid` in database
+      * - Nullable, no default
+      */
+      oid: string[] | null;
+      /**
+      * **allArrays.text**
+      * - `_text` in database
+      * - Nullable, no default
+      */
+      text: string[] | null;
+      /**
+      * **allArrays.time**
+      * - `_time` in database
+      * - Nullable, no default
+      */
+      time: db.TimeString[] | null;
+      /**
+      * **allArrays.timestamp**
+      * - `_timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp: db.TimestampString[] | null;
+      /**
+      * **allArrays.timestamptz**
+      * - `_timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz: db.TimestampTzString[] | null;
+      /**
+      * **allArrays.timetz**
+      * - `_timetz` in database
+      * - Nullable, no default
+      */
+      timetz: db.TimeTzString[] | null;
+      /**
+      * **allArrays.tsrange**
+      * - `_tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange: db.DateRangeString[] | null;
+      /**
+      * **allArrays.tstzrange**
+      * - `_tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange: db.DateRangeString[] | null;
+      /**
+      * **allArrays.uuid**
+      * - `_uuid` in database
+      * - Nullable, no default
+      */
+      uuid: string[] | null;
+      /**
+      * **allArrays.varchar**
+      * - `_varchar` in database
+      * - Nullable, no default
+      */
+      varchar: string[] | null;
+    }
+    export interface Whereable {
+      /**
+      * **allArrays.bool**
+      * - `_bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean[] | db.Parameter<boolean[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, boolean[] | db.Parameter<boolean[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.bpchar**
+      * - `_bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.bytea**
+      * - `_bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: (db.ByteArrayString | Buffer)[] | db.Parameter<(db.ByteArrayString | Buffer)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.ByteArrayString | Buffer)[] | db.Parameter<(db.ByteArrayString | Buffer)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.char**
+      * - `_char` in database
+      * - Nullable, no default
+      */
+      char?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.citext**
+      * - `_citext` in database
+      * - Nullable, no default
+      */
+      citext?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.date**
+      * - `_date` in database
+      * - Nullable, no default
+      */
+      date?: (db.DateString | Date)[] | db.Parameter<(db.DateString | Date)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.DateString | Date)[] | db.Parameter<(db.DateString | Date)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.daterange**
+      * - `_daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.enum**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood[] | db.Parameter<s.extra.mood[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.float4**
+      * - `_float4` in database
+      * - Nullable, no default
+      */
+      float4?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.float8**
+      * - `_float8` in database
+      * - Nullable, no default
+      */
+      float8?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.inet**
+      * - `_inet` in database
+      * - Nullable, no default
+      */
+      inet?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.int2**
+      * - `_int2` in database
+      * - Nullable, no default
+      */
+      int2?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.int4**
+      * - `_int4` in database
+      * - Nullable, no default
+      */
+      int4?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.int4range**
+      * - `_int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.int8**
+      * - `_int8` in database
+      * - Nullable, no default
+      */
+      int8?: (number | db.Int8String | bigint)[] | db.Parameter<(number | db.Int8String | bigint)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.Int8String | bigint)[] | db.Parameter<(number | db.Int8String | bigint)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.int8range**
+      * - `_int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.interval**
+      * - `_interval` in database
+      * - Nullable, no default
+      */
+      interval?: (string | db.PostgresInterval)[] | db.Parameter<(string | db.PostgresInterval)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (string | db.PostgresInterval)[] | db.Parameter<(string | db.PostgresInterval)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.json**
+      * - `_json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.JSONValue[] | db.Parameter<db.JSONValue[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.jsonb**
+      * - `_jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.JSONValue[] | db.Parameter<db.JSONValue[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.money**
+      * - `_money` in database
+      * - Nullable, no default
+      */
+      money?: (number | string)[] | db.Parameter<(number | string)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | string)[] | db.Parameter<(number | string)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.name**
+      * - `_name` in database
+      * - Nullable, no default
+      */
+      name?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.numeric**
+      * - `_numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.numrange**
+      * - `_numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.oid**
+      * - `_oid` in database
+      * - Nullable, no default
+      */
+      oid?: (number | string)[] | db.Parameter<(number | string)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | string)[] | db.Parameter<(number | string)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.text**
+      * - `_text` in database
+      * - Nullable, no default
+      */
+      text?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.time**
+      * - `_time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString[] | db.Parameter<db.TimeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimeString[] | db.Parameter<db.TimeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.timestamp**
+      * - `_timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: (db.TimestampString | Date)[] | db.Parameter<(db.TimestampString | Date)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampString | Date)[] | db.Parameter<(db.TimestampString | Date)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.timestamptz**
+      * - `_timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: (db.TimestampTzString | Date)[] | db.Parameter<(db.TimestampTzString | Date)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date)[] | db.Parameter<(db.TimestampTzString | Date)[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.timetz**
+      * - `_timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString[] | db.Parameter<db.TimeTzString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimeTzString[] | db.Parameter<db.TimeTzString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.tsrange**
+      * - `_tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.tstzrange**
+      * - `_tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.uuid**
+      * - `_uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allArrays.varchar**
+      * - `_varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string[] | db.Parameter<string[]> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **allArrays.bool**
+      * - `_bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean[] | db.Parameter<boolean[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.bpchar**
+      * - `_bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.bytea**
+      * - `_bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: (db.ByteArrayString | Buffer)[] | db.Parameter<(db.ByteArrayString | Buffer)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.char**
+      * - `_char` in database
+      * - Nullable, no default
+      */
+      char?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.citext**
+      * - `_citext` in database
+      * - Nullable, no default
+      */
+      citext?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.date**
+      * - `_date` in database
+      * - Nullable, no default
+      */
+      date?: (db.DateString | Date)[] | db.Parameter<(db.DateString | Date)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.daterange**
+      * - `_daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.enum**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.float4**
+      * - `_float4` in database
+      * - Nullable, no default
+      */
+      float4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.float8**
+      * - `_float8` in database
+      * - Nullable, no default
+      */
+      float8?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.inet**
+      * - `_inet` in database
+      * - Nullable, no default
+      */
+      inet?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.int2**
+      * - `_int2` in database
+      * - Nullable, no default
+      */
+      int2?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.int4**
+      * - `_int4` in database
+      * - Nullable, no default
+      */
+      int4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.int4range**
+      * - `_int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.int8**
+      * - `_int8` in database
+      * - Nullable, no default
+      */
+      int8?: (number | db.Int8String | bigint)[] | db.Parameter<(number | db.Int8String | bigint)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.int8range**
+      * - `_int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.interval**
+      * - `_interval` in database
+      * - Nullable, no default
+      */
+      interval?: (string | db.PostgresInterval)[] | db.Parameter<(string | db.PostgresInterval)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.json**
+      * - `_json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.jsonb**
+      * - `_jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.money**
+      * - `_money` in database
+      * - Nullable, no default
+      */
+      money?: (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.name**
+      * - `_name` in database
+      * - Nullable, no default
+      */
+      name?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.numeric**
+      * - `_numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.numrange**
+      * - `_numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.oid**
+      * - `_oid` in database
+      * - Nullable, no default
+      */
+      oid?: (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.text**
+      * - `_text` in database
+      * - Nullable, no default
+      */
+      text?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.time**
+      * - `_time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString[] | db.Parameter<db.TimeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.timestamp**
+      * - `_timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: (db.TimestampString | Date)[] | db.Parameter<(db.TimestampString | Date)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.timestamptz**
+      * - `_timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: (db.TimestampTzString | Date)[] | db.Parameter<(db.TimestampTzString | Date)[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.timetz**
+      * - `_timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString[] | db.Parameter<db.TimeTzString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.tsrange**
+      * - `_tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.tstzrange**
+      * - `_tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.uuid**
+      * - `_uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allArrays.varchar**
+      * - `_varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **allArrays.bool**
+      * - `_bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean[] | db.Parameter<boolean[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, boolean[] | db.Parameter<boolean[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.bpchar**
+      * - `_bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.bytea**
+      * - `_bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: (db.ByteArrayString | Buffer)[] | db.Parameter<(db.ByteArrayString | Buffer)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.ByteArrayString | Buffer)[] | db.Parameter<(db.ByteArrayString | Buffer)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.char**
+      * - `_char` in database
+      * - Nullable, no default
+      */
+      char?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.citext**
+      * - `_citext` in database
+      * - Nullable, no default
+      */
+      citext?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.date**
+      * - `_date` in database
+      * - Nullable, no default
+      */
+      date?: (db.DateString | Date)[] | db.Parameter<(db.DateString | Date)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.DateString | Date)[] | db.Parameter<(db.DateString | Date)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.daterange**
+      * - `_daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.enum**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.float4**
+      * - `_float4` in database
+      * - Nullable, no default
+      */
+      float4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.float8**
+      * - `_float8` in database
+      * - Nullable, no default
+      */
+      float8?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.inet**
+      * - `_inet` in database
+      * - Nullable, no default
+      */
+      inet?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.int2**
+      * - `_int2` in database
+      * - Nullable, no default
+      */
+      int2?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.int4**
+      * - `_int4` in database
+      * - Nullable, no default
+      */
+      int4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.int4range**
+      * - `_int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.int8**
+      * - `_int8` in database
+      * - Nullable, no default
+      */
+      int8?: (number | db.Int8String | bigint)[] | db.Parameter<(number | db.Int8String | bigint)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.Int8String | bigint)[] | db.Parameter<(number | db.Int8String | bigint)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.int8range**
+      * - `_int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.interval**
+      * - `_interval` in database
+      * - Nullable, no default
+      */
+      interval?: (string | db.PostgresInterval)[] | db.Parameter<(string | db.PostgresInterval)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (string | db.PostgresInterval)[] | db.Parameter<(string | db.PostgresInterval)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.json**
+      * - `_json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.jsonb**
+      * - `_jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.JSONValue[] | db.Parameter<db.JSONValue[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.money**
+      * - `_money` in database
+      * - Nullable, no default
+      */
+      money?: (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.name**
+      * - `_name` in database
+      * - Nullable, no default
+      */
+      name?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.numeric**
+      * - `_numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.numrange**
+      * - `_numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString[] | db.Parameter<db.NumberRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.oid**
+      * - `_oid` in database
+      * - Nullable, no default
+      */
+      oid?: (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | string)[] | db.Parameter<(number | string)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.text**
+      * - `_text` in database
+      * - Nullable, no default
+      */
+      text?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.time**
+      * - `_time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString[] | db.Parameter<db.TimeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimeString[] | db.Parameter<db.TimeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.timestamp**
+      * - `_timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: (db.TimestampString | Date)[] | db.Parameter<(db.TimestampString | Date)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampString | Date)[] | db.Parameter<(db.TimestampString | Date)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.timestamptz**
+      * - `_timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: (db.TimestampTzString | Date)[] | db.Parameter<(db.TimestampTzString | Date)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date)[] | db.Parameter<(db.TimestampTzString | Date)[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.timetz**
+      * - `_timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString[] | db.Parameter<db.TimeTzString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimeTzString[] | db.Parameter<db.TimeTzString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.tsrange**
+      * - `_tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.tstzrange**
+      * - `_tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString[] | db.Parameter<db.DateRangeString[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.uuid**
+      * - `_uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allArrays.varchar**
+      * - `_varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string[] | db.Parameter<string[]> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **allTypes**
+   * - Table in database
+   */
+  export namespace allTypes {
+    export type Table = 'allTypes';
+    export interface Selectable {
+      /**
+      * **allTypes.bool**
+      * - `bool` in database
+      * - Nullable, no default
+      */
+      bool: boolean | null;
+      /**
+      * **allTypes.bpchar**
+      * - `bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar: string | null;
+      /**
+      * **allTypes.bytea**
+      * - `bytea` in database
+      * - Nullable, no default
+      */
+      bytea: Buffer | null;
+      /**
+      * **allTypes.char**
+      * - `char` in database
+      * - Nullable, no default
+      */
+      char: string | null;
+      /**
+      * **allTypes.citext**
+      * - `citext` in database
+      * - Nullable, no default
+      */
+      citext: string | null;
+      /**
+      * **allTypes.date**
+      * - `date` in database
+      * - Nullable, no default
+      */
+      date: Date | null;
+      /**
+      * **allTypes.daterange**
+      * - `daterange` in database
+      * - Nullable, no default
+      */
+      daterange: db.DateRangeString | null;
+      /**
+      * **allTypes.enum**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      enum: s.extra.mood | null;
+      /**
+      * **allTypes.float4**
+      * - `float4` in database
+      * - Nullable, no default
+      */
+      float4: number | null;
+      /**
+      * **allTypes.float8**
+      * - `float8` in database
+      * - Nullable, no default
+      */
+      float8: number | null;
+      /**
+      * **allTypes.inet**
+      * - `inet` in database
+      * - Nullable, no default
+      */
+      inet: string | null;
+      /**
+      * **allTypes.int2**
+      * - `int2` in database
+      * - Nullable, no default
+      */
+      int2: number | null;
+      /**
+      * **allTypes.int4**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      int4: number | null;
+      /**
+      * **allTypes.int4range**
+      * - `int4range` in database
+      * - Nullable, no default
+      */
+      int4range: db.NumberRangeString | null;
+      /**
+      * **allTypes.int8**
+      * - `int8` in database
+      * - Nullable, no default
+      */
+      int8: db.Int8String | null;
+      /**
+      * **allTypes.int8range**
+      * - `int8range` in database
+      * - Nullable, no default
+      */
+      int8range: db.NumberRangeString | null;
+      /**
+      * **allTypes.interval**
+      * - `interval` in database
+      * - Nullable, no default
+      */
+      interval: db.PostgresInterval | null;
+      /**
+      * **allTypes.json**
+      * - `json` in database
+      * - Nullable, no default
+      */
+      json: db.JSONValue | null;
+      /**
+      * **allTypes.jsonb**
+      * - `jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb: db.JSONValue | null;
+      /**
+      * **allTypes.money**
+      * - `money` in database
+      * - Nullable, no default
+      */
+      money: string | null;
+      /**
+      * **allTypes.name**
+      * - `name` in database
+      * - Nullable, no default
+      */
+      name: string | null;
+      /**
+      * **allTypes.numeric**
+      * - `numeric` in database
+      * - Nullable, no default
+      */
+      numeric: db.NumericString | null;
+      /**
+      * **allTypes.numrange**
+      * - `numrange` in database
+      * - Nullable, no default
+      */
+      numrange: db.NumberRangeString | null;
+      /**
+      * **allTypes.oid**
+      * - `oid` in database
+      * - Nullable, no default
+      */
+      oid: number | null;
+      /**
+      * **allTypes.text**
+      * - `text` in database
+      * - Nullable, no default
+      */
+      text: string | null;
+      /**
+      * **allTypes.time**
+      * - `time` in database
+      * - Nullable, no default
+      */
+      time: db.TimeString | null;
+      /**
+      * **allTypes.timestamp**
+      * - `timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp: Date | null;
+      /**
+      * **allTypes.timestamptz**
+      * - `timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz: Date | null;
+      /**
+      * **allTypes.timetz**
+      * - `timetz` in database
+      * - Nullable, no default
+      */
+      timetz: db.TimeTzString | null;
+      /**
+      * **allTypes.tsrange**
+      * - `tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange: db.DateRangeString | null;
+      /**
+      * **allTypes.tstzrange**
+      * - `tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange: db.DateRangeString | null;
+      /**
+      * **allTypes.uuid**
+      * - `uuid` in database
+      * - Nullable, no default
+      */
+      uuid: string | null;
+      /**
+      * **allTypes.varchar**
+      * - `varchar` in database
+      * - Nullable, no default
+      */
+      varchar: string | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **allTypes.bool**
+      * - `bool` in database
+      * - Nullable, no default
+      */
+      bool: boolean | null;
+      /**
+      * **allTypes.bpchar**
+      * - `bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar: string | null;
+      /**
+      * **allTypes.bytea**
+      * - `bytea` in database
+      * - Nullable, no default
+      */
+      bytea: db.ByteArrayString | null;
+      /**
+      * **allTypes.char**
+      * - `char` in database
+      * - Nullable, no default
+      */
+      char: string | null;
+      /**
+      * **allTypes.citext**
+      * - `citext` in database
+      * - Nullable, no default
+      */
+      citext: string | null;
+      /**
+      * **allTypes.date**
+      * - `date` in database
+      * - Nullable, no default
+      */
+      date: db.DateString | null;
+      /**
+      * **allTypes.daterange**
+      * - `daterange` in database
+      * - Nullable, no default
+      */
+      daterange: db.DateRangeString | null;
+      /**
+      * **allTypes.enum**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      enum: s.extra.mood | null;
+      /**
+      * **allTypes.float4**
+      * - `float4` in database
+      * - Nullable, no default
+      */
+      float4: number | null;
+      /**
+      * **allTypes.float8**
+      * - `float8` in database
+      * - Nullable, no default
+      */
+      float8: number | null;
+      /**
+      * **allTypes.inet**
+      * - `inet` in database
+      * - Nullable, no default
+      */
+      inet: string | null;
+      /**
+      * **allTypes.int2**
+      * - `int2` in database
+      * - Nullable, no default
+      */
+      int2: number | null;
+      /**
+      * **allTypes.int4**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      int4: number | null;
+      /**
+      * **allTypes.int4range**
+      * - `int4range` in database
+      * - Nullable, no default
+      */
+      int4range: db.NumberRangeString | null;
+      /**
+      * **allTypes.int8**
+      * - `int8` in database
+      * - Nullable, no default
+      */
+      int8: number | null;
+      /**
+      * **allTypes.int8range**
+      * - `int8range` in database
+      * - Nullable, no default
+      */
+      int8range: db.NumberRangeString | null;
+      /**
+      * **allTypes.interval**
+      * - `interval` in database
+      * - Nullable, no default
+      */
+      interval: string | null;
+      /**
+      * **allTypes.json**
+      * - `json` in database
+      * - Nullable, no default
+      */
+      json: db.JSONValue | null;
+      /**
+      * **allTypes.jsonb**
+      * - `jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb: db.JSONValue | null;
+      /**
+      * **allTypes.money**
+      * - `money` in database
+      * - Nullable, no default
+      */
+      money: string | null;
+      /**
+      * **allTypes.name**
+      * - `name` in database
+      * - Nullable, no default
+      */
+      name: string | null;
+      /**
+      * **allTypes.numeric**
+      * - `numeric` in database
+      * - Nullable, no default
+      */
+      numeric: number | null;
+      /**
+      * **allTypes.numrange**
+      * - `numrange` in database
+      * - Nullable, no default
+      */
+      numrange: db.NumberRangeString | null;
+      /**
+      * **allTypes.oid**
+      * - `oid` in database
+      * - Nullable, no default
+      */
+      oid: string | null;
+      /**
+      * **allTypes.text**
+      * - `text` in database
+      * - Nullable, no default
+      */
+      text: string | null;
+      /**
+      * **allTypes.time**
+      * - `time` in database
+      * - Nullable, no default
+      */
+      time: db.TimeString | null;
+      /**
+      * **allTypes.timestamp**
+      * - `timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp: db.TimestampString | null;
+      /**
+      * **allTypes.timestamptz**
+      * - `timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz: db.TimestampTzString | null;
+      /**
+      * **allTypes.timetz**
+      * - `timetz` in database
+      * - Nullable, no default
+      */
+      timetz: db.TimeTzString | null;
+      /**
+      * **allTypes.tsrange**
+      * - `tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange: db.DateRangeString | null;
+      /**
+      * **allTypes.tstzrange**
+      * - `tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange: db.DateRangeString | null;
+      /**
+      * **allTypes.uuid**
+      * - `uuid` in database
+      * - Nullable, no default
+      */
+      uuid: string | null;
+      /**
+      * **allTypes.varchar**
+      * - `varchar` in database
+      * - Nullable, no default
+      */
+      varchar: string | null;
+    }
+    export interface Whereable {
+      /**
+      * **allTypes.bool**
+      * - `bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean | db.Parameter<boolean> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, boolean | db.Parameter<boolean> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.bpchar**
+      * - `bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.bytea**
+      * - `bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.char**
+      * - `char` in database
+      * - Nullable, no default
+      */
+      char?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.citext**
+      * - `citext` in database
+      * - Nullable, no default
+      */
+      citext?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.date**
+      * - `date` in database
+      * - Nullable, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.daterange**
+      * - `daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.enum**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.float4**
+      * - `float4` in database
+      * - Nullable, no default
+      */
+      float4?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.float8**
+      * - `float8` in database
+      * - Nullable, no default
+      */
+      float8?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.inet**
+      * - `inet` in database
+      * - Nullable, no default
+      */
+      inet?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.int2**
+      * - `int2` in database
+      * - Nullable, no default
+      */
+      int2?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.int4**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      int4?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.int4range**
+      * - `int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.int8**
+      * - `int8` in database
+      * - Nullable, no default
+      */
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.int8range**
+      * - `int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.interval**
+      * - `interval` in database
+      * - Nullable, no default
+      */
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.json**
+      * - `json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue | db.Parameter<db.JSONValue> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.JSONValue | db.Parameter<db.JSONValue> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.jsonb**
+      * - `jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue | db.Parameter<db.JSONValue> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.JSONValue | db.Parameter<db.JSONValue> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.money**
+      * - `money` in database
+      * - Nullable, no default
+      */
+      money?: number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.name**
+      * - `name` in database
+      * - Nullable, no default
+      */
+      name?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.numeric**
+      * - `numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.numrange**
+      * - `numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.oid**
+      * - `oid` in database
+      * - Nullable, no default
+      */
+      oid?: number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.text**
+      * - `text` in database
+      * - Nullable, no default
+      */
+      text?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.time**
+      * - `time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString | db.Parameter<db.TimeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimeString | db.Parameter<db.TimeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.timestamp**
+      * - `timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.timestamptz**
+      * - `timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.timetz**
+      * - `timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString | db.Parameter<db.TimeTzString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimeTzString | db.Parameter<db.TimeTzString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.tsrange**
+      * - `tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.tstzrange**
+      * - `tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.uuid**
+      * - `uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **allTypes.varchar**
+      * - `varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **allTypes.bool**
+      * - `bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.bpchar**
+      * - `bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.bytea**
+      * - `bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.char**
+      * - `char` in database
+      * - Nullable, no default
+      */
+      char?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.citext**
+      * - `citext` in database
+      * - Nullable, no default
+      */
+      citext?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.date**
+      * - `date` in database
+      * - Nullable, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.daterange**
+      * - `daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.enum**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.float4**
+      * - `float4` in database
+      * - Nullable, no default
+      */
+      float4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.float8**
+      * - `float8` in database
+      * - Nullable, no default
+      */
+      float8?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.inet**
+      * - `inet` in database
+      * - Nullable, no default
+      */
+      inet?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.int2**
+      * - `int2` in database
+      * - Nullable, no default
+      */
+      int2?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.int4**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      int4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.int4range**
+      * - `int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.int8**
+      * - `int8` in database
+      * - Nullable, no default
+      */
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.int8range**
+      * - `int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.interval**
+      * - `interval` in database
+      * - Nullable, no default
+      */
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.json**
+      * - `json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.jsonb**
+      * - `jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.money**
+      * - `money` in database
+      * - Nullable, no default
+      */
+      money?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.name**
+      * - `name` in database
+      * - Nullable, no default
+      */
+      name?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.numeric**
+      * - `numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.numrange**
+      * - `numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.oid**
+      * - `oid` in database
+      * - Nullable, no default
+      */
+      oid?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.text**
+      * - `text` in database
+      * - Nullable, no default
+      */
+      text?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.time**
+      * - `time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString | db.Parameter<db.TimeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.timestamp**
+      * - `timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.timestamptz**
+      * - `timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.timetz**
+      * - `timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString | db.Parameter<db.TimeTzString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.tsrange**
+      * - `tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.tstzrange**
+      * - `tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.uuid**
+      * - `uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **allTypes.varchar**
+      * - `varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **allTypes.bool**
+      * - `bool` in database
+      * - Nullable, no default
+      */
+      bool?: boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, boolean | db.Parameter<boolean> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.bpchar**
+      * - `bpchar` in database
+      * - Nullable, no default
+      */
+      bpchar?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.bytea**
+      * - `bytea` in database
+      * - Nullable, no default
+      */
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.char**
+      * - `char` in database
+      * - Nullable, no default
+      */
+      char?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.citext**
+      * - `citext` in database
+      * - Nullable, no default
+      */
+      citext?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.date**
+      * - `date` in database
+      * - Nullable, no default
+      */
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.daterange**
+      * - `daterange` in database
+      * - Nullable, no default
+      */
+      daterange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.enum**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      enum?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.float4**
+      * - `float4` in database
+      * - Nullable, no default
+      */
+      float4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.float8**
+      * - `float8` in database
+      * - Nullable, no default
+      */
+      float8?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.inet**
+      * - `inet` in database
+      * - Nullable, no default
+      */
+      inet?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.int2**
+      * - `int2` in database
+      * - Nullable, no default
+      */
+      int2?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.int4**
+      * - `int4` in database
+      * - Nullable, no default
+      */
+      int4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.int4range**
+      * - `int4range` in database
+      * - Nullable, no default
+      */
+      int4range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.int8**
+      * - `int8` in database
+      * - Nullable, no default
+      */
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.int8range**
+      * - `int8range` in database
+      * - Nullable, no default
+      */
+      int8range?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.interval**
+      * - `interval` in database
+      * - Nullable, no default
+      */
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.json**
+      * - `json` in database
+      * - Nullable, no default
+      */
+      json?: db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.jsonb**
+      * - `jsonb` in database
+      * - Nullable, no default
+      */
+      jsonb?: db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.JSONValue | db.Parameter<db.JSONValue> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.money**
+      * - `money` in database
+      * - Nullable, no default
+      */
+      money?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.name**
+      * - `name` in database
+      * - Nullable, no default
+      */
+      name?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.numeric**
+      * - `numeric` in database
+      * - Nullable, no default
+      */
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.numrange**
+      * - `numrange` in database
+      * - Nullable, no default
+      */
+      numrange?: db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.NumberRangeString | db.Parameter<db.NumberRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.oid**
+      * - `oid` in database
+      * - Nullable, no default
+      */
+      oid?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.text**
+      * - `text` in database
+      * - Nullable, no default
+      */
+      text?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.time**
+      * - `time` in database
+      * - Nullable, no default
+      */
+      time?: db.TimeString | db.Parameter<db.TimeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimeString | db.Parameter<db.TimeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.timestamp**
+      * - `timestamp` in database
+      * - Nullable, no default
+      */
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.timestamptz**
+      * - `timestamptz` in database
+      * - Nullable, no default
+      */
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.timetz**
+      * - `timetz` in database
+      * - Nullable, no default
+      */
+      timetz?: db.TimeTzString | db.Parameter<db.TimeTzString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimeTzString | db.Parameter<db.TimeTzString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.tsrange**
+      * - `tsrange` in database
+      * - Nullable, no default
+      */
+      tsrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.tstzrange**
+      * - `tstzrange` in database
+      * - Nullable, no default
+      */
+      tstzrange?: db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateRangeString | db.Parameter<db.DateRangeString> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.uuid**
+      * - `uuid` in database
+      * - Nullable, no default
+      */
+      uuid?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **allTypes.varchar**
+      * - `varchar` in database
+      * - Nullable, no default
+      */
+      varchar?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
    * **appleTransactions**
    * - Table in database
    */
@@ -1990,7 +4016,7 @@ declare module 'zapatos/schema' {
       * - `_mood` in database
       * - Nullable, no default
       */
-      moods: s.extra.mood[] | null;
+      moods: string | null;
       /**
       * **enumsFromElsewhere.secret**
       * - `secret` in database
@@ -4028,7 +6054,7 @@ declare module 'zapatos/schema' {
       * - `interval` in database
       * - Nullable, no default
       */
-      interval: string | null;
+      interval: db.PostgresInterval | null;
       /**
       * **stringreturning.money**
       * - `money` in database
@@ -4284,7 +6310,7 @@ declare module 'zapatos/schema' {
       * - `interval` in database
       * - Nullable, no default
       */
-      interval?: string | db.Parameter<string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.Parameter<string> | db.SQLFragment | db.ParentColumn>;
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.money**
       * - `money` in database
@@ -4412,7 +6438,7 @@ declare module 'zapatos/schema' {
       * - `interval` in database
       * - Nullable, no default
       */
-      interval?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment;
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.money**
       * - `money` in database
@@ -4540,7 +6566,7 @@ declare module 'zapatos/schema' {
       * - `interval` in database
       * - Nullable, no default
       */
-      interval?: string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.Parameter<string> | null | db.DefaultType | db.SQLFragment>;
+      interval?: string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, string | db.PostgresInterval | db.Parameter<string | db.PostgresInterval> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.money**
       * - `money` in database
@@ -5664,20 +7690,20 @@ declare module 'zapatos/schema' {
   /* --- aggregate types --- */
 
   export namespace public {  
-    export type Table = appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | db_.Table | dimensions.Table | domains.Table | emailAuthentication.Table | employees.Table | enumsFromElsewhere.Table | enumsMatView.Table | enumsView.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | partition2026.Table | partitioned.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | uniqueness.Table | urls.Table | words.Table;
-    export type Selectable = appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | db_.Selectable | dimensions.Selectable | domains.Selectable | emailAuthentication.Selectable | employees.Selectable | enumsFromElsewhere.Selectable | enumsMatView.Selectable | enumsView.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | partition2026.Selectable | partitioned.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | uniqueness.Selectable | urls.Selectable | words.Selectable;
-    export type JSONSelectable = appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | db_.JSONSelectable | dimensions.JSONSelectable | domains.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | enumsFromElsewhere.JSONSelectable | enumsMatView.JSONSelectable | enumsView.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | partition2026.JSONSelectable | partitioned.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | uniqueness.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
-    export type Whereable = appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | db_.Whereable | dimensions.Whereable | domains.Whereable | emailAuthentication.Whereable | employees.Whereable | enumsFromElsewhere.Whereable | enumsMatView.Whereable | enumsView.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | partition2026.Whereable | partitioned.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | uniqueness.Whereable | urls.Whereable | words.Whereable;
-    export type Insertable = appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | db_.Insertable | dimensions.Insertable | domains.Insertable | emailAuthentication.Insertable | employees.Insertable | enumsFromElsewhere.Insertable | enumsMatView.Insertable | enumsView.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | partition2026.Insertable | partitioned.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | uniqueness.Insertable | urls.Insertable | words.Insertable;
-    export type Updatable = appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | db_.Updatable | dimensions.Updatable | domains.Updatable | emailAuthentication.Updatable | employees.Updatable | enumsFromElsewhere.Updatable | enumsMatView.Updatable | enumsView.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | partition2026.Updatable | partitioned.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | uniqueness.Updatable | urls.Updatable | words.Updatable;
-    export type UniqueIndex = appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | db_.UniqueIndex | dimensions.UniqueIndex | domains.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | enumsFromElsewhere.UniqueIndex | enumsMatView.UniqueIndex | enumsView.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | partition2026.UniqueIndex | partitioned.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | uniqueness.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
-    export type Column = appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | db_.Column | dimensions.Column | domains.Column | emailAuthentication.Column | employees.Column | enumsFromElsewhere.Column | enumsMatView.Column | enumsView.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | partition2026.Column | partitioned.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | uniqueness.Column | urls.Column | words.Column;
+    export type Table = allArrays.Table | allTypes.Table | appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | db_.Table | dimensions.Table | domains.Table | emailAuthentication.Table | employees.Table | enumsFromElsewhere.Table | enumsMatView.Table | enumsView.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | partition2026.Table | partitioned.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | uniqueness.Table | urls.Table | words.Table;
+    export type Selectable = allArrays.Selectable | allTypes.Selectable | appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | db_.Selectable | dimensions.Selectable | domains.Selectable | emailAuthentication.Selectable | employees.Selectable | enumsFromElsewhere.Selectable | enumsMatView.Selectable | enumsView.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | partition2026.Selectable | partitioned.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | uniqueness.Selectable | urls.Selectable | words.Selectable;
+    export type JSONSelectable = allArrays.JSONSelectable | allTypes.JSONSelectable | appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | db_.JSONSelectable | dimensions.JSONSelectable | domains.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | enumsFromElsewhere.JSONSelectable | enumsMatView.JSONSelectable | enumsView.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | partition2026.JSONSelectable | partitioned.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | uniqueness.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
+    export type Whereable = allArrays.Whereable | allTypes.Whereable | appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | db_.Whereable | dimensions.Whereable | domains.Whereable | emailAuthentication.Whereable | employees.Whereable | enumsFromElsewhere.Whereable | enumsMatView.Whereable | enumsView.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | partition2026.Whereable | partitioned.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | uniqueness.Whereable | urls.Whereable | words.Whereable;
+    export type Insertable = allArrays.Insertable | allTypes.Insertable | appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | db_.Insertable | dimensions.Insertable | domains.Insertable | emailAuthentication.Insertable | employees.Insertable | enumsFromElsewhere.Insertable | enumsMatView.Insertable | enumsView.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | partition2026.Insertable | partitioned.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | uniqueness.Insertable | urls.Insertable | words.Insertable;
+    export type Updatable = allArrays.Updatable | allTypes.Updatable | appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | db_.Updatable | dimensions.Updatable | domains.Updatable | emailAuthentication.Updatable | employees.Updatable | enumsFromElsewhere.Updatable | enumsMatView.Updatable | enumsView.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | partition2026.Updatable | partitioned.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | uniqueness.Updatable | urls.Updatable | words.Updatable;
+    export type UniqueIndex = allArrays.UniqueIndex | allTypes.UniqueIndex | appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | db_.UniqueIndex | dimensions.UniqueIndex | domains.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | enumsFromElsewhere.UniqueIndex | enumsMatView.UniqueIndex | enumsView.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | partition2026.UniqueIndex | partitioned.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | uniqueness.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
+    export type Column = allArrays.Column | allTypes.Column | appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | db_.Column | dimensions.Column | domains.Column | emailAuthentication.Column | employees.Column | enumsFromElsewhere.Column | enumsMatView.Column | enumsView.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | partition2026.Column | partitioned.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | uniqueness.Column | urls.Column | words.Column;
   
-    export type AllBaseTables = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, uniqueness.Table, urls.Table];
+    export type AllBaseTables = [allArrays.Table, allTypes.Table, appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, uniqueness.Table, urls.Table];
     export type AllForeignTables = [words.Table];
     export type AllViews = [enumsView.Table, testview.Table, testviewnoins.Table];
     export type AllMaterializedViews = [enumsMatView.Table, matBooks.Table, matCustom.Table];
-    export type AllTablesAndViews = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, enumsMatView.Table, enumsView.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, uniqueness.Table, urls.Table, words.Table];
+    export type AllTablesAndViews = [allArrays.Table, allTypes.Table, appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, enumsMatView.Table, enumsView.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, partition2026.Table, partitioned.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, uniqueness.Table, urls.Table, words.Table];
   }
 
 
@@ -7004,6 +9030,8 @@ declare module 'zapatos/schema' {
   /* === lookups === */
 
   export type SelectableForTable<T extends Table> = {
+    "allArrays": allArrays.Selectable;
+    "allTypes": allTypes.Selectable;
     "appleTransactions": appleTransactions.Selectable;
     "authors": authors.Selectable;
     "bankAccounts": bankAccounts.Selectable;
@@ -7064,6 +9092,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type JSONSelectableForTable<T extends Table> = {
+    "allArrays": allArrays.JSONSelectable;
+    "allTypes": allTypes.JSONSelectable;
     "appleTransactions": appleTransactions.JSONSelectable;
     "authors": authors.JSONSelectable;
     "bankAccounts": bankAccounts.JSONSelectable;
@@ -7124,6 +9154,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type WhereableForTable<T extends Table> = {
+    "allArrays": allArrays.Whereable;
+    "allTypes": allTypes.Whereable;
     "appleTransactions": appleTransactions.Whereable;
     "authors": authors.Whereable;
     "bankAccounts": bankAccounts.Whereable;
@@ -7184,6 +9216,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type InsertableForTable<T extends Table> = {
+    "allArrays": allArrays.Insertable;
+    "allTypes": allTypes.Insertable;
     "appleTransactions": appleTransactions.Insertable;
     "authors": authors.Insertable;
     "bankAccounts": bankAccounts.Insertable;
@@ -7244,6 +9278,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type UpdatableForTable<T extends Table> = {
+    "allArrays": allArrays.Updatable;
+    "allTypes": allTypes.Updatable;
     "appleTransactions": appleTransactions.Updatable;
     "authors": authors.Updatable;
     "bankAccounts": bankAccounts.Updatable;
@@ -7304,6 +9340,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type UniqueIndexForTable<T extends Table> = {
+    "allArrays": allArrays.UniqueIndex;
+    "allTypes": allTypes.UniqueIndex;
     "appleTransactions": appleTransactions.UniqueIndex;
     "authors": authors.UniqueIndex;
     "bankAccounts": bankAccounts.UniqueIndex;
@@ -7364,6 +9402,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type ColumnForTable<T extends Table> = {
+    "allArrays": allArrays.Column;
+    "allTypes": allTypes.Column;
     "appleTransactions": appleTransactions.Column;
     "authors": authors.Column;
     "bankAccounts": bankAccounts.Column;
@@ -7424,6 +9464,8 @@ declare module 'zapatos/schema' {
   }[T];
 
   export type SQLForTable<T extends Table> = {
+    "allArrays": allArrays.SQL;
+    "allTypes": allTypes.SQL;
     "appleTransactions": appleTransactions.SQL;
     "authors": authors.SQL;
     "bankAccounts": bankAccounts.SQL;

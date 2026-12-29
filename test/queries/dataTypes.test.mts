@@ -96,9 +96,10 @@ describe('types represented as strings', () => {
       numeric: '123.4',
     });
 
-    // known problem: the type says this is a string, but pg returns an object
-    assertType<string | null>()(interval);
-    assertResult({ ...interval as unknown as Record<string, number> }, { years: 1, months: 2, days: 3, hours: 4, minutes: 5, seconds: 6 });
+    // this is an object with methods
+    assertType<db.PostgresInterval | null>()(interval);
+    assertResult({ ...interval! } as Record<string, unknown> as Record<string, number>, { years: 1, months: 2, days: 3, hours: 4, minutes: 5, seconds: 6 });
+    assertResult(interval!.toPostgres(), '6 seconds 5 minutes 4 hours 3 days 2 months 1 years');
   });
 
   test('unbounded ranges', async () => {
@@ -230,5 +231,106 @@ describe('db.InContext', () => {
     // @ts-expect-error
     const incomplete = {} as db.TypeByContext<{ Selectable: string }>;
     assert.ok(incomplete);
+  });
+});
+
+describe('every type, and arrays of them', () => {
+  // pg turns times without a time zone into local ones
+  const localDate = new Date(2020, 0, 2), localTime = new Date(2020, 0, 2, 3, 4), time = new Date('2020-01-02T03:04:00Z');
+
+  // the same in manual queries and shortcuts
+  const same = {
+    money: '$12.50', time: '03:04:00', timetz: '03:04:00+00',
+    int4range: '[1,3)', int8range: '[1,3)', numrange: '[1,3)', daterange: '[2020-01-01,2020-01-02)',
+    tsrange: '["2020-01-01 00:00:00","2020-01-02 00:00:00")', tstzrange: '["2020-01-01 00:00:00+00","2020-01-02 00:00:00+00")',
+    bpchar: 'a', varchar: 'b', text: 'c', citext: 'd', name: 'e', char: 'f', enum: 'ok',
+    uuid: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', inet: '1.2.3.4',
+    int2: 1, int4: 2, float4: 1.5, float8: 2.5, bool: true, json: { a: 1 }, jsonb: { b: 2 },
+  } as const;
+
+  const fromShortcuts = {
+    ...same, int8: 12, numeric: 1.5, bytea: '\\x0102', interval: '1 day 02:03:00', oid: '3',
+    date: '2020-01-02', timestamp: '2020-01-02T03:04:00', timestamptz: '2020-01-02T03:04:00+00:00',
+  } as const;
+
+  const fromManualQueries = {
+    ...same, int8: '12', numeric: '1.50', bytea: Buffer.from([1, 2]), oid: 3,
+    date: localDate, timestamp: localTime, timestamptz: time,
+  } as const;
+
+  const insertable: s.allTypes.Insertable = { ...fromShortcuts, numeric: '1.50', json: db.param({ a: 1 }, true), jsonb: db.param({ b: 2 }, true) };
+
+  const arraysInsertable = Object.fromEntries(Object.entries(insertable).map(([k, v]) => [k,
+    k === 'json' || k === 'jsonb' ? [(v as db.Parameter).value] : [v]])) as s.allArrays.Insertable;
+
+  type Row = s.allTypes.Selectable;
+  type Arrays = s.allArrays.Selectable;
+
+  test('from shortcuts', async () => {
+    const result = await db.insert('allTypes', insertable).run(pool);
+    assertResult(result, fromShortcuts);
+    assertType<string | null>()(result.oid);
+    assertType<string | null>()(result.interval);
+
+    const { json, jsonb, ...others } = fromShortcuts;
+    const arrays = await db.insert('allArrays', arraysInsertable).run(pool);
+    assertResult(arrays, {
+      ...Object.fromEntries(Object.entries(others).map(([k, v]) => [k, [v]])) as { [K in keyof typeof others]: (typeof others)[K][] },
+      json: [{ a: 1 }], jsonb: [{ b: 2 }],
+    });
+    assertType<string[] | null>()(arrays.oid);
+    assertType<s.extra.mood[] | null>()(arrays.enum);
+  });
+
+  test('from manual queries', async () => {
+    await db.insert('allTypes', insertable).run(pool);
+    const [{ interval, ...row }] = await db.sql<s.allTypes.SQL, Row[]>`SELECT * FROM ${'allTypes'}`.run(pool);
+    assertResult(row, fromManualQueries);
+    assertType<db.PostgresInterval | null>()(interval);
+    assertResult([interval!.days, interval!.hours, interval!.minutes, interval!.toISO()], [1, 2, 3, 'P0Y0M1DT2H3M0S']);
+  });
+
+  test('arrays from manual queries: some are parsed by pg, and some are not', async () => {
+    await db.insert('allArrays', arraysInsertable).run(pool);
+    const [{ interval, ...row }] = await db.sql<s.allArrays.SQL, Arrays[]>`SELECT * FROM ${'allArrays'}`.run(pool);
+    assertResult(row, {
+      int8: ['12'], bytea: [Buffer.from([1, 2])], oid: [3],
+      date: [localDate], timestamp: [localTime], timestamptz: [time],
+      money: ['$12.50'], time: ['03:04:00'], timetz: ['03:04:00+00'], numrange: ['[1,3)'],
+      bpchar: ['a'], varchar: ['b'], text: ['c'], uuid: [same.uuid], inet: ['1.2.3.4'],
+      int2: [1], int4: [2], float4: [1.5], float8: [2.5], bool: [true], json: [{ a: 1 }], jsonb: [{ b: 2 }],
+
+      numeric: [1.5],  // unlike a single numeric, which is a string
+
+      citext: '{d}', name: '{e}', char: '{f}', enum: '{ok}',
+      int4range: '{"[1,3)"}', int8range: '{"[1,3)"}', daterange: '{"[2020-01-01,2020-01-02)"}',
+      tsrange: '{"[\\"2020-01-01 00:00:00\\",\\"2020-01-02 00:00:00\\")"}',
+      tstzrange: '{"[\\"2020-01-01 00:00:00+00\\",\\"2020-01-02 00:00:00+00\\")"}',
+    });
+    assertType<number[] | null>()(row.numeric);
+    assertType<string | null>()(row.enum);
+    assertType<string | null>()(row.daterange);
+    assertType<db.PostgresInterval[] | null>()(interval);
+    assertResult(interval!.map(i => i.toISO()), ['P0Y0M1DT2H3M0S']);
+  });
+
+  test('intervals and oids can be passed back in', async () => {
+    const { oid } = await db.insert('allTypes', insertable).run(pool);
+    const [{ interval }] = await db.sql<s.allTypes.SQL, Row[]>`SELECT ${'interval'} FROM ${'allTypes'}`.run(pool);
+
+    for (const castObjectParamsToJson of [false, true]) {
+      db.setConfig({ castObjectParamsToJson });
+      try {
+        assertResult(await db.count('allTypes', { interval: interval!, oid: oid! }).run(pool), 1);
+        assertResult(await db.count('allTypes', { interval: '26 hours 3 minutes', oid: 3 }).run(pool), 1);
+        const updated = await db.update('allTypes', { interval: interval! }, { oid: 3 }, { returning: ['interval'] }).run(pool);
+        assertResult(updated, [{ interval: '1 day 02:03:00' }]);
+      } finally {
+        db.setConfig({ castObjectParamsToJson: false });
+      }
+    }
+
+    // @ts-expect-error -- a plain object doesn't work
+    await assert.rejects(db.update('allTypes', { interval: { days: 1 } }, { oid: 3 }).run(pool), /invalid input syntax for type interval/);
   });
 });
