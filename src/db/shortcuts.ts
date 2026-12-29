@@ -80,15 +80,25 @@ type ReturningTypeForTable<T extends Table, C extends ColumnsOption<T>, E extend
     never);
 
 
+// Postgres functions take at most 100 arguments, so a longer object must be built in parts
+const maxPairsPerJSONObject = 50;
+
+function SQLForJSONObject(keys: readonly string[], valueForKey: (key: string) => SQL) {
+  const objects: SQLFragment[] = [];
+  let i = 0;
+  do {  // `do`, because no keys must still give us an (empty) object
+    const someKeys = keys.slice(i, i += maxPairsPerJSONObject);
+    objects.push(sql`jsonb_build_object(${mapWithSeparator(someKeys, sql`, `, k => sql`${param(k)}::text, ${valueForKey(k)}`)})`);
+  } while (i < keys.length);
+  return mapWithSeparator(objects, sql` || `, o => o);
+}
+
 function SQLForColumnsOfTable(columns: readonly Column[] | undefined, table: Table) {
-  return columns === undefined ? sql`to_jsonb(${table}.*)` :
-    sql`jsonb_build_object(${mapWithSeparator(columns, sql`, `, c => sql`${param(c)}::text, ${c}`)})`;
+  return columns === undefined ? sql`to_jsonb(${table}.*)` : SQLForJSONObject(columns, c => c);
 }
 
 function SQLForExtras<T extends Table>(extras: ExtrasOption<T>) {
-  return extras === undefined ? [] :
-    sql` || jsonb_build_object(${mapWithSeparator(
-      Object.keys(extras), sql`, `, k => sql`${param(k)}::text, ${extras[k]}`)})`;
+  return extras === undefined ? [] : sql` || ${SQLForJSONObject(Object.keys(extras), k => extras[k])}`;
 }
 
 
@@ -631,8 +641,7 @@ export const select: SelectSignatures = function (
     colsExtraSQL = lateral instanceof SQLFragment || mode === SelectResultMode.Numeric ? [] : SQLForExtras(extras),
     colsLateralSQL = lateral === undefined || mode === SelectResultMode.Numeric ? [] :
       lateral instanceof SQLFragment ? sql`"lateral_passthru".zapatos_result` :
-        sql` || jsonb_build_object(${mapWithSeparator(
-          Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, ${raw(quoteIdentifier(`lateral_${k}`))}.zapatos_result`)})`,
+        sql` || ${SQLForJSONObject(Object.keys(lateral).sort(), k => sql`${raw(quoteIdentifier(`lateral_${k}`))}.zapatos_result`)}`,
     allColsSQL = sql`${colsSQL}${colsExtraSQL}${colsLateralSQL}`,
     whereSQL = where === all ? [] : sql` WHERE ${where}`,
     groupBySQL = !groupBy || isEmpty(groupBy) ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
