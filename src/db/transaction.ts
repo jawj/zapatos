@@ -4,7 +4,7 @@ Copyright (C) 2020 - 2026 George MacKerron
 Released under the MIT licence: see LICENCE file
 */
 
-import * as pg from 'pg';
+import type * as pg from 'pg';
 import { isDatabaseError } from './pgErrors';
 import { wait } from './utils';
 import { sql, raw } from './core';
@@ -50,27 +50,10 @@ export type TxnClientForReadCommittedRO = TxnClient<IsolationSatisfying<Isolatio
 export type TxnClientForSerializableRODeferrable = TxnClient<IsolationSatisfying<IsolationLevel.SerializableRODeferrable>>;
 
 
-function typeofQueryable(queryable: Queryable) {
-  if (queryable instanceof pg.Pool) return 'pool';
-  if (queryable instanceof pg.Client) return 'client';
-
-  if (
-    Object.prototype.hasOwnProperty.call(pg, 'native') &&
-    Object.prototype.propertyIsEnumerable.call(pg, 'native') &&
-    pg.native
-  ) {
-    if (queryable instanceof pg.native.Pool) return 'pool';
-    if (queryable instanceof pg.native.Client) return 'pool';
-  }
-
-  // for pg < 8, and sometimes in 8.x for reasons that aren't clear, all the
-  // instanceof checks fail: then we resort to testing for the private variable
-  // `_connected`, which is defined (as a boolean) on clients (pure JS and
-  // native) but not on pools
-
-  if ((queryable as any)._connected === undefined) return 'pool';
-  return 'client';
-}
+// `_connected` is private, but it's defined (as a boolean) on all clients, pure JS and native, and not on
+// pools. `instanceof` is less reliable: it fails if there's more than one copy of `pg`, for example, and
+// it would mean loading `pg` at runtime
+const isPool = (queryable: Queryable): queryable is pg.Pool => (queryable as any)._connected === undefined;
 
 let txnSeq = 0;
 
@@ -100,7 +83,7 @@ export async function transaction<T, M extends IsolationLevel>(
 
   const
     txnId = txnSeq++,
-    clientIsOurs = typeofQueryable(txnClientOrQueryable) === 'pool',
+    clientIsOurs = isPool(txnClientOrQueryable),
     txnClient = (clientIsOurs ? await txnClientOrQueryable.connect() : txnClientOrQueryable) as TxnClient<M>;
 
   txnClient._zapatos = { isolationLevel, txnId };

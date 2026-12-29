@@ -52,8 +52,8 @@
   "author": "George MacKerron",
   "license": "MIT",
   "peerDependencies": {
-    "@types/pg": ">=7.14.3",
-    "pg": ">=7.18.2",
+    "@types/pg": ">=8",
+    "pg": ">=8.0.3",
     "typescript": ">=4.1"
   },
   "overrides": {
