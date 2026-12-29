@@ -55,4 +55,8 @@ void (async () => {
   }
 
   await generate({ ...fileConfig, ...argsConfig } as Config);
-})();
+
+})().catch(err => {
+  console.error(err);
+  process.exitCode = 1;
+});

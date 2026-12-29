@@ -139,10 +139,23 @@ function indentAll(level: number, s: string) {
 }
 
 export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => void) => {
+  const pool = new pg.Pool(config.db);
+
+  // if an idle connection is lost, the pool emits this event, and with no listener that would crash the
+  // process: it's safe to ignore because any query that's affected also fails
+  pool.on('error', () => { });
+
+  try {
+    return await tsUsingPool(pool, config, debug);
+  } finally {
+    await pool.end();  // otherwise, on an error, idle connections would keep the process alive
+  }
+};
+
+const tsUsingPool = async (pool: pg.Pool, config: CompleteConfig, debug: (s: string) => void) => {
   let querySeq = 0;
   const
-    { schemas, db } = config,
-    pool = new pg.Pool(db),
+    { schemas } = config,
     queryFn = async (query: pg.QueryConfig, seq = querySeq++) => {
       try {
         debug(`>>> query ${seq} >>>\n${query.text.replace(/^\s+|\s+$/mg, '')}\n+ ${JSON.stringify(query.values)}\n`);
@@ -151,8 +164,8 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
         return result;
 
       } catch (e) {
-        console.log(`*** error ${seq} ***`, e);
-        process.exit(1);
+        debug(`*** error ${seq} ***\n${String(e)}\n`);
+        throw e;
       }
     },
     customTypes: CustomTypes = Object.create(null),
@@ -207,7 +220,6 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
     ),
     customTypeSourceFiles = sourceFilesForCustomTypes(customTypes);
 
-  await pool.end();
   checkNames(schemaData, config.unprefixedSchema);
   return { ts, customTypeSourceFiles };
 };
