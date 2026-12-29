@@ -9,7 +9,7 @@ import { tsTypeForPgType } from './pgTypes';
 import type { EnumData } from './enums';
 import type { CustomTypes } from './tsOutput';
 import { CompleteConfig } from './config';
-import { commentContent, propertyKey, stringLiteral } from './escape';
+import { commentContent, doubleQuotedLiteral, identifierFor, propertyKey, stringLiteral } from './escape';
 
 
 export interface Relation {
@@ -186,12 +186,12 @@ export const definitionForRelationInSchema = async (
     friendlyRelType = friendlyRelTypes[rel.type],
     tableComment = config.schemaJSDoc ? `
 /**
- * **${schemaPrefix}${rel.name}**
+ * **${commentContent(schemaPrefix + rel.name)}**
  * - ${friendlyRelType} in database
  */` : ``,
     tableDef = `${tableComment}
-export namespace ${rel.name} {
-  export type Table = '${schemaPrefix}${rel.name}';
+export namespace ${identifierFor(rel.name)} {
+  export type Table = ${stringLiteral(schemaPrefix + rel.name)};
   export interface Selectable {
     ${selectables.join('\n    ')}
   }
@@ -232,9 +232,9 @@ const transformCustomType = (customType: string, config: CompleteConfig) => {
 
 const
   tableMappedUnion = (arr: Relation[], suffix: string) =>
-    arr.length === 0 ? 'never' : arr.map(rel => `${rel.name}.${suffix}`).join(' | '),
+    arr.length === 0 ? 'never' : arr.map(rel => `${identifierFor(rel.name)}.${suffix}`).join(' | '),
   tableMappedArray = (arr: Relation[], suffix: string) =>
-    '[' + arr.map(rel => `${rel.name}.${suffix}`).join(', ') + ']';
+    '[' + arr.map(rel => `${identifierFor(rel.name)}.${suffix}`).join(', ') + ']';
 
 export const crossTableTypesForTables = (tables: Relation[]) => `${tables.length === 0 ?
   '\n// `never` rather than `any` types would be more accurate in this no-tables case, but they stop `shortcuts.ts` compiling\n' : ''
@@ -257,18 +257,18 @@ export type AllTablesAndViews = ${tableMappedArray(tables, 'Table')};`;
 export const crossSchemaTypesForAllTables = (allTables: Relation[], unprefixedSchema: string | null) =>
   ['Selectable', 'JSONSelectable', 'Whereable', 'Insertable', 'Updatable', 'UniqueIndex', 'Column', 'SQL'].map(thingable => `
 export type ${thingable}ForTable<T extends Table> = ${allTables.length === 0 ? 'any' : `{${allTables.map(rel => `
-  "${rel.schema === unprefixedSchema ? '' : `${rel.schema}.`}${rel.name}": ${rel.schema === unprefixedSchema ? '' : `${rel.schema}.`}${rel.name}.${thingable};`).join('')}
+  ${doubleQuotedLiteral((rel.schema === unprefixedSchema ? '' : `${rel.schema}.`) + rel.name)}: ${rel.schema === unprefixedSchema ? '' : `${identifierFor(rel.schema)}.`}${identifierFor(rel.name)}.${thingable};`).join('')}
 }[T]`};
 `).join('');
 
 const
   schemaMappedUnion = (arr: string[], suffix: string) =>
-    arr.length === 0 ? 'any' : arr.map(s => `${s}.${suffix}`).join(' | '),
+    arr.length === 0 ? 'any' : arr.map(s => `${identifierFor(s)}.${suffix}`).join(' | '),
   schemaMappedArray = (arr: string[], suffix: string) =>
-    '[' + arr.map(s => `...${s}.${suffix}`).join(', ') + ']';
+    '[' + arr.map(s => `...${identifierFor(s)}.${suffix}`).join(', ') + ']';
 
 export const crossSchemaTypesForSchemas = (schemas: string[]) => `
-export type Schema = ${schemas.map(s => `'${s}'`).join(' | ')};
+export type Schema = ${schemas.map(stringLiteral).join(' | ')};
 export type Table = ${schemaMappedUnion(schemas, 'Table')};
 export type Selectable = ${schemaMappedUnion(schemas, 'Selectable')};
 export type JSONSelectable = ${schemaMappedUnion(schemas, 'JSONSelectable')};
@@ -278,7 +278,7 @@ export type Updatable = ${schemaMappedUnion(schemas, 'Updatable')};
 export type UniqueIndex = ${schemaMappedUnion(schemas, 'UniqueIndex')};
 export type Column = ${schemaMappedUnion(schemas, 'Column')};
 
-export type AllSchemas = [${schemas.map(s => `'${s}'`).join(', ')}];
+export type AllSchemas = [${schemas.map(stringLiteral).join(', ')}];
 export type AllBaseTables = ${schemaMappedArray(schemas, 'AllBaseTables')};
 export type AllForeignTables = ${schemaMappedArray(schemas, 'AllForeignTables')};
 export type AllViews = ${schemaMappedArray(schemas, 'AllViews')};

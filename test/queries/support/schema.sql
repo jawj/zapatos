@@ -303,3 +303,22 @@ create table "urls"
 CREATE OR REPLACE FUNCTION variadicfunction(VARIADIC _input_string_array text[]) RETURNS text AS $$ 
   SELECT array_to_string($1, ':')
 $$ LANGUAGE SQL IMMUTABLE;
+
+-- names that aren't legal TypeScript identifiers
+
+CREATE TYPE "my-enum" AS ENUM ('it''s', 'say "hi"', 'back\slash');
+CREATE TABLE "my-table"
+( "id" SERIAL PRIMARY KEY
+, "value" "my-enum" NOT NULL
+, "schedule" TEXT NOT NULL DEFAULT '*/5 * * * *'
+);
+COMMENT ON COLUMN "my-table"."schedule" IS 'Cron schedule, such as */5 * * * *';
+CREATE TABLE "class"
+( "id" SERIAL PRIMARY KEY
+, "myTableId" INTEGER NOT NULL REFERENCES "my-table"("id")
+);
+CREATE SCHEMA "my-schema";
+CREATE TABLE "my-schema"."2024 ""stats"""
+( "id" SERIAL PRIMARY KEY
+, "total" INTEGER NOT NULL
+);

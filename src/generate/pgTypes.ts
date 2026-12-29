@@ -6,6 +6,7 @@ Released under the MIT licence: see LICENCE file
 
 import type { CompleteConfig } from './config';
 import type { EnumData } from './enums';
+import { identifierFor } from './escape';
 
 type TypeContext = 'JSONSelectable' | 'Selectable' | 'Insertable' | 'Updatable' | 'Whereable';
 
@@ -85,7 +86,7 @@ const baseTsTypeForBasePgType = (pgType: string, enums: EnumData, context: TypeC
     case 'jsonb':
       return 'db.JSONValue';
     default:
-      if (hasOwnProp.call(enums, pgType)) return pgType;
+      if (hasOwnProp.call(enums, pgType)) return identifierFor(pgType);
       return null;
   }
 };

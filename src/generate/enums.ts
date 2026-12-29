@@ -5,7 +5,7 @@ Released under the MIT licence: see LICENCE file
 */
 
 import * as pg from 'pg';
-import { stringLiteral } from './escape';
+import { identifierFor, stringLiteral } from './escape';
 
 
 export type EnumData = { [k: string]: string[] };
@@ -38,9 +38,9 @@ export const enumDataForSchema = async (schemaName: string, queryFn: (q: pg.Quer
 export const enumTypesForEnumData = (enums: EnumData) => {
   const types = Object.keys(enums)
     .map(name => `
-export type ${name} = ${enums[name].map(stringLiteral).join(' | ')};
+export type ${identifierFor(name)} = ${enums[name].map(stringLiteral).join(' | ')};
 export namespace every {
-  export type ${name} = [${enums[name].map(stringLiteral).join(', ')}];
+  export type ${identifierFor(name)} = [${enums[name].map(stringLiteral).join(', ')}];
 }`)
     .join('');
 

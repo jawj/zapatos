@@ -14,9 +14,11 @@ const escapeStringContent = (s: string, quote: '"' | "'") => s
 
 export const stringLiteral = (s: string) => `'${escapeStringContent(s, "'")}'`;
 
+export const doubleQuotedLiteral = (s: string) => `"${escapeStringContent(s, '"')}"`;
+
 export const propertyKey = (s: string) =>
   // note: we'll redundantly quote a bunch of non-ASCII characters like this
-  /^[a-zA-Z_$][0-9a-zA-Z_$]*$/.test(s) ? s : `"${escapeStringContent(s, '"')}"`;
+  /^[a-zA-Z_$][0-9a-zA-Z_$]*$/.test(s) ? s : doubleQuotedLiteral(s);
 
 export const commentContent = (s: string) => s.replace(/\*\//g, '*\\/');
 
@@ -27,6 +29,16 @@ const reservedWords = new Set((
   'try typeof unique var void while with'
 ).split(' '));
 
-// namespace and type names can't be quoted or escaped, so all we can do is check them
-export const isLegalIdentifier = (s: string) =>
+const isLegalIdentifier = (s: string) =>
   /^[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u.test(s) && !reservedWords.has(s);
+
+/**
+ * Namespace and type names can't be quoted or escaped, so we have to adapt any that aren't legal:
+ * e.g. `my-table` -> `my_table`, `1st` -> `_1st`, `class` -> `class_`. The result is always legal,
+ * but different names can have the same result.
+ */
+export const identifierFor = (s: string) => {
+  const identifier = s.replace(/[^\p{ID_Continue}$\u200c\u200d]+/gu, '_');
+  return isLegalIdentifier(identifier) ? identifier :
+    reservedWords.has(identifier) ? `${identifier}_` : `_${identifier}`;
+};

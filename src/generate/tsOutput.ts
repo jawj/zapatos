@@ -7,7 +7,7 @@ Released under the MIT licence: see LICENCE file
 import * as pg from 'pg';
 
 import { EnumData, enumDataForSchema, enumTypesForEnumData } from './enums';
-import { isLegalIdentifier } from './escape';
+import { commentContent, identifierFor } from './escape';
 import { header } from './header';
 import type { CompleteConfig } from './config';
 import type { SchemaVersionCanary } from "../db/canary";
@@ -54,19 +54,60 @@ const sourceFilesForCustomTypes = (customTypes: CustomTypes) =>
       )
     ]));
 
-const checkNames = (schemaData: { schema: string; tables: Relation[]; enums: EnumData }[]) => {
-  const problems = schemaData.flatMap(({ schema, tables, enums }) => [
-    ...[schema].filter(name => !isLegalIdentifier(name))
-      .map(name => `schema ${JSON.stringify(name)}`),
-    ...tables.map(rel => rel.name).filter(name => !isLegalIdentifier(name))
-      .map(name => `table or view ${JSON.stringify(name)} in schema ${JSON.stringify(schema)}`),
-    ...Object.keys(enums).filter(name => !isLegalIdentifier(name))
-      .map(name => `enum ${JSON.stringify(name)} in schema ${JSON.stringify(schema)}`),
-  ]);
+interface Named { kind: string; plural: string; name: string; where: string }
+
+// names that aren't legal identifiers are adapted, so check that this hasn't made any two the same
+const identifierClashes = (named: Named[]) => {
+  const byIdentifier = new Map<string, Named[]>();
+  for (const n of named) {
+    const identifier = identifierFor(n.name);
+    byIdentifier.set(identifier, [...byIdentifier.get(identifier) ?? [], n]);
+  }
+
+  return Array.from(byIdentifier)
+    .filter(([identifier, group]) => group.length > 1 && group.some(({ name }) => name !== identifier))
+    .map(([identifier, group]) => {
+      // e.g. `schema "a-b"`, or `tables or views "a-b" and "a_b" in schema "public"`
+      const descriptions = Array.from(new Set(group.map(({ kind, where }) => kind + where))).map(key => {
+        const alike = group.filter(({ kind, where }) => kind + where === key);
+        return `${alike.length > 1 ? alike[0].plural : alike[0].kind} ${listOf(alike.map(({ name }) => JSON.stringify(name)))}${alike[0].where}`;
+      });
+      return `${listOf(descriptions)} would ${group.length > 2 ? 'all' : 'both'} be ${identifier}`;
+    });
+};
+
+const listOf = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+const checkNames = (schemaData: { schema: string; tables: Relation[]; enums: EnumData }[], unprefixedSchema: string | null) => {
+  const
+    named = (kind: string, plural: string, names: string[], schema?: string): Named[] =>
+      names.map(name => ({ kind, plural, name, where: schema === undefined ? '' : ` in schema ${JSON.stringify(schema)}` })),
+    namedSchemas = named('schema', 'schemas', schemaData.map(({ schema }) => schema)),
+    data = schemaData.map(({ schema, tables, enums }) => ({
+      isUnprefixed: schema === unprefixedSchema,
+      tables: named('table or view', 'tables or views', tables.map(rel => rel.name), schema),
+      enums: named('enum', 'enums', Object.keys(enums), schema),
+    })),
+    unprefixedTables = data.filter(d => d.isUnprefixed).flatMap(d => d.tables),
+
+    // `db.select('a.b', ...)` always means table b in schema a
+    dotted = [...namedSchemas, ...data.flatMap(d => d.tables)]
+      .filter(({ name }) => name.includes('.'))
+      .map(({ kind, name, where }) => `${kind} ${JSON.stringify(name)}${where} contains a dot`),
+
+    problems = [
+      ...dotted,
+      ...identifierClashes([...namedSchemas, ...unprefixedTables]),  // these are all top-level namespaces
+      ...data.flatMap(d => [
+        ...(d.isUnprefixed ? [] : identifierClashes(d.tables)),
+        ...identifierClashes(d.enums),
+      ]),
+    ];
 
   if (problems.length > 0) {
     throw new Error(
-      `No types were generated, because these names can't be used as TypeScript identifiers:\n` +
+      `No types were generated, because of these names:\n` +
       problems.map(problem => `* ${problem}\n`).join('') +
       `Please rename them or, for tables and views, add them to "exclude" in your Zapatos config.`
     );
@@ -110,8 +151,8 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
             definitionForRelationInSchema(table, schema, enums, customTypes, config, queryFn))),
           schemaIsUnprefixed = schema === config.unprefixedSchema,
           none = '/* (none) */',
-          schemaDef = `/* === schema: ${schema} === */\n` +
-            (schemaIsUnprefixed ? '' : `\nexport namespace ${schema} {\n`) +
+          schemaDef = `/* === schema: ${commentContent(schema)} === */\n` +
+            (schemaIsUnprefixed ? '' : `\nexport namespace ${identifierFor(schema)} {\n`) +
             indentAll(schemaIsUnprefixed ? 0 : 2,
               `\n/* --- enums --- */\n` +
               (enumTypesForEnumData(enums) || none) +
@@ -119,7 +160,7 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
               (tableDefs.join('\n') || none) +
               `\n\n/* --- aggregate types --- */\n` +
               (schemaIsUnprefixed ?
-                `\nexport namespace ${schema} {` + (indentAll(2, crossTableTypesForTables(tables) || none)) + '\n}\n' :
+                `\nexport namespace ${identifierFor(schema)} {` + (indentAll(2, crossTableTypesForTables(tables) || none)) + '\n}\n' :
                 (crossTableTypesForTables(tables) || none))
             ) + '\n' +
             (schemaIsUnprefixed ? '' : `}\n`);
@@ -144,6 +185,6 @@ export const tsForConfig = async (config: CompleteConfig, debug: (s: string) => 
     customTypeSourceFiles = sourceFilesForCustomTypes(customTypes);
 
   await pool.end();
-  checkNames(schemaData);
+  checkNames(schemaData, config.unprefixedSchema);
   return { ts, customTypeSourceFiles };
 };

@@ -39,6 +39,6 @@ export const emptyTables = async (pool: pg.Pool) => {
     DO $$ BEGIN EXECUTE (
       SELECT 'TRUNCATE ' || string_agg(format('%I.%I', schemaname, tablename), ', ') || ' RESTART IDENTITY CASCADE'
       FROM pg_tables
-      WHERE schemaname IN ('public', 'extra', 'UK', 'US') AND tablename <> 'spatial_ref_sys'
+      WHERE schemaname IN ('public', 'extra', 'UK', 'US', 'my-schema') AND tablename <> 'spatial_ref_sys'
     ); END $$`);
 };

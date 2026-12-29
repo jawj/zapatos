@@ -8,6 +8,7 @@ export const zapatosConfig: Config = {
     extra: { include: '*', exclude: [] },
     UK: { include: '*', exclude: [] },
     US: { include: '*', exclude: [] },
+    'my-schema': { include: '*', exclude: [] },
     empty: { include: '*', exclude: [] },
   },
   columnOptions: {

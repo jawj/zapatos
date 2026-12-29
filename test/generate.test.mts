@@ -12,6 +12,7 @@ import { finaliseConfig, generate, tsForConfig, type Config } from 'zapatos/gene
 
 interface FakeDb {
   table?: string;
+  tables?: string[];
   relationType?: 'table' | 'view' | 'mview';
   column?: string;
   udtName?: string;
@@ -23,9 +24,9 @@ interface FakeDb {
 }
 
 const useFakeDb = (fake: FakeDb) => {
-  const { table = 't', relationType = 'table', enums = {} } = fake;
-  const rowsForQuery = (text: string) => {
-    if (text.includes('information_schema.tables')) return [{ name: table, type: relationType, insertable: true }];
+  const { table = 't', tables = [table], relationType = 'table', enums = {} } = fake;
+  const rowsForQuery = (text: string, schema: string) => {
+    if (text.includes('information_schema.tables')) return tables.map(name => ({ schema, name, type: relationType, insertable: true }));
     if (text.includes('pg_enum')) return Object.entries(enums).flatMap(([name, values]) => values.map(value => ({ name, value })));
     if (text.includes('pg_indexes')) return [{ indexname: fake.index ?? 't_pkey' }];
     if (text.includes('AS "column"')) return [{
@@ -40,7 +41,7 @@ const useFakeDb = (fake: FakeDb) => {
     }];
     throw new Error(`Unexpected query: ${text}`);
   };
-  mock.method(pg.Pool.prototype, 'query', async (q: pg.QueryConfig) => ({ rows: rowsForQuery(q.text) }));
+  mock.method(pg.Pool.prototype, 'query', async (q: pg.QueryConfig) => ({ rows: rowsForQuery(q.text, q.values![0]) }));
 };
 
 const tsFor = async (fake: FakeDb, config: Config = {}) => {
@@ -174,48 +175,155 @@ for (const [configName, config] of Object.entries(configs)) describe(configName,
   }
 });
 
-describe('names that must be identifiers', () => {
-  const illegalNames = ['my-table', 'my table', '1st', '', 'a.b', `it's`, 'class', 'default', 't{}} INJECTED(); namespace q', 'x\n'];
-  const legalNames = ['users', 'Users', '_private', 'with$dollar', 'user', 'order', 'type', 'café', '表', 'constructor'];
+describe('names of tables, enums and schemas', () => {
+  // the names of the namespaces and types directly inside the module or namespace with the given path
+  const namesIn = (file: ts.SourceFile, ...namespacePath: string[]) => {
+    let names: string[] = [];
+    const visit = (statements: ts.NodeArray<ts.Statement>, [next, ...rest]: string[]) => {
+      const found = statements.filter(s => ts.isModuleDeclaration(s) || ts.isTypeAliasDeclaration(s));
+      if (next === undefined) names = names.concat(found.map(s => s.name.text));
+      else for (const s of found) {
+        if (ts.isModuleDeclaration(s) && s.name.text === next && s.body && ts.isModuleBlock(s.body)) visit(s.body.statements, rest);
+      }
+    };
+    visit(file.statements, ['zapatos/schema', ...namespacePath]);
+    return names;
+  };
 
-  for (const name of illegalNames) {
-    const quoted = JSON.stringify(name);
+  // the types given by, e.g., SelectableForTable
+  const lookup = (file: ts.SourceFile, aliasName: string) => {
+    const result: Record<string, string> = {};
+    const visit = (node: ts.Node) => {
+      if (ts.isTypeAliasDeclaration(node) && node.name.text === aliasName) {
+        assert.ok(ts.isIndexedAccessTypeNode(node.type) && ts.isTypeLiteralNode(node.type.objectType));
+        for (const member of node.type.objectType.members) {
+          assert.ok(ts.isPropertySignature(member) && (ts.isStringLiteral(member.name) || ts.isIdentifier(member.name)));
+          result[member.name.text] = member.type!.getText();
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(file);
+    return result;
+  };
 
-    test(`table ${quoted} is refused`, async () => {
-      await assert.rejects(tsFor({ table: name }), (e: Error) =>
-        e.message.includes(`* table or view ${quoted} in schema "public"\n`));
+  const schemas = (...names: string[]): Config => ({ schemas: Object.fromEntries(names.map(name => [name, { include: '*', exclude: [] }])) });
+
+  const names: [name: string, identifier: string][] = [
+    // legal names are left alone
+    ...['users', 'Users', '_private', 'with$dollar', 'user', 'order', 'type', 'café', '表', 'constructor', 'my_table', 'class_']
+      .map((name): [string, string] => [name, name]),
+
+    ['my-table', 'my_table'],
+    ['my table', 'my_table'],
+    ['my - table', 'my_table'],
+    ['-table-', '_table_'],
+    ['1st', '_1st'],
+    ['2024 stats', '_2024_stats'],
+    ['café-表', 'café_表'],
+    ['🙂', '_'],
+    [`it's`, 'it_s'],
+    [`say "hi"`, 'say_hi_'],
+    ['back\\slash', 'back_slash'],
+    ['x\n', 'x_'],
+    ['*/ x /*', '_x_'],
+    ['class', 'class_'],
+    ['default', 'default_'],
+    ['t{}} INJECTED(); namespace q', 't_INJECTED_namespace_q'],
+  ];
+
+  for (const [name, identifier] of names) {
+    const title = `${JSON.stringify(name)} -> ${identifier}`;
+
+    test(`table ${title}`, async () => {
+      const file = assertOnlyTypes(await tsFor({ table: name }));
+      assert.ok(namesIn(file).includes(identifier));
+      assert.deepEqual(literalsIn(file, 'Table'), [[name]]);
+      assert.deepEqual(lookup(file, 'SelectableForTable'), { [name]: `${identifier}.Selectable` });
     });
 
-    test(`enum ${quoted} is refused`, async () => {
-      await assert.rejects(tsFor({ enums: { [name]: ['a'] } }), (e: Error) =>
-        e.message.includes(`* enum ${quoted} in schema "public"\n`));
+    test(`schema ${title}`, async () => {
+      const file = assertOnlyTypes(await tsFor({}, schemas(name)));
+      assert.deepEqual(namesIn(file, identifier).slice(0, 1), ['t']);
+      assert.deepEqual(literalsIn(file, 'Table'), [[`${name}.t`]]);
+      assert.deepEqual(literalsIn(file, 'Schema'), [[name]]);
+      assert.deepEqual(literalsIn(file, 'AllSchemas'), [[name]]);
+      assert.deepEqual(lookup(file, 'SelectableForTable'), { [`${name}.t`]: `${identifier}.t.Selectable` });
     });
 
-    test(`schema ${quoted} is refused`, async () => {
-      await assert.rejects(tsFor({}, { schemas: { [name]: { include: '*', exclude: [] } } }), (e: Error) =>
-        e.message.includes(`* schema ${quoted}\n`));
+    test(`unprefixed schema ${title}`, async () => {
+      const file = assertOnlyTypes(await tsFor({}, { ...schemas(name), unprefixedSchema: name }));
+      assert.ok(namesIn(file, identifier).includes('AllBaseTables'));
+      assert.deepEqual(literalsIn(file, 'Table'), [['t']]);
+    });
+
+    if (name !== 'constructor') test(`enum ${title}`, async () => {
+      const column = async (udtName: string) => {
+        const source = await tsFor({ enums: { [name]: ['a'] }, udtName });
+        const file = assertOnlyTypes(source);
+        assert.ok(namesIn(file).includes(identifier));
+        assert.deepEqual(namesIn(file, 'every'), [identifier]);
+        return source.match(/interface Selectable \{[^]*?\n +a: (.*);/)?.[1];
+      };
+      assert.equal(await column(name), identifier);
+      assert.equal(await column(`_${name}`), `${identifier}[]`);
     });
   }
 
-  for (const name of legalNames) test(`${name} is accepted`, async () => {
-    assertOnlyTypes(await tsFor({ table: name }));
-    assertOnlyTypes(await tsFor({}, { schemas: { [name]: { include: '*', exclude: [] } } }));
-    if (name !== 'constructor') assertOnlyTypes(await tsFor({ enums: { [name]: ['a'] }, udtName: name }));
+  const assertRefused = async (fake: FakeDb, config: Config, ...problems: string[]) =>
+    assert.rejects(tsFor(fake, config), (e: Error) => {
+      assert.deepEqual(e.message.split('\n').filter(line => line.startsWith('* ')), problems.map(p => `* ${p}`));
+      return true;
+    });
+
+  test('names that would become the same identifier are refused', async () => {
+    await assertRefused({ tables: ['my-table', 'my_table'] }, {},
+      'tables or views "my-table" and "my_table" in schema "public" would both be my_table');
+    await assertRefused({ tables: ['a b', 'a-b', 'a_b'] }, schemas('extra'),
+      'tables or views "a b", "a-b" and "a_b" in schema "extra" would all be a_b');
+    await assertRefused({ enums: { 'my-enum': ['a'], 'my enum': ['a'] } }, {},
+      'enums "my-enum" and "my enum" in schema "public" would both be my_enum');
+    await assertRefused({}, schemas('my-schema', 'my_schema'),
+      'schemas "my-schema" and "my_schema" would both be my_schema');
   });
 
-  test('all illegal names are reported together', async () => {
-    await assert.rejects(tsFor({ table: 'my-table', enums: { 'my-enum': ['a'] } }), (e: Error) =>
-      e.message.includes('my-table') && e.message.includes('my-enum'));
+  test('a prefixed schema and an unprefixed table that would become the same identifier are refused', async () => {
+    await assertRefused({ table: 'my_name' }, schemas('public', 'my-name'),
+      'schema "my-name" and table or view "my_name" in schema "public" would both be my_name');
+  });
+
+  test('names only clash with others of the same kind, in the same schema', async () => {
+    assertOnlyTypes(await tsFor({ table: 'my-name', enums: { my_name: ['a'] } }));
+    assertOnlyTypes(await tsFor({ table: 'my-name' }, schemas('public', 'extra')));
+    assertOnlyTypes(await tsFor({ table: 'my-name' }, { ...schemas('my_name'), unprefixedSchema: null }));
+  });
+
+  test('tables and schemas with a dot are refused, since queries would misread them', async () => {
+    await assertRefused({ table: 'a.b' }, {}, 'table or view "a.b" in schema "public" contains a dot');
+    await assertRefused({}, schemas('a.b'), 'schema "a.b" contains a dot');
+  });
+
+  test('enums with a dot are accepted', async () => {
+    assert.ok(namesIn(assertOnlyTypes(await tsFor({ enums: { 'a.b': ['a'] } }))).includes('a_b'));
+  });
+
+  test('all problems are reported together', async () => {
+    await assertRefused({ tables: ['a.b', 'my-table', 'my_table'], enums: { 'my-enum': ['a'], my_enum: ['a'] } }, {},
+      'table or view "a.b" in schema "public" contains a dot',
+      'tables or views "my-table" and "my_table" in schema "public" would both be my_table',
+      'enums "my-enum" and "my_enum" in schema "public" would both be my_enum');
   });
 
   test('an excluded table is not refused', async () => {
-    assertOnlyTypes(await tsFor({ table: 'my-table' }, { schemas: { public: { include: '*', exclude: ['my-table'] } } }));
+    const excluding = (table: string): Config => ({ schemas: { public: { include: '*', exclude: [table] } } });
+    assertOnlyTypes(await tsFor({ table: 'a.b' }, excluding('a.b')));
+    assertOnlyTypes(await tsFor({ tables: ['my-table', 'my_table'] }, excluding('my-table')));
   });
 
   test('nothing is written when a name is refused', async () => {
     const outDir = mkdtempSync(path.join(tmpdir(), 'zapatos-test-'));
     try {
-      useFakeDb({ table: 'my-table' });
+      useFakeDb({ table: 'a.b' });
       await assert.rejects(generate({ outDir, warningListener: false }));
       assert.equal(existsSync(path.join(outDir, 'zapatos')), false);
     } finally {
