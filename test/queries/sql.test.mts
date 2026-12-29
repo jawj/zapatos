@@ -182,6 +182,86 @@ test('param with a cast', async () => {
   assertResult(result, [{ a: 13, b: '12' }]);
 });
 
+describe('param with a cast to any kind of type', () => {
+  const cast = async (value: unknown, type: string | db.SQLFragment<any, any>) => {
+    const [{ x, type: name }] = await db.sql<db.SQL, { x: unknown; type: string }[]>`
+      WITH q AS (SELECT ${db.param(value, type)} AS x) SELECT x, pg_typeof(x)::text AS type FROM q`.run(pool);
+    return [x, name];
+  };
+
+  const ab = ['a', 'b'];
+  const casts: [value: unknown, type: string, expected: unknown, name: string][] = [
+    ['1', 'int4', 1, 'integer'],
+    ['1', 'integer', 1, 'integer'],
+    ['1', 'INTEGER', 1, 'integer'],
+    ['1', 'bigint', '1', 'bigint'],
+    ['t', 'boolean', true, 'boolean'],
+    ['1', 'pg_catalog.int4', 1, 'integer'],
+    ['1.5', 'double precision', 1.5, 'double precision'],
+    ['1.234', 'numeric(5,2)', '1.23', 'numeric'],
+    ['1.234', 'numeric(5, 2)', '1.23', 'numeric'],
+    ['abc', 'varchar(2)', 'ab', 'character varying'],
+    ['abc', 'character varying (2)', 'ab', 'character varying'],
+    ['2020-01-01T00:00:00Z', 'timestamp with time zone', new Date('2020-01-01T00:00:00Z'), 'timestamp with time zone'],
+    ['2020-01-01T00:00:00.6Z', 'timestamp(0) with time zone', new Date('2020-01-01T00:00:01Z'), 'timestamp with time zone'],
+    [ab, 'text[]', ab, 'text[]'],
+    [ab, 'text[2]', ab, 'text[]'],
+    [ab, 'text array', ab, 'text[]'],
+    [[ab, ab], 'text[][]', [ab, ab], 'text[]'],
+    [ab, 'varchar(1)[]', ab, 'character varying[]'],
+    ['PROD', '"appleEnvironment"', 'PROD', '"appleEnvironment"'],
+    ['Green', '"US"."parties"', 'Green', '"US".parties'],
+    ['a', '"illegal/characters.text"', 'a', '"illegal/characters.text"'],
+  ];
+  for (const [value, type, expected, name] of casts) {
+    test(type, async () => assert.deepEqual(await cast(value, type), [expected, name]));
+  }
+
+  test('PostGIS type modifiers', async () => {
+    assert.equal((await cast('POINT(1 2)', 'geometry(Point)'))[1], 'geometry');
+    assert.equal((await cast('SRID=4326;POINT(1 2)', 'geometry(Point, 4326)'))[1], 'geometry');
+    await assert.rejects(cast('POINT(1 2)', 'geometry(LineString)'), /Geometry type \(Point\) does not match/);
+  });
+
+  test('names with capitals need quoting, as usual in SQL', async () => {
+    await assert.rejects(cast('PROD', 'appleEnvironment'), /type "appleenvironment" does not exist/);
+  });
+
+  test('SQLFragments', async () => {
+    assert.deepEqual(await cast('Green', db.sql`"US"."parties"`), ['Green', '"US".parties']);
+    assert.deepEqual(await cast('1', db.sql`int`), [1, 'integer']);
+  });
+
+  test('arrays are converted to JSON for JSON types', async () => {
+    assert.deepEqual(await cast([1, 'b', { c: null }], 'jsonb'), [[1, 'b', { c: null }], 'jsonb']);
+    assert.deepEqual(await cast([], 'jsonb'), [[], 'jsonb']);
+    assert.deepEqual(await cast([], db.sql`json`), [[], 'json']);
+    assert.deepEqual(await cast([{ a: 1 }], 'jsonb[]'), [[{ a: 1 }], 'jsonb[]']);
+  });
+
+  test('override castArrayParamsToJson and castObjectParamsToJson', async () => {
+    db.setConfig({ castArrayParamsToJson: true, castObjectParamsToJson: true });
+    try {
+      assert.deepEqual(await cast(ab, 'text[]'), [ab, 'text[]']);
+      assert.deepEqual(await cast([1, 2], db.sql`int[]`), [[1, 2], 'integer[]']);
+      assert.deepEqual(await cast([{ a: 1 }], 'jsonb[]'), [[{ a: 1 }], 'jsonb[]']);
+      assert.deepEqual(await cast({ a: 1 }, 'text'), ['{"a":1}', 'text']);
+
+      // JSON types still get JSON values
+      assert.deepEqual(await cast([1, 'b'], 'jsonb'), [[1, 'b'], 'jsonb']);
+      assert.deepEqual(await cast([], db.sql`json`), [[], 'json']);
+      assert.deepEqual(await cast({ a: 1 }, 'jsonb'), [{ a: 1 }, 'jsonb']);
+    } finally {
+      db.setConfig({ castArrayParamsToJson: false, castObjectParamsToJson: false });
+    }
+  });
+
+  test('type errors', () => {
+    // @ts-expect-error
+    assert.throws(() => db.sql`${db.param(1, 1)}`.compile(), /^Error: .*cast/);
+  });
+});
+
 test('raw', async () => {
   const result = await db.sql<db.SQL, { x: number }[]>`SELECT ${db.raw('1 + 1')} AS x`.run(pool);
   assertResult(result, [{ x: 2 }]);

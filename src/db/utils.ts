@@ -73,3 +73,27 @@ export const isPOJO = (x: any) =>
  * @param s The identifier
  */
 export const quoteIdentifier = (s: string) => `"${s.replace(/"/g, '""')}"`;
+
+const
+  typeWord = '[\\p{L}_][\\p{L}\\p{N}_$]*',
+  typeIdentifier = `(?:${typeWord}|"(?:[^"]|"")+")`,
+  typeModifier = `(?:-?[0-9]+|${typeWord})`,
+  typeNameRegExp = new RegExp('^' +
+    `${typeIdentifier}(?:[.]${typeIdentifier})*` +  // e.g. int, "mySchema"."myType"
+    `(?: ${typeWord})*` +  // e.g. double precision
+    `(?: ?[(]${typeModifier}(?:, ?${typeModifier})*[)](?: ${typeWord})*)?` +  // e.g. numeric(5, 2), timestamp(3) with time zone
+    '(?: ?\\[[0-9]*\\])*$', 'u');  // e.g. text[]
+
+/**
+ * Test that a value is a string that looks like a Postgres type, as written in SQL. Whether or not
+ * the type exists, such a string is safe to use in `CAST(... AS type)`: anything unusual must be inside
+ * double-quotes, and it can't include a comment, a string, or an unmatched bracket.
+ * @param x The value to test
+ */
+export const isTypeName = (x: unknown): x is string => typeof x === 'string' && typeNameRegExp.test(x);
+
+/**
+ * Test for the type `json` or `jsonb`, as written in SQL.
+ * @param type The type to test
+ */
+export const isJsonTypeName = (type: string) => /^\s*(?:pg_catalog[.])?(?:jsonb?|"jsonb?")\s*$/i.test(type);

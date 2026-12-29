@@ -7,7 +7,7 @@ Released under the MIT licence: see LICENCE file
 import type * as pg from 'pg';
 
 import { getConfig, SQLQuery } from './config';
-import { isPOJO, NoInfer, quoteIdentifier } from './utils';
+import { isPOJO, isJsonTypeName, isTypeName, NoInfer, quoteIdentifier } from './utils';
 
 import type {
   Updatable,
@@ -117,30 +117,36 @@ export const toBuffer = strict((ba: ByteArrayString) => Buffer.from(ba.slice(2),
  * Compiles to a numbered query parameter (`$1`, `$2`, etc) and adds the wrapped value
  * at the appropriate position of the values array passed to `pg`.
  * @param x The value to be wrapped
- * @param cast Optional cast type. If a string, the parameter will be cast to
- * this type within the query e.g. `CAST($1 AS type)` instead of plain `$1`. If
- * `true`, the value will be JSON stringified and cast to `json` (irrespective
+ * @param cast Optional cast type. If a string or `SQLFragment`, the parameter
+ * will be cast to this type within the query, e.g. `CAST($1 AS type)` instead
+ * of plain `$1`. Write the type as in SQL: e.g. `int`, `text[]`, `numeric(5,2)`,
+ * `"mySchema"."myType"`. If `true`, the value will be JSON stringified and cast to `json` (irrespective
  * of the configuration parameters `castArrayParamsToJson` and
  * `castObjectParamsToJson`). If `false`, the value will **not** be JSON-
  * stringified or cast to `json` (again irrespective of the configuration
  * parameters `castArrayParamsToJson` and `castObjectParamsToJson`).
+ * A type also overrides those configuration parameters, but if it's `json` or
+ * `jsonb` then arrays and plain objects are still sent as JSON.
  */
-export class Parameter<T = any> { constructor(public value: T, public cast?: boolean | string) { } }
+export class Parameter<T = any> { constructor(public value: T, public cast?: boolean | string | SQLFragment<any, any>) { } }
 
 /**
  * Returns a `Parameter` instance, which compiles to a numbered query parameter
  * (`$1`, `$2`, etc) and adds its wrapped value at the appropriate position of
  * the values array passed to `pg`.
  * @param x The value to be wrapped
- * @param cast Optional cast type. If a string, the parameter will be cast to
- * this type within the query e.g. `CAST($1 AS type)` instead of plain `$1`. If
- * `true`, the value will be JSON stringified and cast to `json` (irrespective
+ * @param cast Optional cast type. If a string or `SQLFragment`, the parameter
+ * will be cast to this type within the query, e.g. `CAST($1 AS type)` instead
+ * of plain `$1`. Write the type as in SQL: e.g. `int`, `text[]`, `numeric(5,2)`,
+ * `"mySchema"."myType"`. If `true`, the value will be JSON stringified and cast to `json` (irrespective
  * of the configuration parameters `castArrayParamsToJson` and
  * `castObjectParamsToJson`). If `false`, the value will **not** be JSON
  * stringified or cast to `json` (again irrespective of the configuration
  * parameters `castArrayParamsToJson` and `castObjectParamsToJson`).
+ * A type also overrides those configuration parameters, but if it's `json` or
+ * `jsonb` then arrays and plain objects are still sent as JSON.
  */
-export function param<T = any>(x: T, cast?: boolean | string) { return new Parameter(x, cast); }
+export function param<T = any>(x: T, cast?: boolean | string | SQLFragment<any, any>) { return new Parameter(x, cast); }
 
 /**
  * 💥💥💣 **DANGEROUS** 💣💥💥
@@ -356,21 +362,34 @@ export class SQLFragment<RunResult = pg.QueryResult['rows'], Constraint = never>
         placeholder = '$' + String(result.values.length + 1),  // 1-based indexing
         config = getConfig();
 
-      if (
-        ((expression.cast !== false && (expression.cast === true || config.castArrayParamsToJson)) &&
-          Array.isArray(expression.value)) ||
-        ((expression.cast !== false && (expression.cast === true || config.castObjectParamsToJson)) &&
-          isPOJO(expression.value))
-      ) {
-        result.values.push(JSON.stringify(expression.value));
+      const
+        { value, cast } = expression,
+        isArray = Array.isArray(value),
+        isObject = isPOJO(value),
+        configuredAsJson = (isArray && config.castArrayParamsToJson) || (isObject && config.castObjectParamsToJson);
+
+      if ((cast === true && (isArray || isObject)) || (cast === undefined && configuredAsJson)) {
+        result.values.push(JSON.stringify(value));
         result.text += `CAST(${placeholder} AS "json")`;
 
-      } else if (typeof expression.cast === 'string') {
-        result.values.push(expression.value);
-        result.text += `CAST(${placeholder} AS ${quoteIdentifier(expression.cast)})`;
+      } else if (cast !== undefined && typeof cast !== 'boolean') {
+        // types can't simply be quoted like other names, since many (e.g. `integer`, `text[]`) are SQL syntax
+        if (!(cast instanceof SQLFragment) && !isTypeName(cast)) throw new Error(`Invalid type for param cast: ${typeof cast === 'string' ? `'${cast}'` : typeof cast} (hint: write it as in SQL, or use \`db.sql\`)`);
+
+        const valueIndex = result.values.push(value) - 1;
+        result.text += `CAST(${placeholder} AS `;
+
+        const typeIndex = result.text.length;
+        if (cast instanceof SQLFragment) this.compileExpression(cast, result, parentTable, currentColumn);
+        else result.text += cast;
+
+        // an explicit type overrides the configured cast to json, but a JSON type still needs a JSON value
+        // (and, whatever the configuration, `pg` would otherwise turn an array into a Postgres array, such as `{1,2}`)
+        if ((isArray || configuredAsJson) && isJsonTypeName(result.text.slice(typeIndex))) result.values[valueIndex] = JSON.stringify(value);
+        result.text += ')';
 
       } else {
-        result.values.push(expression.value);
+        result.values.push(value);
         result.text += placeholder;
       }
 

@@ -28,7 +28,6 @@ const positions: Record<string, MakeQuery> = {
   'string in sql template': x => db.sql`${x}`,
   'cols()': x => db.sql`${db.cols([x])}`,
   'parent()': x => selectWith({ lateral: { a: db.select('u', { b: db.parent(x) }) } }),
-  'param() cast': x => db.sql`${db.param(1, x)}`,
   'insert key': x => db.insert('t', { [x]: 1 }),
   'multi-row insert key': x => db.insert('t', [{ [x]: 1 }, { a: 1 }]),
   'update key': x => db.update('t', { [x]: 1 }, {}),
@@ -123,6 +122,39 @@ describe('unrecognised SQL keywords are rejected', () => {
       for (const payload of payloads) assert.throws(() => makeQuery(payload), { name: 'Error' });
     });
   }
+});
+
+describe('param() casts must look like types', () => {
+  const compiled = (cast: any) => db.sql`${db.param(1, cast)}`.compile().text;
+
+  test('anything else is rejected', () => {
+    const notTypes = [
+      'int) INJECTED (x', 'int); INJECTED --', 'int)', '(int', 'int(', 'int((1))', 'int(1)(2)', 'int(1) INJECTED (x)',
+      'int -- INJECTED', 'int /* INJECTED */', 'int; INJECTED', "int 'INJECTED'", 'int $$INJECTED$$', 'int, INJECTED', 'int = INJECTED',
+      'int(INJECTED())', "int('INJECTED')", 'int(1 INJECTED)', 'int[INJECTED]', 'int[', 'int]', 'int[1] INJECTED', 'int[]INJECTED',
+      '"x" INJECTED "y"', '"x" "y"', '"x', 'x"', '"x"y"', '""', 'x" INJECTED "y', '"x"")', '"x""") INJECTED ("y"',
+      '', ' ', '.', 'x.', '.x', 'x..y', '1', '1x', 'int\n--', 'int\n', 'int\0', 'int\u2028',
+    ];
+    for (const notType of notTypes) assert.throws(() => compiled(notType), /^Error: .*cast/, notType);
+  });
+
+  test('as are other kinds of value', () => {
+    for (const notType of [1, null, {}, ['int'], { toString: () => 'int' }, Symbol('int')]) assert.throws(() => compiled(notType), /^Error: .*cast/);
+  });
+
+  test('odd names are fine if quoted', () => {
+    for (const type of ['"x INJECTED y"', '"x""; INJECTED --"', '"a.b"."c)"[]']) assert.equal(compiled(type), `CAST($1 AS ${type})`);
+  });
+
+  test('long input is rejected quickly', () => {
+    const n = 20_000;
+    const long = ['x '.repeat(n) + ';', 'x'.repeat(n) + ';', 'x' + '[]'.repeat(n) + ';', '"' + '""'.repeat(n), 'x(' + '1,'.repeat(n) + ';', 'x' + ' '.repeat(n) + ';', 'x' + '.x'.repeat(n) + ';'];
+    for (const notType of long) {
+      const start = performance.now();
+      assert.throws(() => compiled(notType), /^Error: .*cast/);
+      assert.ok(performance.now() - start < 1000, `Took too long: ${notType.slice(0, 10)}…`);
+    }
+  });
 });
 
 describe('legitimate names and keywords still work', () => {
