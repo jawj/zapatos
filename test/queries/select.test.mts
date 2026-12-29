@@ -213,6 +213,12 @@ describe('ORDER BY, LIMIT and OFFSET (issue #89)', () => {
     assertResult(await ids({ order: { by: db.sql<s.books.SQL>`- ${"id"}`, direction: 'ASC' } }), [4, 3, 2, 1]);
   });
 
+  test('an empty order has no effect', async () => {
+    assert.equal(db.select('books', db.all, { order: [] }).compile().text, db.select('books', db.all).compile().text);
+    assertResult((await ids({ order: [] })).sort(), [1, 2, 3, 4]);
+    assertResult((await ids({ order: [], limit: 2 })).length, 2);
+  });
+
   test('order of nulls', async () => {
     assertResult((await ids({ order: { by: 'title', direction: 'ASC', nulls: 'FIRST' } }))[0], 4);
     assertResult((await ids({ order: { by: 'title', direction: 'ASC', nulls: 'LAST' } }))[3], 4);
@@ -256,6 +262,15 @@ describe('DISTINCT, GROUP BY and HAVING', () => {
     const isEven = db.sql<s.books.SQL>`${"id"} % 2`;
     const books = await db.select('books', db.all, { distinct: isEven, order: [{ by: isEven, direction: 'ASC' }, byId] }).run(pool);
     assertResult(books, [cholera, pride]);
+  });
+
+  test('empty distinct and groupBy have no effect', async () => {
+    const plain = db.select('books', db.all, { order: byId });
+    for (const empty of [{ distinct: [] }, { groupBy: [] }, { distinct: [], groupBy: [] }]) {
+      const query = db.select('books', db.all, { ...empty, order: byId });
+      assert.equal(query.compile().text, plain.compile().text);
+      assertResult(await query.run(pool), [pride, cholera, solitude, untitled]);
+    }
   });
 
   const extras = { howMany: db.sql<s.books.SQL, number>`count(*)` };
@@ -302,6 +317,12 @@ describe('aggregates', () => {
     }
   });
 
+  test('of no columns is an error', () => {
+    for (const aggregate of [db.count, db.sum, db.avg, db.min, db.max]) {
+      assert.throws(() => aggregate('books', db.all, { columns: [] }), /^Error: .*columns.* empty/);
+    }
+  });
+
   test('of zero', async () => {
     const columns: 'count'[] = ['count'];
     await db.insert('nameCounts', { name: 'a', count: 0 }).run(pool);
@@ -341,6 +362,18 @@ describe('locking', () => {
       ],
     }).compile();
     assert.ok(text.includes(' FOR UPDATE OF "authors", "books" SKIP LOCKED FOR SHARE OF "tags")'), text);
+  });
+
+  test('of no tables: no lock', async () => {
+    const plain = db.select('authors', { id: 1 }).compile().text;
+    const query = db.select('authors', { id: 1 }, { lock: { for: 'UPDATE', of: [] } });
+    assert.equal(query.compile().text, plain);  // and not FOR UPDATE, which would lock all tables
+    assertResult(await query.run(pool), [austen]);
+    assert.equal(db.select('authors', { id: 1 }, { lock: { for: 'UPDATE', of: [], wait: 'NOWAIT' } }).compile().text, plain);
+
+    // other locks are unaffected
+    const { text } = db.select('authors', { id: 1 }, { lock: [{ for: 'UPDATE', of: [] }, { for: 'SHARE', of: 'authors' }] }).compile();
+    assert.equal(text, db.select('authors', { id: 1 }, { lock: { for: 'SHARE', of: 'authors' } }).compile().text);
   });
 
   test('in another schema (issue #118)', async () => {

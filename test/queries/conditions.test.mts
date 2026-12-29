@@ -86,8 +86,8 @@ describe('and, or and not', () => {
 
   test('of Whereables (issue #105)', async () => {
     const conditions = [{ name: 'Jane Austen' }, { isLiving: dc.isUnknown }];
-    assertResult(await authors(dc.or(...conditions)), [1, 4]);
-    assertResult(await authors(dc.and(...conditions)), []);
+    assertResult(await authors(dc.anyAndNotEmpty(...conditions)), [1, 4]);
+    assertResult(await authors(dc.allOrEmpty(...conditions)), []);
     assertResult(await authors(dc.and({ name: dc.gt('E') }, { name: dc.lt('H') })), [2, 4]);
     assertResult(await authors(dc.not({ name: 'Jane Austen' })), [2, 3, 4]);
   });
@@ -107,6 +107,49 @@ describe('and, or and not', () => {
 
   test('nested in each other', async () => {
     assertResult(await books({ id: dc.not(dc.or(dc.eq(1), dc.and(dc.gt(2), dc.not(dc.eq(4))))) }), [2, 4]);
+  });
+
+  test('and() and or() need at least two conditions', () => {
+    const atLeastTwo = /^Error: .*at least two conditions/, conditions: s.books.Whereable[] = [];
+    // @ts-expect-error
+    assert.throws(() => dc.and(), atLeastTwo);
+    // @ts-expect-error
+    assert.throws(() => dc.or(), atLeastTwo);
+    // @ts-expect-error
+    assert.throws(() => dc.and({ id: 1 }), atLeastTwo);
+    // @ts-expect-error
+    assert.throws(() => dc.or({ id: 1 }), atLeastTwo);
+    // @ts-expect-error -- there's no telling how many there are, so allOrEmpty() or anyAndNotEmpty() is needed
+    assert.throws(() => dc.and(...conditions), atLeastTwo);
+    // @ts-expect-error
+    assert.throws(() => dc.or(...conditions), atLeastTwo);
+  });
+
+  test('allOrEmpty() is and(), but true when empty', async () => {
+    assertResult(await books(dc.allOrEmpty()), [1, 2, 3, 4]);
+    assertResult(await books(dc.allOrEmpty({ authorId: 2 })), [2, 3]);
+    assertResult(await books(dc.allOrEmpty({ authorId: 2 }, { id: dc.gt(2) })), [3]);
+    assertResult(await books({ id: dc.allOrEmpty() }), [1, 2, 3, 4]);
+    assertResult(await books({ id: dc.allOrEmpty(dc.gt(1), dc.lt(4)) }), [2, 3]);
+    // inner ORs are kept apart
+    assertResult(await books(dc.allOrEmpty(db.sql<s.books.SQL>`${"id"} = 1 OR ${"id"} = 2`, { authorId: 2 })), [2]);
+  });
+
+  test('anyAndNotEmpty() is or(), but false when empty', async () => {
+    assertResult(await books(dc.anyAndNotEmpty()), []);
+    assertResult(await books(dc.anyAndNotEmpty({ authorId: 2 })), [2, 3]);
+    assertResult(await books(dc.anyAndNotEmpty({ authorId: 2 }, { id: 4 })), [2, 3, 4]);
+    assertResult(await books({ id: dc.anyAndNotEmpty() }), []);
+    assertResult(await books({ id: dc.anyAndNotEmpty(dc.lt(2), dc.gt(3)) }), [1, 4]);
+  });
+
+  test('allOrEmpty() and anyAndNotEmpty() within other conditions', async () => {
+    const none: s.books.Whereable[] = [];
+    assertResult(await books(dc.and({ id: 1 }, dc.allOrEmpty(...none))), [1]);
+    assertResult(await books(dc.and({ id: 1 }, dc.anyAndNotEmpty(...none))), []);
+    assertResult(await books(dc.or({ id: 1 }, dc.anyAndNotEmpty(...none))), [1]);
+    assertResult(await books(dc.not(dc.allOrEmpty(...none))), []);
+    assertResult(await books(dc.not(dc.anyAndNotEmpty(...none))), [1, 2, 3, 4]);
   });
 
   test('nested (issue #178)', async () => {

@@ -61,8 +61,32 @@ export const isNotIn = <T>(a: readonly T[]) => a.length > 0 ? sql<SQL, boolean |
 // a SQLFragment might include a lower-precedence operator, such as OR (Whereables already get parentheses)
 const parenthesize = (condition: SQLFragment<any, any> | Whereable) => condition instanceof SQLFragment ? sql`(${condition})` : condition;
 
-export const or = <T>(...conditions: (SQLFragment<any, T> | Whereable)[]) => sql<SQL, boolean | null, T>`(${mapWithSeparator(conditions, sql` OR `, parenthesize)})`;
-export const and = <T>(...conditions: (SQLFragment<any, T> | Whereable)[]) => sql<SQL, boolean | null, T>`(${mapWithSeparator(conditions, sql` AND `, parenthesize)})`;
+type Condition<T> = SQLFragment<any, T> | Whereable;
+type TwoOrMore<T> = [T, T, ...T[]];
+
+const combine = <T>(conditions: Condition<T>[], operator: SQLFragment) =>
+  sql<SQL, boolean | null, T>`(${mapWithSeparator(conditions, operator, parenthesize)})`;
+
+const checkTwoOrMore = (name: string, alternative: string, conditions: unknown[]) => {
+  if (conditions.length < 2) throw new Error(`\`${name}\` needs at least two conditions, but got ${conditions.length} (hint: \`${alternative}\` takes any number)`);
+};
+
+/** Combine two or more conditions with `OR`. If there could be fewer, see `anyAndNotEmpty`. */
+export const or = <T>(...conditions: TwoOrMore<Condition<T>>) => {
+  checkTwoOrMore('or', 'anyAndNotEmpty', conditions);
+  return combine(conditions, sql` OR `);
+};
+/** Combine two or more conditions with `AND`. If there could be fewer, see `allOrEmpty`. */
+export const and = <T>(...conditions: TwoOrMore<Condition<T>>) => {
+  checkTwoOrMore('and', 'allOrEmpty', conditions);
+  return combine(conditions, sql` AND `);
+};
+/** Combine any number of conditions with `OR`. With no conditions, this is **false**, and matches nothing. */
+export const anyAndNotEmpty = <T>(...conditions: Condition<T>[]) =>
+  conditions.length > 0 ? combine(conditions, sql` OR `) : sql<SQL, boolean | null, T>`false`;
+/** Combine any number of conditions with `AND`. With no conditions, this is **true**, and matches everything. */
+export const allOrEmpty = <T>(...conditions: Condition<T>[]) =>
+  conditions.length > 0 ? combine(conditions, sql` AND `) : sql<SQL, boolean | null, T>`true`;
 export const not = <T>(condition: SQLFragment<any, T> | Whereable) => sql<SQL, boolean | null, T>`(NOT ${parenthesize(condition)})`;
 
 export const arrayContains = <T>(a: T[] | ParentColumn) => sql<SQL, boolean | null, T>`${self} @> ${conditionalParam(a)}`;

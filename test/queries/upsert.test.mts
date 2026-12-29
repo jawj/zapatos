@@ -51,6 +51,20 @@ test('nothing', async () => {
   assertResult(await db.upsert('authors', [], 'id').run(pool, true), []);
 });
 
+test('no values is an error', () => {
+  assert.throws(() => db.upsert('identityTest', {}, 'id'), /^Error: Can't upsert .*no values/);
+  assert.throws(() => db.upsert('identityTest', [{}, {}], 'id'), /^Error: Can't upsert .*no values/);
+});
+
+test('no values in some rows only: as for any other missing keys, these get defaults', async () => {
+  const rows = await db.upsert('identityTest', [{}, { data: 'x' }], 'id').run(pool);
+  assertResult(rows, [{ id: 1, data: null, $action: 'INSERT' }, { id: 2, data: 'x', $action: 'INSERT' }]);
+});
+
+test('an empty conflict target is an error', () => {
+  assert.throws(() => db.upsert('appleTransactions', transaction, []), /^Error: .*conflict target/);
+});
+
 describe('returning, extras and reportAction', () => {
   test('returning nothing', async () => {
     const result = await db.upsert('appleTransactions', [transaction, other], key, { returning: [] }).run(pool);

@@ -128,14 +128,19 @@ export const insert: InsertSignatures = function (
   } else {
     const
       completedValues = Array.isArray(values) ? completeKeysWithDefaultValue(values, Default) : values,
-      colsSQL = cols(Array.isArray(completedValues) ? completedValues[0] : completedValues),
+      firstRow = Array.isArray(completedValues) ? completedValues[0] : completedValues,
+      colsSQL = cols(firstRow),
       valuesSQL = Array.isArray(completedValues) ?
         mapWithSeparator(completedValues as Insertable[], sql`, `, v => sql`(${vals(v)})`) :
         sql`(${vals(completedValues)})`,
+      insertSQL = Object.keys(firstRow).length > 0 ?
+        sql`(${colsSQL}) VALUES ${valuesSQL}` :
+        // no values in any row, so all columns get their defaults (note: DEFAULT VALUES can only insert a single row)
+        sql`SELECT FROM generate_series(1, ${raw(String(Array.isArray(values) ? values.length : 1))})`,
       returningSQL = SQLForColumnsOfTable(options?.returning, table),
       extrasSQL = SQLForExtras(options?.extras);
 
-    query = sql`INSERT INTO ${table} (${colsSQL}) VALUES ${valuesSQL} RETURNING ${returningSQL}${extrasSQL} AS zapatos_result`;
+    query = sql`INSERT INTO ${table} ${insertSQL} RETURNING ${returningSQL}${extrasSQL} AS zapatos_result`;
   }
 
   query.runResultTransform = Array.isArray(values) ?
@@ -235,6 +240,8 @@ export const upsert: UpsertSignatures = function (
 
   if (Array.isArray(values) && values.length === 0) return insert(table, values);  // punt a no-op to plain insert
   if (typeof conflictTarget === 'string') conflictTarget = [conflictTarget];  // now either Column[] or Constraint
+  if (Array.isArray(conflictTarget) && conflictTarget.length === 0) throw new Error(`Can't upsert into '${table}' with an empty conflict target`);
+  if ((Array.isArray(values) ? values : [values]).every(v => Object.keys(v).length === 0)) throw new Error(`Can't upsert into '${table}' with no values`);
 
   let noNullUpdateColumns = options?.noNullUpdateColumns ?? [];
   if (noNullUpdateColumns !== all && !Array.isArray(noNullUpdateColumns)) noNullUpdateColumns = [noNullUpdateColumns];
@@ -313,6 +320,8 @@ export const update: UpdateSignatures = function (
   options?: ReturningOptionsForTable<Table, ColumnsOption<Table>, ExtrasOption<Table>>
 ): SQLFragment {
 
+  if (Object.keys(values).length === 0) throw new Error(`Can't update '${table}' with no values`);
+
   // note: the ROW() constructor below is required in Postgres 10+ if we're updating a single column
   // more info: https://www.postgresql-archive.org/Possible-regression-in-UPDATE-SET-lt-column-list-gt-lt-row-expression-gt-with-just-one-single-column0-td5989074.html
 
@@ -384,6 +393,12 @@ export const truncate: TruncateSignatures = function (
   for (const opt of opts) {
     if (!['CONTINUE IDENTITY', 'RESTART IDENTITY', 'RESTRICT', 'CASCADE'].includes(opt)) throw new Error(`Invalid TRUNCATE option: '${opt}'`);
   }
+  if (table.length === 0) {
+    const noopQuery = sql<SQL, undefined>`SELECT null WHERE false`;
+    noopQuery.noop = true;
+    return noopQuery;
+  }
+
   const
     tables = mapWithSeparator(table, sql`, `, t => t),
     query = sql<SQL, undefined>`TRUNCATE ${tables}${raw((opts.length ? ' ' : '') + opts.join(' '))}`;
@@ -595,8 +610,10 @@ export const select: SelectSignatures = function (
 ) {
 
   if (!/^[a-z_][a-z0-9_]*$/i.test(aggregate)) throw new Error(`Invalid aggregate function name: '${aggregate}'`);
+  if (mode === SelectResultMode.Numeric && options.columns?.length === 0) throw new Error(`The \`columns\` option for \`${aggregate}\` must not be empty`);
 
   const
+    isEmpty = (x: unknown) => Array.isArray(x) && x.length === 0,  // empty arrays for some options have no effect
     limit1 = mode === SelectResultMode.One || mode === SelectResultMode.ExactlyOne,
     allOptions = limit1 ? { ...options, limit: 1 } : options,
     alias = allOptions.alias || table,
@@ -605,7 +622,7 @@ export const select: SelectSignatures = function (
     order = (allOptions.order === undefined || Array.isArray(allOptions.order) ? allOptions.order : [allOptions.order]) as AnyOrderSpec[] | undefined,
     lateralOutputs: { [k: string]: OutputColumn[] } = Object.create(null),  // extra outputs needed from lateral queries, for sorting
     tableAliasSQL = alias === table ? [] : sql<string>` AS ${alias}`,
-    distinctSQL = !distinct ? [] : sql` DISTINCT${distinct instanceof SQLFragment || typeof distinct === 'string' ? sql` ON (${distinct})` :
+    distinctSQL = !distinct || isEmpty(distinct) ? [] : sql` DISTINCT${distinct instanceof SQLFragment || typeof distinct === 'string' ? sql` ON (${distinct})` :
       Array.isArray(distinct) ? sql` ON (${cols(distinct)})` : []}`,
     colsSQL = lateral instanceof SQLFragment ? [] :
       mode === SelectResultMode.Numeric ?
@@ -618,9 +635,9 @@ export const select: SelectSignatures = function (
           Object.keys(lateral).sort(), sql`, `, k => sql`${param(k)}::text, ${raw(quoteIdentifier(`lateral_${k}`))}.zapatos_result`)})`,
     allColsSQL = sql`${colsSQL}${colsExtraSQL}${colsLateralSQL}`,
     whereSQL = where === all ? [] : sql` WHERE ${where}`,
-    groupBySQL = !groupBy ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
+    groupBySQL = !groupBy || isEmpty(groupBy) ? [] : sql` GROUP BY ${groupBy instanceof SQLFragment || typeof groupBy === 'string' ? groupBy : cols(groupBy)}`,
     havingSQL = !having ? [] : sql` HAVING ${having}`,
-    orderSQL = order === undefined ? [] :
+    orderSQL = order === undefined || isEmpty(order) ? [] :
       sql` ORDER BY ${mapWithSeparator(order, sql`, `, (o, i) => {
         if (!['ASC', 'DESC'].includes(o.direction)) throw new Error(`Direction must be ASC/DESC, not '${o.direction}'`);
         if (o.nulls && !['FIRST', 'LAST'].includes(o.nulls)) throw new Error(`Nulls must be FIRST/LAST/undefined, not '${o.nulls}'`);
@@ -634,6 +651,7 @@ export const select: SelectSignatures = function (
     lockSQL = lock === undefined ? [] : (lock as SelectLockingOptions<string>[]).map(lock => {  // `as` clause is required when TS not strict
       if (!['UPDATE', 'NO KEY UPDATE', 'SHARE', 'KEY SHARE'].includes(lock.for)) throw new Error(`Invalid lock strength: '${lock.for}'`);
       if (lock.wait && !['NOWAIT', 'SKIP LOCKED'].includes(lock.wait)) throw new Error(`Lock wait must be NOWAIT/SKIP LOCKED/undefined, not '${lock.wait}'`);
+      if (isEmpty(lock.of)) return sql``;  // no tables means no lock (whereas FOR UPDATE with no OF locks them all)
       const
         ofTables = lock.of === undefined || Array.isArray(lock.of) ? lock.of : [lock.of],
         ofClause = ofTables === undefined ? [] : sql` OF ${mapWithSeparator(ofTables as Table[], sql`, `, t => t)}`;  // `as` clause is required when TS not strict

@@ -56,6 +56,40 @@ describe('insert', () => {
     assert.equal(queries.length, 1);
   });
 
+  test('a row with no values: all columns get their defaults', async () => {
+    const row = await db.insert('identityTest', {}).run(pool);
+    assertType<s.identityTest.JSONSelectable>()(row);
+    assertResult(row, { id: 1, data: null });
+
+    const withOptions = await db.insert('identityTest', {}, { returning: ['id'], extras: { twice: db.sql<s.identityTest.SQL, number>`${"id"} * 2` } }).run(pool);
+    assertResult(withOptions, { id: 2, twice: 4 });
+    assertResult(await db.count('identityTest', db.all).run(pool), 2);
+  });
+
+  test('several rows with no values', async () => {
+    const rows = await db.insert('identityTest', [{}, {}, {}]).run(pool);
+    assertType<s.identityTest.JSONSelectable[]>()(rows);
+    assertResult(rows, [{ id: 1, data: null }, { id: 2, data: null }, { id: 3, data: null }]);
+    assertResult(await db.insert('identityTest', [{}]).run(pool), [{ id: 4, data: null }]);  // still an array
+
+    const withOptions = await db.insert('identityTest', [{}, {}], { returning: ['id'], extras: { twice: db.sql<s.identityTest.SQL, number>`${"id"} * 2` } }).run(pool);
+    assertResult(withOptions, [{ id: 5, twice: 10 }, { id: 6, twice: 12 }]);
+    assertResult(await db.count('identityTest', db.all).run(pool), 6);
+  });
+
+  test('no values in some rows only: as for any other missing keys, these get defaults', async () => {
+    const rows = await db.insert('identityTest', [{}, { data: 'x' }, {}, { data: 'y' }]).run(pool);
+    assertResult(rows, [{ id: 1, data: null }, { id: 2, data: 'x' }, { id: 3, data: null }, { id: 4, data: 'y' }]);
+  });
+
+  test('no values where one is required is a type error, and violates NOT NULL', async () => {
+    const isNotNullViolation = (err: any) => db.isDatabaseError(err, 'IntegrityConstraintViolation_NotNullViolation');
+    // @ts-expect-error -- name is required
+    await assert.rejects(db.insert('authors', {}).run(pool), isNotNullViolation);
+    // @ts-expect-error
+    await assert.rejects(db.insert('authors', [{}, {}]).run(pool), isNotNullViolation);
+  });
+
   test('undefined is a type error, and violates NOT NULL (issue #97)', async () => {
     await assert.rejects(
       // @ts-expect-error
@@ -184,6 +218,10 @@ describe('update', () => {
     assertResult(await db.update('authors', { name: 'Jane' }, { id: db.sql<s.authors.SQL>`${db.self} ${isPrideAuthor}` }).run(pool), [jane]);
   });
 
+  test('no values is an error', () => {
+    assert.throws(() => db.update('authors', {}, { id: 2 }), /^Error: Can't update .*no values/);
+  });
+
   test('nothing matched', async () => {
     assertResult(await db.update('authors', { name: 'X' }, { id: -1 }).run(pool), []);
   });
@@ -219,6 +257,14 @@ describe('deletes and truncate', () => {
 
     await db.truncate(['authors', 'books'], 'RESTART IDENTITY', 'CASCADE').run(pool);
     assertResult(await db.insert('authors', { name: 'A' }, { returning: ['id'] }).run(pool), { id: 1 });
+  });
+
+  test('truncating no tables does nothing, without hitting the database', async () => {
+    const unusable = { query: () => { throw new Error('Should not be called'); } } as unknown as db.Queryable;
+    assertResult(await db.truncate([]).run(unusable), undefined);
+    assertResult(await db.truncate([], 'RESTART IDENTITY', 'CASCADE').run(unusable), undefined);
+    await db.truncate([], 'CASCADE').run(pool, true);  // when forced, it's still valid SQL
+    assertResult(await db.count('authors', db.all).run(pool), 4);
   });
 
   test('all base tables', async () => {
