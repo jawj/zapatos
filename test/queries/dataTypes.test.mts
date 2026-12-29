@@ -3,11 +3,14 @@
 process.env.TZ = 'America/New_York';
 
 import { beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import * as db from 'zapatos/db';
 import type * as c from 'zapatos/custom';
 import type * as s from 'zapatos/schema';
 import { assertResult, assertType } from './support/assertions.mts';
 import { emptyTables, useTestDb } from './support/testDb.mts';
+
+const { conditions: dc } = db;
 
 const pool = await useTestDb();
 beforeEach(() => emptyTables(pool));
@@ -151,5 +154,81 @@ describe('enums and custom types', () => {
     } finally {
       db.setConfig({ castArrayParamsToJson: false, castObjectParamsToJson: false });
     }
+  });
+});
+
+describe('domains whose types depend on the context', () => {
+  const values = { bigNumber: 12, price: 1.5, moment: '2020-01-01T00:00:00+00:00', blob: '\\x0102' } as const;
+  const columns = ['bigNumber', 'price', 'moment', 'blob'] as const;
+  type Expected = {
+    bigNumber: number | null;
+    price: number | null;
+    moment: db.TimestampTzString | null;
+    blob: db.ByteArrayString | null;
+  };
+
+  test('shortcuts', async () => {
+    const expected: Expected = values;
+    assertResult(await db.insert('domains', values, { returning: columns }).run(pool), expected);
+    assertResult(await db.selectOne('domains', { price: 1.5 }, { columns }).run(pool), expected);
+    assertResult(await db.sum('domains', db.all, { columns: ['price'] }).run(pool), 1.5);
+    assertResult(await db.max('domains', db.all, { columns: ['bigNumber'] }).run(pool), 12);
+    assertResult(await db.update('domains', { price: db.sql`${db.self} + ${db.param(1)}` }, { price: dc.gt(1) }, { returning: ['price'] }).run(pool), [{ price: 2.5 }]);
+  });
+
+  test('manual queries', async () => {
+    await db.insert('domains', values).run(pool);
+    const [row] = await db.sql<s.domains.SQL, s.domains.Selectable[]>`SELECT * FROM ${'domains'} WHERE ${{ bigNumber: 12 }}`.run(pool);
+    assertType<db.Int8String | null>()(row.bigNumber);
+    assertType<db.NumericString | null>()(row.price);
+    assertType<Date | null>()(row.moment);
+    assertType<Buffer | null>()(row.blob);
+    assert.deepEqual([row.bigNumber, row.price, row.moment, row.blob], ['12', '1.50', new Date(values.moment), Buffer.from([1, 2])]);
+  });
+
+  test('all the types an ordinary column accepts', async () => {
+    for (const row of [
+      { bigNumber: 12n, price: '1.5', moment: new Date(values.moment), blob: Buffer.from([1, 2]) },
+      { bigNumber: '12', price: 1.5, moment: values.moment, blob: values.blob },
+    ] satisfies s.domains.Insertable[]) {
+      assertResult(await db.insert('domains', row, { returning: columns }).run(pool), values as Expected);
+      assertResult(await db.deletes('domains', { bigNumber: row.bigNumber, price: row.price, moment: row.moment, blob: row.blob }, { returning: columns }).run(pool), [values as Expected]);
+    }
+  });
+
+  test('type errors', () => {
+    // @ts-expect-error
+    const price: s.domains.Insertable = { price: true };
+    // @ts-expect-error
+    const moment: s.domains.Whereable = { moment: 1 };
+    assert.ok(price && moment);
+  });
+});
+
+describe('db.InContext', () => {
+  type ByContext = db.TypeByContext<{ Selectable: string; JSONSelectable: number; Input: string | number }>;
+
+  test('picks a type by context', () => {
+    assertType<string>()('' as db.InContext<ByContext, 'Selectable'>);
+    assertType<number>()(1 as db.InContext<ByContext, 'JSONSelectable'>);
+    assertType<string | number>()('' as db.InContext<ByContext, 'Input'>);
+  });
+
+  test('leaves other types alone', () => {
+    type Lookalike = { Selectable: string; JSONSelectable: number; Input: boolean };
+    const lookalike: Lookalike = { Selectable: '', JSONSelectable: 1, Input: true };
+    assertType<Lookalike>()(lookalike as db.InContext<Lookalike, 'Selectable'>);
+    assertType<string | number[] | null>()(null as db.InContext<string | number[] | null, 'Input'>);
+    assertType<db.JSONValue>()({} as db.InContext<db.JSONValue, 'JSONSelectable'>);
+
+    // placeholders for unknown types are `any`, and that has to stay as it is
+    type IsAny<T> = 0 extends (1 & T) ? true : false;
+    assertType<true>()(true as IsAny<db.InContext<any, 'Selectable'>>);
+  });
+
+  test('needs every context', () => {
+    // @ts-expect-error
+    const incomplete = {} as db.TypeByContext<{ Selectable: string }>;
+    assert.ok(incomplete);
   });
 });

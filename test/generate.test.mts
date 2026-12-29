@@ -16,18 +16,22 @@ interface FakeDb {
   relationType?: 'table' | 'view' | 'mview';
   column?: string;
   udtName?: string;
+  udtSchema?: string;  // the default is the table's schema for an enum, or otherwise pg_catalog
   domainName?: string;
   description?: string;
   defaultValue?: string;
   index?: string;
-  enums?: Record<string, string[]>;
+  enums?: Record<string, string[]>;  // in every schema in the config
+  enumsBySchema?: Record<string, Record<string, string[]>>;
 }
 
-const useFakeDb = (fake: FakeDb) => {
-  const { table = 't', tables = [table], relationType = 'table', enums = {} } = fake;
-  const rowsForQuery = (text: string, schema: string) => {
-    if (text.includes('information_schema.tables')) return tables.map(name => ({ schema, name, type: relationType, insertable: true }));
-    if (text.includes('pg_enum')) return Object.entries(enums).flatMap(([name, values]) => values.map(value => ({ name, value })));
+const useFakeDb = (fake: FakeDb, config: Config = {}) => {
+  const { table = 't', tables = [table], relationType = 'table', enums = {}, udtName = 'text' } = fake;
+  const { enumsBySchema = Object.fromEntries(Object.keys(config.schemas ?? { public: {} }).map(schema => [schema, enums])) } = fake;
+  const rowsForQuery = (text: string, values: string[] = []) => {
+    if (text.includes('information_schema.tables')) return tables.map(name => ({ schema: values[0], name, type: relationType, insertable: true }));
+    if (text.includes('pg_enum')) return Object.entries(enumsBySchema).flatMap(([schema, enums]) =>
+      Object.entries(enums).flatMap(([name, labels]) => labels.map(value => ({ schema, name, value }))));
     if (text.includes('pg_indexes')) return [{ indexname: fake.index ?? 't_pkey' }];
     if (text.includes('AS "column"')) return [{
       column: fake.column ?? 'a',
@@ -35,17 +39,18 @@ const useFakeDb = (fake: FakeDb) => {
       isGenerated: false,
       hasDefault: fake.defaultValue !== undefined,
       defaultValue: fake.defaultValue ?? null,
-      udtName: fake.udtName ?? 'text',
+      udtName,
+      udtSchema: fake.udtSchema ?? (udtName in enums || udtName.slice(1) in enums ? values[1] : 'pg_catalog'),
       domainName: fake.domainName ?? null,
       description: fake.description ?? null,
     }];
     throw new Error(`Unexpected query: ${text}`);
   };
-  mock.method(pg.Pool.prototype, 'query', async (q: pg.QueryConfig) => ({ rows: rowsForQuery(q.text, q.values![0]) }));
+  mock.method(pg.Pool.prototype, 'query', async (q: pg.QueryConfig) => ({ rows: rowsForQuery(q.text, q.values) }));
 };
 
 const tsFor = async (fake: FakeDb, config: Config = {}) => {
-  useFakeDb(fake);
+  useFakeDb(fake, config);
   return (await tsForConfig(finaliseConfig({ warningListener: false, ...config }), () => { })).ts;
 };
 
@@ -175,6 +180,202 @@ for (const [configName, config] of Object.entries(configs)) describe(configName,
   }
 });
 
+describe('placeholders for custom types and domains', () => {
+  const placeholderFor = async (fake: FakeDb, config: Config = {}) => {
+    useFakeDb(fake, config);
+    const { customTypeSourceFiles } = await tsForConfig(finaliseConfig({ warningListener: false, ...config }), () => { });
+    const sources = Object.values(customTypeSourceFiles);
+    assert.equal(sources.length, 1);
+    return assertOnlyTypes(sources[0]);
+  };
+
+  // the imports, and the type, in a placeholder file
+  const summarise = (file: ts.SourceFile) => {
+    const { body } = file.statements[0] as ts.ModuleDeclaration;
+    assert.ok(body && ts.isModuleBlock(body));
+    return {
+      imports: body.statements.filter(ts.isImportDeclaration).map(i => i.getText()),
+      types: body.statements.filter(ts.isTypeAliasDeclaration).map(t => t.type.getText()),
+    };
+  };
+
+  const
+    dbImport = `import type * as db from 'zapatos/db';`,
+    schemaImport = `import type * as s from 'zapatos/schema';`,
+    enums = { mood: ['sad', 'ok'], 'my-enum': ['a'] };
+
+  // these have the same type in every context
+  const cases: [udtName: string, type: string, ...imports: string[]][] = [
+    ['text', 'string'],
+    ['float8', 'number'],
+    ['_text', 'string[]'],
+    ['hstore', 'any'],
+    ['time', 'db.TimeString', dbImport],
+    ['int4range', 'db.NumberRangeString', dbImport],
+    ['jsonb', 'db.JSONValue', dbImport],
+    ['_jsonb', 'db.JSONValue[]', dbImport],
+    ['mood', 's.mood', schemaImport],
+    ['_mood', 's.mood[]', schemaImport],
+    ['my-enum', 's.my_enum', schemaImport],
+  ];
+
+  for (const [udtName, type, ...imports] of cases) test(`domain over ${udtName}`, async () => {
+    assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName, enums })), { imports, types: [type] });
+  });
+
+  // and these don't
+  const casesByContext: [udtName: string, Selectable: string, JSONSelectable: string, Input: string][] = [
+    ['int8', 'db.Int8String', 'number', 'number | db.Int8String | bigint'],
+    ['numeric', 'db.NumericString', 'number', 'number | db.NumericString'],
+    ['money', 'string', 'string', 'number | string'],
+    ['date', 'Date', 'db.DateString', 'db.DateString | Date'],
+    ['timestamp', 'Date', 'db.TimestampString', 'db.TimestampString | Date'],
+    ['timestamptz', 'Date', 'db.TimestampTzString', 'db.TimestampTzString | Date'],
+    ['bytea', 'Buffer', 'db.ByteArrayString', 'db.ByteArrayString | Buffer'],
+    ['_numeric', 'db.NumericString[]', 'number[]', '(number | db.NumericString)[]'],
+  ];
+
+  for (const [udtName, ...types] of casesByContext) test(`domain over ${udtName}, by context`, async () => {
+    const { imports, types: [type, ...others] } = summarise(await placeholderFor({ domainName: 'd', udtName }));
+    assert.deepEqual(imports, [dbImport]);
+    assert.deepEqual(others, []);
+    assert.match(type, /^db\.TypeByContext<\{[^]*\}>$/);
+    assert.deepEqual([...type.matchAll(/^ *(\w+): (.*);  \/\/ /gm)].map(([, key, value]) => [key, value]),
+      [['Selectable', types[0]], ['JSONSelectable', types[1]], ['Input', types[2]]]);
+  });
+
+  test('customJSONParsingForLargeNumbers is taken into account', async () => {
+    const file = await placeholderFor({ domainName: 'd', udtName: 'int8' }, { customJSONParsingForLargeNumbers: true });
+    assert.match(file.getText(), / JSONSelectable: number \| db\.Int8String;/);
+  });
+
+  test('the schema gives the context wherever it uses a custom type', async () => {
+    const source = await tsFor({ domainName: 'd', udtName: 'text' });
+    const contexts = Object.fromEntries([...source.matchAll(/export interface (\w+) \{[^]*?\n +a\??: (.*);/g)]
+      .map(([, name, type]) => [name, Array.from(new Set(type.match(/db\.InContext<.*?>|\bc\.\w+/g)))]));
+    assert.deepEqual(contexts, {
+      Selectable: [`db.InContext<c.PgD, 'Selectable'>`],
+      JSONSelectable: [`db.InContext<c.PgD, 'JSONSelectable'>`],
+      Whereable: [`db.InContext<c.PgD, 'Input'>`],
+      Insertable: [`db.InContext<c.PgD, 'Input'>`],
+      Updatable: [`db.InContext<c.PgD, 'Input'>`],
+    });
+  });
+
+  test('domain over an enum in a prefixed schema', async () => {
+    const schemas = { 'my-schema': { include: '*' as const, exclude: [] } };
+    assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName: 'mood', enums }, { schemas })),
+      { imports: [schemaImport], types: ['s.my_schema.mood'] });
+    assert.deepEqual(summarise(await placeholderFor({ domainName: 'd', udtName: '_mood', enums }, { schemas, unprefixedSchema: 'my-schema' })),
+      { imports: [schemaImport], types: ['s.mood[]'] });
+  });
+});
+
+describe('enums are looked up by schema as well as name', () => {
+  const all = { include: '*' as const, exclude: [] };
+  const config: Config = { schemas: { public: all, shared: all, 'my-schema': all } };
+  const enumsBySchema = {
+    public: { status: ['draft'], date: ['today'], constructor: ['new'] },
+    shared: { status: ['on'], mood: ['sad'], _odd: ['x'] },
+    'my-schema': { 'my-enum': ['a'] },
+    hidden: { secret: [`it's`, 'a s.b'], status: ['gone'], single: ['one'] },
+    hidden2: { secret: ['z'] },
+  };
+
+  // the type of table t's column in the given schema, and any custom types' declarations
+  const typesFor = async (tableSchema: string, udtSchema: string, udtName: string, fake: FakeDb = {}) => {
+    useFakeDb({ enumsBySchema, udtSchema, udtName, ...fake }, config);
+    const { ts: source, customTypeSourceFiles } = await tsForConfig(finaliseConfig({ warningListener: false, ...config }), () => { });
+    assertOnlyTypes(source);
+    const types = [...source.matchAll(/interface Selectable \{[^]*?\n +a: (.*);/g)].map(m => m[1]);
+    assert.equal(types.length, 3);
+    return {
+      type: types[Object.keys(config.schemas!).indexOf(tableSchema)],
+      importsSelf: source.includes(`\n  import type * as s from 'zapatos/schema';\n`),
+      custom: Object.values(customTypeSourceFiles).map(file => {
+        assertOnlyTypes(file);
+        return file.slice(file.indexOf('{') + 1).trim().split('\n').slice(0, -1).map(line => line.trim());
+      }),
+    };
+  };
+
+  const cases: [description: string, tableSchema: string, udtSchema: string, udtName: string, type: string][] = [
+    ['same schema', 'shared', 'shared', 'mood', 'mood'],
+    ['same schema, unprefixed', 'public', 'public', 'status', 'status'],
+    ['prefixed, from unprefixed', 'public', 'shared', 'mood', 's.shared.mood'],
+    ['prefixed, from prefixed', 'my-schema', 'shared', 'mood', 's.shared.mood'],
+    ['prefixed, where the name also exists here', 'public', 'shared', 'status', 's.shared.status'],
+    ['unprefixed, where the name also exists here', 'shared', 'public', 'status', 's.status'],
+    ['array', 'public', 'shared', '_mood', 's.shared.mood[]'],
+    ['adapted names', 'public', 'my-schema', 'my-enum', 's.my_schema.my_enum'],
+    ['name with an underscore', 'public', 'shared', '_odd', 's.shared._odd'],
+    ['array of name with an underscore', 'public', 'shared', '__odd', 's.shared._odd[]'],
+    ['name of a built-in type', 'public', 'public', 'date', 'date'],
+    ['array of name of a built-in type', 'public', 'public', '_date', 'date[]'],
+    ['name of an object property', 'public', 'public', 'constructor', 'constructor'],
+  ];
+  for (const [description, tableSchema, udtSchema, udtName, type] of cases) test(description, async () => {
+    assert.deepEqual(await typesFor(tableSchema, udtSchema, udtName), { type, importsSelf: true, custom: [] });
+  });
+
+  test('built-in types are unaffected by enums with the same name', async () => {
+    assert.deepEqual(await typesFor('public', 'pg_catalog', 'date'), { type: 'Date', importsSelf: false, custom: [] });
+  });
+
+  test('comments that mention s have no effect', async () => {
+    assert.equal((await typesFor('public', 'pg_catalog', 'text', { description: 'see s.id (s.x)' })).importsSelf, false);
+  });
+
+  test('extension types are recognised in any schema', async () => {
+    assert.deepEqual(await typesFor('public', 'extensions', 'citext'), { type: 'string', importsSelf: false, custom: [] });
+  });
+
+  test('materialized views', async () => {
+    assert.equal((await typesFor('public', 'shared', 'status', { relationType: 'mview' })).type, 's.shared.status');
+  });
+
+  test('domains', async () => {
+    assert.deepEqual(await typesFor('public', 'shared', '_status', { domainName: 'd' }), {
+      type: `db.InContext<c.PgD, 'Selectable'>`,
+      importsSelf: false,
+      custom: [[
+        `import type * as s from 'zapatos/schema';`,
+        `export type PgD = s.shared.status[];  // replace with your custom type or interface as desired`,
+      ]],
+    });
+  });
+
+  describe("in a schema that isn't in the config", () => {
+    const comment = '// replace with your custom type or interface as desired';
+
+    test('the placeholder has its values', async () => {
+      assert.deepEqual(await typesFor('public', 'hidden', 'secret'), {
+        type: `db.InContext<c.PgSecret, 'Selectable'>`,
+        importsSelf: false,
+        custom: [[`export type PgSecret = 'it\\'s' | 'a s.b';  ${comment}`]],
+      });
+      assert.deepEqual((await typesFor('public', 'hidden', '_secret')).custom, [[`export type Pg_secret = ('it\\'s' | 'a s.b')[];  ${comment}`]]);
+      assert.deepEqual((await typesFor('public', 'hidden', '_single')).custom, [[`export type Pg_single = 'one'[];  ${comment}`]]);
+    });
+
+    test('an enum with the same name in the config is not used instead', async () => {
+      assert.deepEqual((await typesFor('public', 'hidden', 'status')).custom, [[`export type PgStatus = 'gone';  ${comment}`]]);
+    });
+  });
+
+  test('custom types with the same name but different definitions get a placeholder of any', async () => {
+    useFakeDb({ enumsBySchema, udtName: 'secret' }, config);
+    const original = pg.Pool.prototype.query as unknown as (q: pg.QueryConfig) => Promise<{ rows: any[] }>;
+    mock.method(pg.Pool.prototype, 'query', async (q: pg.QueryConfig) => {
+      const { rows } = await original(q);
+      const udtSchemas: Record<string, string> = { public: 'hidden', shared: 'hidden2', 'my-schema': 'hidden' };
+      return { rows: q.text.includes('AS "column"') ? rows.map(row => ({ ...row, udtSchema: udtSchemas[q.values![1]] })) : rows };
+    });
+    const { customTypeSourceFiles } = await tsForConfig(finaliseConfig({ warningListener: false, ...config }), () => { });
+    assert.match(customTypeSourceFiles.PgSecret, /export type PgSecret = any;/);
+  });
+});
+
 describe('names of tables, enums and schemas', () => {
   // the names of the namespaces and types directly inside the module or namespace with the given path
   const namesIn = (file: ts.SourceFile, ...namespacePath: string[]) => {
@@ -229,6 +430,9 @@ describe('names of tables, enums and schemas', () => {
     ['*/ x /*', '_x_'],
     ['class', 'class_'],
     ['default', 'default_'],
+    ['db', 'db_'],  // these three are names we import
+    ['c', 'c_'],
+    ['s', 's_'],
     ['t{}} INJECTED(); namespace q', 't_INJECTED_namespace_q'],
   ];
 
@@ -257,7 +461,7 @@ describe('names of tables, enums and schemas', () => {
       assert.deepEqual(literalsIn(file, 'Table'), [['t']]);
     });
 
-    if (name !== 'constructor') test(`enum ${title}`, async () => {
+    test(`enum ${title}`, async () => {
       const column = async (udtName: string) => {
         const source = await tsFor({ enums: { [name]: ['a'] }, udtName });
         const file = assertOnlyTypes(source);
@@ -285,6 +489,10 @@ describe('names of tables, enums and schemas', () => {
       'enums "my-enum" and "my enum" in schema "public" would both be my_enum');
     await assertRefused({}, schemas('my-schema', 'my_schema'),
       'schemas "my-schema" and "my_schema" would both be my_schema');
+  });
+
+  test('an adapted import name can clash too', async () => {
+    await assertRefused({ tables: ['db', 'db_'] }, {}, 'tables or views "db" and "db_" in schema "public" would both be db_');
   });
 
   test('a prefixed schema and an unprefixed table that would become the same identifier are refused', async () => {

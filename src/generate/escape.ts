@@ -22,11 +22,13 @@ export const propertyKey = (s: string) =>
 
 export const commentContent = (s: string) => s.replace(/\*\//g, '*\\/');
 
-// words that are a syntax error when used as (or to refer to) a namespace or type
+// words that are a syntax error when used as (or to refer to) a namespace or type, plus the names we
+// give to imports in the generated files
 const reservedWords = new Set((
   'break case catch class const continue debugger default delete do else enum export extends false finally ' +
   'for function if import in infer instanceof keyof new null readonly return super switch this throw true ' +
-  'try typeof unique var void while with'
+  'try typeof unique var void while with ' +
+  'db c s'
 ).split(' '));
 
 const isLegalIdentifier = (s: string) =>

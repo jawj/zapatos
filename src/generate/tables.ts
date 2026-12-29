@@ -5,9 +5,10 @@ Released under the MIT licence: see LICENCE file
 */
 
 import * as pg from 'pg';
-import { tsTypeForPgType } from './pgTypes';
-import type { EnumData } from './enums';
+import { tsTypeForPgType, type EnumTypeFn } from './pgTypes';
+import { enumValuesUnion, type EnumDataBySchema } from './enums';
 import type { CustomTypes } from './tsOutput';
+import type { TypeContext } from '../db/customTypes';
 import { CompleteConfig } from './config';
 import { commentContent, doubleQuotedLiteral, identifierFor, propertyKey, stringLiteral } from './escape';
 
@@ -60,6 +61,7 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
         , false AS "hasDefault"   -- irrelevant, since we can't write to materalized views
         , NULL as "defaultValue"
         , CASE WHEN t1.typtype = 'd' THEN t2.typname ELSE t1.typname END AS "udtName"
+        , CASE WHEN t1.typtype = 'd' THEN n2.nspname ELSE n1.nspname END AS "udtSchema"
         , CASE WHEN t1.typtype = 'd' THEN t1.typname ELSE NULL END AS "domainName"
         , d.description AS "description"     
         FROM pg_catalog.pg_class c
@@ -67,6 +69,8 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
         LEFT JOIN pg_catalog.pg_namespace n ON c.relnamespace = n.oid
         LEFT JOIN pg_catalog.pg_type t1 ON t1.oid = a.atttypid
         LEFT JOIN pg_catalog.pg_type t2 ON t2.oid = t1.typbasetype
+        LEFT JOIN pg_catalog.pg_namespace n1 ON n1.oid = t1.typnamespace
+        LEFT JOIN pg_catalog.pg_namespace n2 ON n2.oid = t2.typnamespace
         LEFT JOIN pg_catalog.pg_description d ON d.objoid = c.oid AND d.objsubid = a.attnum
         WHERE c.relkind = 'm' AND a.attnum >= 1 AND c.relname = $1 AND n.nspname = $2
         ORDER BY "column"`
@@ -78,6 +82,7 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
         , column_default IS NOT NULL OR identity_generation = 'BY DEFAULT' AS "hasDefault"
         , column_default::text AS "defaultValue"
         , udt_name AS "udtName"
+        , udt_schema AS "udtSchema"
         , domain_name AS "domainName"
         , d.description AS "description"
         FROM information_schema.columns AS c
@@ -95,7 +100,7 @@ const columnsForRelation = async (rel: Relation, schemaName: string, queryFn: (q
 export const definitionForRelationInSchema = async (
   rel: Relation,
   schemaName: string,
-  enums: EnumData,
+  enums: EnumDataBySchema,
   customTypes: CustomTypes,  // an 'out' parameter
   config: CompleteConfig,
   queryFn: (q: pg.QueryConfig) => Promise<pg.QueryResult<any>>,
@@ -108,14 +113,33 @@ export const definitionForRelationInSchema = async (
     insertables: string[] = [],
     updatables: string[] = [];
 
+  const
+    // `null` if the enum doesn't exist, or its schema isn't in the config (so we don't generate a type for it)
+    enumPath = (schema: string, name: string) =>
+      enums[schema]?.[name] === undefined || !Object.prototype.hasOwnProperty.call(config.schemas, schema) ? null :
+        (schema === config.unprefixedSchema ? '' : `${identifierFor(schema)}.`) + identifierFor(name),
+
+    // for use here: a type from another schema needs its full path via `s`, or something with the
+    // same name in this schema could take precedence
+    enumType: EnumTypeFn = (schema, name) => {
+      const path = enumPath(schema, name);
+      return path === null ? null : schema === schemaName ? identifierFor(name) : `s.${path}`;
+    },
+
+    // for use in a custom type file
+    placeholderEnumType: EnumTypeFn = (schema, name) => {
+      const path = enumPath(schema, name), values = enums[schema]?.[name];
+      return path !== null ? `s.${path}` : values ? enumValuesUnion(values) : null;
+    };
+
   rows.forEach(row => {
-    const { column, isGenerated, isNullable, hasDefault, udtName, domainName } = row;
+    const { column, isGenerated, isNullable, hasDefault, udtSchema, udtName, domainName } = row;
     let
-      selectableType = tsTypeForPgType(udtName, enums, 'Selectable', config),
-      JSONSelectableType = tsTypeForPgType(udtName, enums, 'JSONSelectable', config),
-      whereableType = tsTypeForPgType(udtName, enums, 'Whereable', config),
-      insertableType = tsTypeForPgType(udtName, enums, 'Insertable', config),
-      updatableType = tsTypeForPgType(udtName, enums, 'Updatable', config);
+      selectableType = tsTypeForPgType(udtSchema, udtName, enumType, 'Selectable', config),
+      JSONSelectableType = tsTypeForPgType(udtSchema, udtName, enumType, 'JSONSelectable', config),
+      whereableType = tsTypeForPgType(udtSchema, udtName, enumType, 'Whereable', config),
+      insertableType = tsTypeForPgType(udtSchema, udtName, enumType, 'Insertable', config),
+      updatableType = tsTypeForPgType(udtSchema, udtName, enumType, 'Updatable', config);
 
     const
       columnDoc = createColumnDoc(config, schemaName, rel, row),
@@ -133,7 +157,8 @@ export const definitionForRelationInSchema = async (
 
     // Now, 4 cases: 
     //   1. null domain, known udt        <-- standard case
-    //   2. null domain, unknown udt      <-- custom type:       create type file, with placeholder 'any'
+    //   2. null domain, unknown udt      <-- custom type:       create type file, with placeholder 'any' (or
+    //                                        the values, for an enum in a schema that's not in the config)
     //   3. non-null domain, known udt    <-- alias type:        create type file, with udt-based placeholder
     //   4. non-null domain, unknown udt  <-- alias custom type: create type file, with placeholder 'any'
 
@@ -144,9 +169,24 @@ export const definitionForRelationInSchema = async (
         customType: string = domainName ?? udtName,
         prefixedCustomType = transformCustomType(customType, config);
 
-      customTypes[prefixedCustomType] = selectableType;
-      selectableType = JSONSelectableType = whereableType = insertableType = updatableType =
-        'c.' + prefixedCustomType;
+      const
+        typeFor = (context: 'Selectable' | 'JSONSelectable' | 'Insertable') =>
+          tsTypeForPgType(udtSchema, udtName, placeholderEnumType, context, config),
+        placeholder = {
+          Selectable: typeFor('Selectable'),
+          JSONSelectable: typeFor('JSONSelectable'),
+          Input: typeFor('Insertable'),  // Insertable, Updatable and Whereable types are all the same
+        },
+        existing = customTypes[prefixedCustomType],
+        isConsistent = !existing || (Object.keys(placeholder) as TypeContext[]).every(k => existing[k] === placeholder[k]);
+
+      // types in different schemas can have the same name, and then neither definition is right for both
+      customTypes[prefixedCustomType] = isConsistent ? placeholder : { Selectable: 'any', JSONSelectable: 'any', Input: 'any' };
+
+      const inContext = (context: TypeContext) => `db.InContext<c.${prefixedCustomType}, '${context}'>`;
+      selectableType = inContext('Selectable');
+      JSONSelectableType = inContext('JSONSelectable');
+      whereableType = insertableType = updatableType = inContext('Input');
     }
 
     selectables.push(`${columnDoc}${possiblyQuotedColumn}: ${selectableType}${orNull};`);

@@ -5,17 +5,17 @@ Released under the MIT licence: see LICENCE file
 */
 
 import type { CompleteConfig } from './config';
-import type { EnumData } from './enums';
-import { identifierFor } from './escape';
 
 type TypeContext = 'JSONSelectable' | 'Selectable' | 'Insertable' | 'Updatable' | 'Whereable';
+
+/** Returns the TS type for the enum with this exact schema and name, or `null` if there isn't one */
+export type EnumTypeFn = (schema: string, name: string) => string | null;
 
 
 let warnedAboutInt8AndNumeric = false;
 
-const baseTsTypeForBasePgType = (pgType: string, enums: EnumData, context: TypeContext, config: CompleteConfig) => {
+const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: CompleteConfig) => {
   const
-    hasOwnProp = Object.prototype.hasOwnProperty,
     warn = config.warningListener === true ? console.log : config.warningListener || (() => void 0);
 
   function warnAboutLargeNumbers() {
@@ -27,31 +27,31 @@ const baseTsTypeForBasePgType = (pgType: string, enums: EnumData, context: TypeC
   switch (pgType) {
     case 'money':
       return context === 'JSONSelectable' || context === 'Selectable' ? 'string' :
-        '(number | string)';
+        'number | string';
     case 'int8':
       warnAboutLargeNumbers();
-      return context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? '(number | db.Int8String)' : 'number') :
-        context === 'Selectable' ? 'db.Int8String' : '(number | db.Int8String | bigint)';
+      return context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? 'number | db.Int8String' : 'number') :
+        context === 'Selectable' ? 'db.Int8String' : 'number | db.Int8String | bigint';
     case 'numeric':
       warnAboutLargeNumbers();
-      return context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? '(number | db.NumericString)' : 'number') :
-        context === 'Selectable' ? 'db.NumericString' : '(number | db.NumericString)';
+      return context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? 'number | db.NumericString' : 'number') :
+        context === 'Selectable' ? 'db.NumericString' : 'number | db.NumericString';
     case 'bytea':
       return context === 'JSONSelectable' ? 'db.ByteArrayString' :
         context === 'Selectable' ? 'Buffer' :
-          '(db.ByteArrayString | Buffer)';
+          'db.ByteArrayString | Buffer';
     case 'date':
       return context === 'JSONSelectable' ? 'db.DateString' :
         context === 'Selectable' ? 'Date' :
-          '(db.DateString | Date)';
+          'db.DateString | Date';
     case 'timestamp':
       return context === 'JSONSelectable' ? 'db.TimestampString' :
         context === 'Selectable' ? 'Date' :
-          '(db.TimestampString | Date)';
+          'db.TimestampString | Date';
     case 'timestamptz':
       return context === 'JSONSelectable' ? 'db.TimestampTzString' :
         context === 'Selectable' ? 'Date' :
-          '(db.TimestampTzString | Date)';
+          'db.TimestampTzString | Date';
     case 'time':
       return 'db.TimeString';
     case 'timetz':
@@ -86,21 +86,23 @@ const baseTsTypeForBasePgType = (pgType: string, enums: EnumData, context: TypeC
     case 'jsonb':
       return 'db.JSONValue';
     default:
-      if (hasOwnProp.call(enums, pgType)) return identifierFor(pgType);
       return null;
   }
 };
 
-export const tsTypeForPgType = (pgType: string, enums: EnumData, context: TypeContext, config: CompleteConfig) => {
+export const tsTypeForPgType = (pgSchema: string, pgType: string, enumType: EnumTypeFn, context: TypeContext, config: CompleteConfig) => {
+  // enums come first, because they can have the same name as a built-in type
+  const typeFor = (name: string) => enumType(pgSchema, name) ?? baseTsTypeForBasePgType(name, context, config);
+
   // basic and enum types (enum names can begin with an underscore even if not an array)
-  const baseTsType = baseTsTypeForBasePgType(pgType, enums, context, config);
+  const baseTsType = typeFor(pgType);
   if (baseTsType !== null) return baseTsType;
 
   // arrays of basic and enum types: pg prefixes these with underscore (_)
   // see https://www.postgresql.org/docs/current/sql-createtype.html#id-1.9.3.94.5.9
   if (pgType.charAt(0) === '_') {
-    const arrayTsType = baseTsTypeForBasePgType(pgType.slice(1), enums, context, config);
-    if (arrayTsType !== null) return arrayTsType + '[]';
+    const arrayTsType = typeFor(pgType.slice(1));
+    if (arrayTsType !== null) return arrayTsType.includes(' | ') ? `(${arrayTsType})[]` : `${arrayTsType}[]`;
   }
 
   return 'any';

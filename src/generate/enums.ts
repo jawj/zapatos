@@ -10,7 +10,12 @@ import { identifierFor, stringLiteral } from './escape';
 
 export type EnumData = { [k: string]: string[] };
 
-export const enumDataForSchema = async (schemaName: string, queryFn: (q: pg.QueryConfig) => Promise<pg.QueryResult<any>>) => {
+export type EnumDataBySchema = { [schema: string]: EnumData };
+
+/**
+ * Fetches all enums in the database, since a table can use enums from any schema.
+ */
+export const enumDataBySchema = async (queryFn: (q: pg.QueryConfig) => Promise<pg.QueryResult<any>>) => {
   const
     { rows } = await queryFn({
       text: `
@@ -21,24 +26,24 @@ export const enumDataForSchema = async (schemaName: string, queryFn: (q: pg.Quer
         FROM pg_catalog.pg_type t
         JOIN pg_catalog.pg_enum e ON t.oid = e.enumtypid
         JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
-        WHERE n.nspname = $1
-        ORDER BY t.typname ASC, e.enumlabel ASC`,
-      values: [schemaName],
+        ORDER BY n.nspname ASC, t.typname ASC, e.enumlabel ASC`,
     }),
+    // with no prototype, names such as `constructor` need no special care
+    result: EnumDataBySchema = Object.create(null);
 
-    enums: EnumData = rows.reduce((memo, row) => {
-      memo[row.name] = memo[row.name] ?? [];
-      memo[row.name].push(row.value);
-      return memo;
-    }, {});
-
-  return enums;
+  for (const { schema, name, value } of rows) {
+    const enums = result[schema] ??= Object.create(null) as EnumData;
+    (enums[name] ??= []).push(value);
+  }
+  return result;
 };
+
+export const enumValuesUnion = (values: string[]) => values.map(stringLiteral).join(' | ');
 
 export const enumTypesForEnumData = (enums: EnumData) => {
   const types = Object.keys(enums)
     .map(name => `
-export type ${identifierFor(name)} = ${enums[name].map(stringLiteral).join(' | ')};
+export type ${identifierFor(name)} = ${enumValuesUnion(enums[name])};
 export namespace every {
   export type ${identifierFor(name)} = [${enums[name].map(stringLiteral).join(', ')}];
 }`)

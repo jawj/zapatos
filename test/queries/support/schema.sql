@@ -322,3 +322,65 @@ CREATE TABLE "my-schema"."2024 ""stats"""
 ( "id" SERIAL PRIMARY KEY
 , "total" INTEGER NOT NULL
 );
+
+-- domains whose placeholder types need an import, or depend on the context
+
+CREATE DOMAIN "bigNumber" AS int8;
+CREATE DOMAIN "price" AS numeric(10, 2);
+CREATE DOMAIN "openingTime" AS time;
+CREATE DOMAIN "moment" AS timestamptz;
+CREATE DOMAIN "blob" AS bytea;
+CREATE DOMAIN "jsonList" AS jsonb[];
+CREATE DOMAIN "favouriteEnum" AS "my-enum";
+CREATE DOMAIN "UK"."homeNations" AS "UK"."nations"[];
+CREATE TABLE "domains"
+( "bigNumber" "bigNumber"
+, "price" "price"
+, "openingTime" "openingTime"
+, "moment" "moment"
+, "blob" "blob"
+, "jsonList" "jsonList"
+, "favouriteEnum" "favouriteEnum"
+);
+CREATE TABLE "UK"."domains"
+( "homeNations" "UK"."homeNations"
+);
+
+-- enums from other schemas, including one that isn't in the Zapatos config
+
+CREATE TYPE "extra"."mood" AS ENUM ('sad', 'ok', 'happy');
+CREATE TYPE "extra"."appleEnvironment" AS ENUM ('orchard', 'fruit bowl');
+CREATE SCHEMA "hidden";
+CREATE TYPE "hidden"."secret" AS ENUM ('x', 'y');
+CREATE DOMAIN "moodList" AS "extra"."mood"[];
+CREATE TABLE "enumsFromElsewhere"
+( "id" SERIAL PRIMARY KEY
+, "mood" "extra"."mood" NOT NULL
+, "appleEnvironment" "extra"."appleEnvironment" NOT NULL  -- same name as an enum in this schema
+, "secret" "hidden"."secret"
+, "moods" "extra"."mood"[]
+, "moodList" "moodList"
+);
+CREATE VIEW "enumsView" AS SELECT "mood", "appleEnvironment" FROM "enumsFromElsewhere";
+CREATE MATERIALIZED VIEW "enumsMatView" AS SELECT "mood", "appleEnvironment", "moodList" FROM "enumsFromElsewhere";
+CREATE TABLE "UK"."visitors"
+( "party" "US"."parties" NOT NULL  -- ditto
+, "device" "appleEnvironment"
+);
+CREATE TABLE "extra"."devices"
+( "environment" "public"."appleEnvironment" NOT NULL  -- ditto
+);
+
+-- names that are also used for imports in the generated types
+
+CREATE TYPE "s" AS ENUM ('small', 'large');
+CREATE TABLE "db"
+( "id" SERIAL PRIMARY KEY
+, "size" "s" NOT NULL
+, "mood" "extra"."mood"
+, "price" "price"
+);
+CREATE TABLE "extra"."c"
+( "size" "s" NOT NULL
+, "price" "price"
+);

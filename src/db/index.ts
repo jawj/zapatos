@@ -5,6 +5,7 @@ Released under the MIT licence: see LICENCE file
 */
 
 export * from './canary';
+export * from './customTypes';
 export * from './config';
 export * from './core';
 export * from './date';

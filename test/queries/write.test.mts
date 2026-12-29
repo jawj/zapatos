@@ -268,7 +268,7 @@ describe('deletes and truncate', () => {
   });
 
   test('all base tables', async () => {
-    const tables: s.AllBaseTables = ["appleTransactions", "authors", "bankAccounts", "books", "bools", "chapters", "chat", "class", "customTypes", "dimensions", "emailAuthentication", "employees", "files", "identityTest", "images", "int8test", "my-table", "nameCounts", "numeric_test", "orderProducts", "orders", "paragraphs", "photos", "products", "stores", "stringreturning", "subjectPhotos", "subjects", "tableWithColumnWithSpaces", "tags", "testResults", "urls", "extra.tableInOtherSchema", "UK.constituencies", "UK.mps", "US.districts", "US.representatives", "US.states", "my-schema.2024 \"stats\""];
+    const tables: s.AllBaseTables = ["appleTransactions", "authors", "bankAccounts", "books", "bools", "chapters", "chat", "class", "customTypes", "db", "dimensions", "domains", "emailAuthentication", "employees", "enumsFromElsewhere", "files", "identityTest", "images", "int8test", "my-table", "nameCounts", "numeric_test", "orderProducts", "orders", "paragraphs", "photos", "products", "stores", "stringreturning", "subjectPhotos", "subjects", "tableWithColumnWithSpaces", "tags", "testResults", "urls", "extra.c", "extra.devices", "extra.tableInOtherSchema", "UK.constituencies", "UK.domains", "UK.mps", "UK.visitors", "US.districts", "US.representatives", "US.states", "my-schema.2024 \"stats\""];
     await db.truncate(tables, 'CASCADE').run(pool);
     assertResult(await db.count('authors', db.all).run(pool), 0);
   });

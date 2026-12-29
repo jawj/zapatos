@@ -11,9 +11,10 @@ declare module 'zapatos/schema' {
 
   import type * as db from 'zapatos/db';
   import type * as c from 'zapatos/custom';
+  import type * as s from 'zapatos/schema';
 
   // got a type error on schemaVersionCanary below? update by running `npx zapatos`
-  export interface schemaVersionCanary extends db.SchemaVersionCanary { version: 104 }
+  export interface schemaVersionCanary extends db.SchemaVersionCanary { version: 105 }
 
 
   /* === schema: public === */
@@ -27,6 +28,10 @@ declare module 'zapatos/schema' {
   export type my_enum = 'back\\slash' | 'it\'s' | 'say "hi"';
   export namespace every {
     export type my_enum = ['back\\slash', 'it\'s', 'say "hi"'];
+  }
+  export type s_ = 'large' | 'small';
+  export namespace every {
+    export type s_ = ['large', 'small'];
   }
 
   /* --- tables --- */
@@ -462,7 +467,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      createdAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      createdAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **books.id**
       * - `int4` in database
@@ -480,7 +485,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updatedAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      updatedAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -494,7 +499,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      createdAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      createdAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
       /**
       * **books.id**
       * - `int4` in database
@@ -512,7 +517,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updatedAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      updatedAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -526,7 +531,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      createdAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      createdAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
       /**
       * **books.id**
       * - `int4` in database
@@ -544,7 +549,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updatedAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      updatedAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = 'books_pkey';
     export type Column = keyof Selectable;
@@ -741,7 +746,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      created?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      created?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **chat.telegram_chat_id**
       * - `varchar` in database
@@ -753,7 +758,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updated?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      updated?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -761,7 +766,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      created?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      created?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
       /**
       * **chat.telegram_chat_id**
       * - `varchar` in database
@@ -773,7 +778,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updated?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      updated?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -781,7 +786,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      created?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      created?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
       /**
       * **chat.telegram_chat_id**
       * - `varchar` in database
@@ -793,7 +798,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      updated?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      updated?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = 'chat_pkey';
     export type Column = keyof Selectable;
@@ -897,25 +902,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Nullable, no default
       */
-      alsoName: c.PgSnake_cased_typename | null;
+      alsoName: db.InContext<c.PgSnake_cased_typename, 'Selectable'> | null;
       /**
       * **customTypes.bar**
       * - `SQL` (base type: `text`) in database
       * - Nullable, no default
       */
-      bar: c.PgSQL | null;
+      bar: db.InContext<c.PgSQL, 'Selectable'> | null;
       /**
       * **customTypes.blah**
       * - `continue` (base type: `float4`) in database
       * - Nullable, no default
       */
-      blah: c.PgContinue | null;
+      blah: db.InContext<c.PgContinue, 'Selectable'> | null;
       /**
       * **customTypes.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Nullable, no default
       */
-      furtherLocations: c.Pg_mySpecialGeometry | null;
+      furtherLocations: db.InContext<c.Pg_mySpecialGeometry, 'Selectable'> | null;
       /**
       * **customTypes.id**
       * - `int4` in database
@@ -927,13 +932,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Nullable, no default
       */
-      location: c.PgGeometry | null;
+      location: db.InContext<c.PgGeometry, 'Selectable'> | null;
       /**
       * **customTypes.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Nullable, no default
       */
-      name: c.PgIllegal_characters_text | null;
+      name: db.InContext<c.PgIllegal_characters_text, 'Selectable'> | null;
       /**
       * **customTypes.numbers**
       * - `_float4` in database
@@ -945,13 +950,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Nullable, no default
       */
-      otherLocation: c.PgMySpecialGeometry | null;
+      otherLocation: db.InContext<c.PgMySpecialGeometry, 'Selectable'> | null;
       /**
       * **customTypes.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Nullable, no default
       */
-      structuredDocument: c.PgMySpecialJsonb | null;
+      structuredDocument: db.InContext<c.PgMySpecialJsonb, 'Selectable'> | null;
     }
     export interface JSONSelectable {
       /**
@@ -959,25 +964,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Nullable, no default
       */
-      alsoName: c.PgSnake_cased_typename | null;
+      alsoName: db.InContext<c.PgSnake_cased_typename, 'JSONSelectable'> | null;
       /**
       * **customTypes.bar**
       * - `SQL` (base type: `text`) in database
       * - Nullable, no default
       */
-      bar: c.PgSQL | null;
+      bar: db.InContext<c.PgSQL, 'JSONSelectable'> | null;
       /**
       * **customTypes.blah**
       * - `continue` (base type: `float4`) in database
       * - Nullable, no default
       */
-      blah: c.PgContinue | null;
+      blah: db.InContext<c.PgContinue, 'JSONSelectable'> | null;
       /**
       * **customTypes.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Nullable, no default
       */
-      furtherLocations: c.Pg_mySpecialGeometry | null;
+      furtherLocations: db.InContext<c.Pg_mySpecialGeometry, 'JSONSelectable'> | null;
       /**
       * **customTypes.id**
       * - `int4` in database
@@ -989,13 +994,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Nullable, no default
       */
-      location: c.PgGeometry | null;
+      location: db.InContext<c.PgGeometry, 'JSONSelectable'> | null;
       /**
       * **customTypes.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Nullable, no default
       */
-      name: c.PgIllegal_characters_text | null;
+      name: db.InContext<c.PgIllegal_characters_text, 'JSONSelectable'> | null;
       /**
       * **customTypes.numbers**
       * - `_float4` in database
@@ -1007,13 +1012,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Nullable, no default
       */
-      otherLocation: c.PgMySpecialGeometry | null;
+      otherLocation: db.InContext<c.PgMySpecialGeometry, 'JSONSelectable'> | null;
       /**
       * **customTypes.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Nullable, no default
       */
-      structuredDocument: c.PgMySpecialJsonb | null;
+      structuredDocument: db.InContext<c.PgMySpecialJsonb, 'JSONSelectable'> | null;
     }
     export interface Whereable {
       /**
@@ -1021,25 +1026,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Nullable, no default
       */
-      alsoName?: c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | db.SQLFragment | db.ParentColumn>;
+      alsoName?: db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.bar**
       * - `SQL` (base type: `text`) in database
       * - Nullable, no default
       */
-      bar?: c.PgSQL | db.Parameter<c.PgSQL> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgSQL | db.Parameter<c.PgSQL> | db.SQLFragment | db.ParentColumn>;
+      bar?: db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.blah**
       * - `continue` (base type: `float4`) in database
       * - Nullable, no default
       */
-      blah?: c.PgContinue | db.Parameter<c.PgContinue> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgContinue | db.Parameter<c.PgContinue> | db.SQLFragment | db.ParentColumn>;
+      blah?: db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Nullable, no default
       */
-      furtherLocations?: c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | db.SQLFragment | db.ParentColumn>;
+      furtherLocations?: db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.id**
       * - `int4` in database
@@ -1051,13 +1056,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Nullable, no default
       */
-      location?: c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn>;
+      location?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Nullable, no default
       */
-      name?: c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | db.SQLFragment | db.ParentColumn>;
+      name?: db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.numbers**
       * - `_float4` in database
@@ -1069,13 +1074,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Nullable, no default
       */
-      otherLocation?: c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | db.SQLFragment | db.ParentColumn>;
+      otherLocation?: db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Nullable, no default
       */
-      structuredDocument?: c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | db.SQLFragment | db.ParentColumn>;
+      structuredDocument?: db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -1083,25 +1088,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Nullable, no default
       */
-      alsoName?: c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | null | db.DefaultType | db.SQLFragment;
+      alsoName?: db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.bar**
       * - `SQL` (base type: `text`) in database
       * - Nullable, no default
       */
-      bar?: c.PgSQL | db.Parameter<c.PgSQL> | null | db.DefaultType | db.SQLFragment;
+      bar?: db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.blah**
       * - `continue` (base type: `float4`) in database
       * - Nullable, no default
       */
-      blah?: c.PgContinue | db.Parameter<c.PgContinue> | null | db.DefaultType | db.SQLFragment;
+      blah?: db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Nullable, no default
       */
-      furtherLocations?: c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | null | db.DefaultType | db.SQLFragment;
+      furtherLocations?: db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.id**
       * - `int4` in database
@@ -1113,13 +1118,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Nullable, no default
       */
-      location?: c.PgGeometry | db.Parameter<c.PgGeometry> | null | db.DefaultType | db.SQLFragment;
+      location?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Nullable, no default
       */
-      name?: c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | null | db.DefaultType | db.SQLFragment;
+      name?: db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.numbers**
       * - `_float4` in database
@@ -1131,13 +1136,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Nullable, no default
       */
-      otherLocation?: c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | null | db.DefaultType | db.SQLFragment;
+      otherLocation?: db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Nullable, no default
       */
-      structuredDocument?: c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | null | db.DefaultType | db.SQLFragment;
+      structuredDocument?: db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | null | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -1145,25 +1150,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Nullable, no default
       */
-      alsoName?: c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | null | db.DefaultType | db.SQLFragment>;
+      alsoName?: db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.bar**
       * - `SQL` (base type: `text`) in database
       * - Nullable, no default
       */
-      bar?: c.PgSQL | db.Parameter<c.PgSQL> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgSQL | db.Parameter<c.PgSQL> | null | db.DefaultType | db.SQLFragment>;
+      bar?: db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.blah**
       * - `continue` (base type: `float4`) in database
       * - Nullable, no default
       */
-      blah?: c.PgContinue | db.Parameter<c.PgContinue> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgContinue | db.Parameter<c.PgContinue> | null | db.DefaultType | db.SQLFragment>;
+      blah?: db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Nullable, no default
       */
-      furtherLocations?: c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | null | db.DefaultType | db.SQLFragment>;
+      furtherLocations?: db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.id**
       * - `int4` in database
@@ -1175,13 +1180,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Nullable, no default
       */
-      location?: c.PgGeometry | db.Parameter<c.PgGeometry> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgGeometry | db.Parameter<c.PgGeometry> | null | db.DefaultType | db.SQLFragment>;
+      location?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Nullable, no default
       */
-      name?: c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | null | db.DefaultType | db.SQLFragment>;
+      name?: db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.numbers**
       * - `_float4` in database
@@ -1193,15 +1198,158 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Nullable, no default
       */
-      otherLocation?: c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | null | db.DefaultType | db.SQLFragment>;
+      otherLocation?: db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Nullable, no default
       */
-      structuredDocument?: c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | null | db.DefaultType | db.SQLFragment>;
+      structuredDocument?: db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = 'customTypes_pkey';
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **db**
+   * - Table in database
+   */
+  export namespace db_ {
+    export type Table = 'db';
+    export interface Selectable {
+      /**
+      * **db.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('db_id_seq'::regclass)`
+      */
+      id: number;
+      /**
+      * **db.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood: s.extra.mood | null;
+      /**
+      * **db.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price: db.InContext<c.PgPrice, 'Selectable'> | null;
+      /**
+      * **db.size**
+      * - `s` in database
+      * - `NOT NULL`, no default
+      */
+      size: s_;
+    }
+    export interface JSONSelectable {
+      /**
+      * **db.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('db_id_seq'::regclass)`
+      */
+      id: number;
+      /**
+      * **db.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood: s.extra.mood | null;
+      /**
+      * **db.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price: db.InContext<c.PgPrice, 'JSONSelectable'> | null;
+      /**
+      * **db.size**
+      * - `s` in database
+      * - `NOT NULL`, no default
+      */
+      size: s_;
+    }
+    export interface Whereable {
+      /**
+      * **db.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('db_id_seq'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **db.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **db.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **db.size**
+      * - `s` in database
+      * - `NOT NULL`, no default
+      */
+      size?: s_ | db.Parameter<s_> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s_ | db.Parameter<s_> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **db.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('db_id_seq'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.DefaultType | db.SQLFragment;
+      /**
+      * **db.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **db.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **db.size**
+      * - `s` in database
+      * - `NOT NULL`, no default
+      */
+      size: s_ | db.Parameter<s_> | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **db.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('db_id_seq'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | db.DefaultType | db.SQLFragment>;
+      /**
+      * **db.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **db.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **db.size**
+      * - `s` in database
+      * - `NOT NULL`, no default
+      */
+      size?: s_ | db.Parameter<s_> | db.SQLFragment | db.SQLFragment<any, s_ | db.Parameter<s_> | db.SQLFragment>;
+    }
+    export type UniqueIndex = 'db_pkey';
     export type Column = keyof Selectable;
     export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
     export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
@@ -1346,6 +1494,239 @@ declare module 'zapatos/schema' {
   }
 
   /**
+   * **domains**
+   * - Table in database
+   */
+  export namespace domains {
+    export type Table = 'domains';
+    export interface Selectable {
+      /**
+      * **domains.bigNumber**
+      * - `bigNumber` (base type: `int8`) in database
+      * - Nullable, no default
+      */
+      bigNumber: db.InContext<c.PgBigNumber, 'Selectable'> | null;
+      /**
+      * **domains.blob**
+      * - `blob` (base type: `bytea`) in database
+      * - Nullable, no default
+      */
+      blob: db.InContext<c.PgBlob, 'Selectable'> | null;
+      /**
+      * **domains.favouriteEnum**
+      * - `favouriteEnum` (base type: `my-enum`) in database
+      * - Nullable, no default
+      */
+      favouriteEnum: db.InContext<c.PgFavouriteEnum, 'Selectable'> | null;
+      /**
+      * **domains.jsonList**
+      * - `jsonList` (base type: `_jsonb`) in database
+      * - Nullable, no default
+      */
+      jsonList: db.InContext<c.PgJsonList, 'Selectable'> | null;
+      /**
+      * **domains.moment**
+      * - `moment` (base type: `timestamptz`) in database
+      * - Nullable, no default
+      */
+      moment: db.InContext<c.PgMoment, 'Selectable'> | null;
+      /**
+      * **domains.openingTime**
+      * - `openingTime` (base type: `time`) in database
+      * - Nullable, no default
+      */
+      openingTime: db.InContext<c.PgOpeningTime, 'Selectable'> | null;
+      /**
+      * **domains.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price: db.InContext<c.PgPrice, 'Selectable'> | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **domains.bigNumber**
+      * - `bigNumber` (base type: `int8`) in database
+      * - Nullable, no default
+      */
+      bigNumber: db.InContext<c.PgBigNumber, 'JSONSelectable'> | null;
+      /**
+      * **domains.blob**
+      * - `blob` (base type: `bytea`) in database
+      * - Nullable, no default
+      */
+      blob: db.InContext<c.PgBlob, 'JSONSelectable'> | null;
+      /**
+      * **domains.favouriteEnum**
+      * - `favouriteEnum` (base type: `my-enum`) in database
+      * - Nullable, no default
+      */
+      favouriteEnum: db.InContext<c.PgFavouriteEnum, 'JSONSelectable'> | null;
+      /**
+      * **domains.jsonList**
+      * - `jsonList` (base type: `_jsonb`) in database
+      * - Nullable, no default
+      */
+      jsonList: db.InContext<c.PgJsonList, 'JSONSelectable'> | null;
+      /**
+      * **domains.moment**
+      * - `moment` (base type: `timestamptz`) in database
+      * - Nullable, no default
+      */
+      moment: db.InContext<c.PgMoment, 'JSONSelectable'> | null;
+      /**
+      * **domains.openingTime**
+      * - `openingTime` (base type: `time`) in database
+      * - Nullable, no default
+      */
+      openingTime: db.InContext<c.PgOpeningTime, 'JSONSelectable'> | null;
+      /**
+      * **domains.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price: db.InContext<c.PgPrice, 'JSONSelectable'> | null;
+    }
+    export interface Whereable {
+      /**
+      * **domains.bigNumber**
+      * - `bigNumber` (base type: `int8`) in database
+      * - Nullable, no default
+      */
+      bigNumber?: db.InContext<c.PgBigNumber, 'Input'> | db.Parameter<db.InContext<c.PgBigNumber, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgBigNumber, 'Input'> | db.Parameter<db.InContext<c.PgBigNumber, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.blob**
+      * - `blob` (base type: `bytea`) in database
+      * - Nullable, no default
+      */
+      blob?: db.InContext<c.PgBlob, 'Input'> | db.Parameter<db.InContext<c.PgBlob, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgBlob, 'Input'> | db.Parameter<db.InContext<c.PgBlob, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.favouriteEnum**
+      * - `favouriteEnum` (base type: `my-enum`) in database
+      * - Nullable, no default
+      */
+      favouriteEnum?: db.InContext<c.PgFavouriteEnum, 'Input'> | db.Parameter<db.InContext<c.PgFavouriteEnum, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgFavouriteEnum, 'Input'> | db.Parameter<db.InContext<c.PgFavouriteEnum, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.jsonList**
+      * - `jsonList` (base type: `_jsonb`) in database
+      * - Nullable, no default
+      */
+      jsonList?: db.InContext<c.PgJsonList, 'Input'> | db.Parameter<db.InContext<c.PgJsonList, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgJsonList, 'Input'> | db.Parameter<db.InContext<c.PgJsonList, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.moment**
+      * - `moment` (base type: `timestamptz`) in database
+      * - Nullable, no default
+      */
+      moment?: db.InContext<c.PgMoment, 'Input'> | db.Parameter<db.InContext<c.PgMoment, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMoment, 'Input'> | db.Parameter<db.InContext<c.PgMoment, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.openingTime**
+      * - `openingTime` (base type: `time`) in database
+      * - Nullable, no default
+      */
+      openingTime?: db.InContext<c.PgOpeningTime, 'Input'> | db.Parameter<db.InContext<c.PgOpeningTime, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgOpeningTime, 'Input'> | db.Parameter<db.InContext<c.PgOpeningTime, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **domains.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **domains.bigNumber**
+      * - `bigNumber` (base type: `int8`) in database
+      * - Nullable, no default
+      */
+      bigNumber?: db.InContext<c.PgBigNumber, 'Input'> | db.Parameter<db.InContext<c.PgBigNumber, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.blob**
+      * - `blob` (base type: `bytea`) in database
+      * - Nullable, no default
+      */
+      blob?: db.InContext<c.PgBlob, 'Input'> | db.Parameter<db.InContext<c.PgBlob, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.favouriteEnum**
+      * - `favouriteEnum` (base type: `my-enum`) in database
+      * - Nullable, no default
+      */
+      favouriteEnum?: db.InContext<c.PgFavouriteEnum, 'Input'> | db.Parameter<db.InContext<c.PgFavouriteEnum, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.jsonList**
+      * - `jsonList` (base type: `_jsonb`) in database
+      * - Nullable, no default
+      */
+      jsonList?: db.InContext<c.PgJsonList, 'Input'> | db.Parameter<db.InContext<c.PgJsonList, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.moment**
+      * - `moment` (base type: `timestamptz`) in database
+      * - Nullable, no default
+      */
+      moment?: db.InContext<c.PgMoment, 'Input'> | db.Parameter<db.InContext<c.PgMoment, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.openingTime**
+      * - `openingTime` (base type: `time`) in database
+      * - Nullable, no default
+      */
+      openingTime?: db.InContext<c.PgOpeningTime, 'Input'> | db.Parameter<db.InContext<c.PgOpeningTime, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **domains.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **domains.bigNumber**
+      * - `bigNumber` (base type: `int8`) in database
+      * - Nullable, no default
+      */
+      bigNumber?: db.InContext<c.PgBigNumber, 'Input'> | db.Parameter<db.InContext<c.PgBigNumber, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgBigNumber, 'Input'> | db.Parameter<db.InContext<c.PgBigNumber, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.blob**
+      * - `blob` (base type: `bytea`) in database
+      * - Nullable, no default
+      */
+      blob?: db.InContext<c.PgBlob, 'Input'> | db.Parameter<db.InContext<c.PgBlob, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgBlob, 'Input'> | db.Parameter<db.InContext<c.PgBlob, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.favouriteEnum**
+      * - `favouriteEnum` (base type: `my-enum`) in database
+      * - Nullable, no default
+      */
+      favouriteEnum?: db.InContext<c.PgFavouriteEnum, 'Input'> | db.Parameter<db.InContext<c.PgFavouriteEnum, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgFavouriteEnum, 'Input'> | db.Parameter<db.InContext<c.PgFavouriteEnum, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.jsonList**
+      * - `jsonList` (base type: `_jsonb`) in database
+      * - Nullable, no default
+      */
+      jsonList?: db.InContext<c.PgJsonList, 'Input'> | db.Parameter<db.InContext<c.PgJsonList, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgJsonList, 'Input'> | db.Parameter<db.InContext<c.PgJsonList, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.moment**
+      * - `moment` (base type: `timestamptz`) in database
+      * - Nullable, no default
+      */
+      moment?: db.InContext<c.PgMoment, 'Input'> | db.Parameter<db.InContext<c.PgMoment, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgMoment, 'Input'> | db.Parameter<db.InContext<c.PgMoment, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.openingTime**
+      * - `openingTime` (base type: `time`) in database
+      * - Nullable, no default
+      */
+      openingTime?: db.InContext<c.PgOpeningTime, 'Input'> | db.Parameter<db.InContext<c.PgOpeningTime, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgOpeningTime, 'Input'> | db.Parameter<db.InContext<c.PgOpeningTime, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **domains.price**
+      * - `price` (base type: `numeric`) in database
+      * - Nullable, no default
+      */
+      price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
    * **emailAuthentication**
    * - Table in database
    */
@@ -1409,7 +1790,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastFailedLogin?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      lastFailedLogin?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -1429,7 +1810,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastFailedLogin?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment;
+      lastFailedLogin?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -1449,7 +1830,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastFailedLogin?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      lastFailedLogin?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = 'emailAuthentication_pkey';
     export type Column = keyof Selectable;
@@ -1572,6 +1953,371 @@ declare module 'zapatos/schema' {
   }
 
   /**
+   * **enumsFromElsewhere**
+   * - Table in database
+   */
+  export namespace enumsFromElsewhere {
+    export type Table = 'enumsFromElsewhere';
+    export interface Selectable {
+      /**
+      * **enumsFromElsewhere.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - `NOT NULL`, no default
+      */
+      appleEnvironment: s.extra.appleEnvironment;
+      /**
+      * **enumsFromElsewhere.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('"enumsFromElsewhere_id_seq"'::regclass)`
+      */
+      id: number;
+      /**
+      * **enumsFromElsewhere.mood**
+      * - `mood` in database
+      * - `NOT NULL`, no default
+      */
+      mood: s.extra.mood;
+      /**
+      * **enumsFromElsewhere.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Nullable, no default
+      */
+      moodList: db.InContext<c.PgMoodList, 'Selectable'> | null;
+      /**
+      * **enumsFromElsewhere.moods**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      moods: s.extra.mood[] | null;
+      /**
+      * **enumsFromElsewhere.secret**
+      * - `secret` in database
+      * - Nullable, no default
+      */
+      secret: db.InContext<c.PgSecret, 'Selectable'> | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **enumsFromElsewhere.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - `NOT NULL`, no default
+      */
+      appleEnvironment: s.extra.appleEnvironment;
+      /**
+      * **enumsFromElsewhere.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('"enumsFromElsewhere_id_seq"'::regclass)`
+      */
+      id: number;
+      /**
+      * **enumsFromElsewhere.mood**
+      * - `mood` in database
+      * - `NOT NULL`, no default
+      */
+      mood: s.extra.mood;
+      /**
+      * **enumsFromElsewhere.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Nullable, no default
+      */
+      moodList: db.InContext<c.PgMoodList, 'JSONSelectable'> | null;
+      /**
+      * **enumsFromElsewhere.moods**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      moods: s.extra.mood[] | null;
+      /**
+      * **enumsFromElsewhere.secret**
+      * - `secret` in database
+      * - Nullable, no default
+      */
+      secret: db.InContext<c.PgSecret, 'JSONSelectable'> | null;
+    }
+    export interface Whereable {
+      /**
+      * **enumsFromElsewhere.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - `NOT NULL`, no default
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsFromElsewhere.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('"enumsFromElsewhere_id_seq"'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsFromElsewhere.mood**
+      * - `mood` in database
+      * - `NOT NULL`, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsFromElsewhere.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Nullable, no default
+      */
+      moodList?: db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsFromElsewhere.moods**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      moods?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood[] | db.Parameter<s.extra.mood[]> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsFromElsewhere.secret**
+      * - `secret` in database
+      * - Nullable, no default
+      */
+      secret?: db.InContext<c.PgSecret, 'Input'> | db.Parameter<db.InContext<c.PgSecret, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgSecret, 'Input'> | db.Parameter<db.InContext<c.PgSecret, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **enumsFromElsewhere.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - `NOT NULL`, no default
+      */
+      appleEnvironment: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment;
+      /**
+      * **enumsFromElsewhere.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('"enumsFromElsewhere_id_seq"'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.DefaultType | db.SQLFragment;
+      /**
+      * **enumsFromElsewhere.mood**
+      * - `mood` in database
+      * - `NOT NULL`, no default
+      */
+      mood: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment;
+      /**
+      * **enumsFromElsewhere.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Nullable, no default
+      */
+      moodList?: db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **enumsFromElsewhere.moods**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      moods?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **enumsFromElsewhere.secret**
+      * - `secret` in database
+      * - Nullable, no default
+      */
+      secret?: db.InContext<c.PgSecret, 'Input'> | db.Parameter<db.InContext<c.PgSecret, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **enumsFromElsewhere.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - `NOT NULL`, no default
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.SQLFragment<any, s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment>;
+      /**
+      * **enumsFromElsewhere.id**
+      * - `int4` in database
+      * - `NOT NULL`, default: `nextval('"enumsFromElsewhere_id_seq"'::regclass)`
+      */
+      id?: number | db.Parameter<number> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | db.DefaultType | db.SQLFragment>;
+      /**
+      * **enumsFromElsewhere.mood**
+      * - `mood` in database
+      * - `NOT NULL`, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment>;
+      /**
+      * **enumsFromElsewhere.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Nullable, no default
+      */
+      moodList?: db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **enumsFromElsewhere.moods**
+      * - `_mood` in database
+      * - Nullable, no default
+      */
+      moods?: s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.mood[] | db.Parameter<s.extra.mood[]> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **enumsFromElsewhere.secret**
+      * - `secret` in database
+      * - Nullable, no default
+      */
+      secret?: db.InContext<c.PgSecret, 'Input'> | db.Parameter<db.InContext<c.PgSecret, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgSecret, 'Input'> | db.Parameter<db.InContext<c.PgSecret, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = 'enumsFromElsewhere_pkey';
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **enumsMatView**
+   * - Materialized view in database
+   */
+  export namespace enumsMatView {
+    export type Table = 'enumsMatView';
+    export interface Selectable {
+      /**
+      * **enumsMatView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Materialized view column
+      */
+      appleEnvironment: s.extra.appleEnvironment | null;
+      /**
+      * **enumsMatView.mood**
+      * - `mood` in database
+      * - Materialized view column
+      */
+      mood: s.extra.mood | null;
+      /**
+      * **enumsMatView.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Materialized view column
+      */
+      moodList: db.InContext<c.PgMoodList, 'Selectable'> | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **enumsMatView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Materialized view column
+      */
+      appleEnvironment: s.extra.appleEnvironment | null;
+      /**
+      * **enumsMatView.mood**
+      * - `mood` in database
+      * - Materialized view column
+      */
+      mood: s.extra.mood | null;
+      /**
+      * **enumsMatView.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Materialized view column
+      */
+      moodList: db.InContext<c.PgMoodList, 'JSONSelectable'> | null;
+    }
+    export interface Whereable {
+      /**
+      * **enumsMatView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Materialized view column
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsMatView.mood**
+      * - `mood` in database
+      * - Materialized view column
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsMatView.moodList**
+      * - `moodList` (base type: `_mood`) in database
+      * - Materialized view column
+      */
+      moodList?: db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMoodList, 'Input'> | db.Parameter<db.InContext<c.PgMoodList, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      [key: string]: never;
+    }
+    export interface Updatable {
+      [key: string]: never;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
+   * **enumsView**
+   * - View in database
+   */
+  export namespace enumsView {
+    export type Table = 'enumsView';
+    export interface Selectable {
+      /**
+      * **enumsView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Nullable, no default
+      */
+      appleEnvironment: s.extra.appleEnvironment | null;
+      /**
+      * **enumsView.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood: s.extra.mood | null;
+    }
+    export interface JSONSelectable {
+      /**
+      * **enumsView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Nullable, no default
+      */
+      appleEnvironment: s.extra.appleEnvironment | null;
+      /**
+      * **enumsView.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood: s.extra.mood | null;
+    }
+    export interface Whereable {
+      /**
+      * **enumsView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Nullable, no default
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | db.SQLFragment | db.ParentColumn>;
+      /**
+      * **enumsView.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | db.SQLFragment | db.ParentColumn>;
+    }
+    export interface Insertable {
+      /**
+      * **enumsView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Nullable, no default
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | null | db.DefaultType | db.SQLFragment;
+      /**
+      * **enumsView.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment;
+    }
+    export interface Updatable {
+      /**
+      * **enumsView.appleEnvironment**
+      * - `appleEnvironment` in database
+      * - Nullable, no default
+      */
+      appleEnvironment?: s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.appleEnvironment | db.Parameter<s.extra.appleEnvironment> | null | db.DefaultType | db.SQLFragment>;
+      /**
+      * **enumsView.mood**
+      * - `mood` in database
+      * - Nullable, no default
+      */
+      mood?: s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.extra.mood | db.Parameter<s.extra.mood> | null | db.DefaultType | db.SQLFragment>;
+    }
+    export type UniqueIndex = never;
+    export type Column = keyof Selectable;
+    export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+    export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+    export type SQL = SQLExpression | SQLExpression[];
+  }
+
+  /**
    * **files**
    * - Table in database
    */
@@ -1635,7 +2381,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      created_at?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      created_at?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **files.id**
       * - `int4` in database
@@ -1653,7 +2399,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      updated_at?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      updated_at?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -1661,7 +2407,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      created_at: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment;
+      created_at: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment;
       /**
       * **files.id**
       * - `int4` in database
@@ -1679,7 +2425,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      updated_at: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment;
+      updated_at: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -1687,7 +2433,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      created_at?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment>;
+      created_at?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment>;
       /**
       * **files.id**
       * - `int4` in database
@@ -1705,7 +2451,7 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, no default
       */
-      updated_at?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment>;
+      updated_at?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment>;
     }
     export type UniqueIndex = 'files_path_key' | 'files_pkey';
     export type Column = keyof Selectable;
@@ -1938,7 +2684,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      num?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn>;
+      num?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -1946,7 +2692,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      num?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment;
+      num?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -1954,7 +2700,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      num?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment>;
+      num?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = never;
     export type Column = keyof Selectable;
@@ -2042,25 +2788,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Materialized view column
       */
-      alsoName: c.PgSnake_cased_typename | null;
+      alsoName: db.InContext<c.PgSnake_cased_typename, 'Selectable'> | null;
       /**
       * **matCustom.bar**
       * - `SQL` (base type: `text`) in database
       * - Materialized view column
       */
-      bar: c.PgSQL | null;
+      bar: db.InContext<c.PgSQL, 'Selectable'> | null;
       /**
       * **matCustom.blah**
       * - `continue` (base type: `float4`) in database
       * - Materialized view column
       */
-      blah: c.PgContinue | null;
+      blah: db.InContext<c.PgContinue, 'Selectable'> | null;
       /**
       * **matCustom.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Materialized view column
       */
-      furtherLocations: c.Pg_mySpecialGeometry | null;
+      furtherLocations: db.InContext<c.Pg_mySpecialGeometry, 'Selectable'> | null;
       /**
       * **matCustom.id**
       * - `int4` in database
@@ -2072,13 +2818,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Materialized view column
       */
-      location: c.PgGeometry | null;
+      location: db.InContext<c.PgGeometry, 'Selectable'> | null;
       /**
       * **matCustom.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Materialized view column
       */
-      name: c.PgIllegal_characters_text | null;
+      name: db.InContext<c.PgIllegal_characters_text, 'Selectable'> | null;
       /**
       * **matCustom.numbers**
       * - `_float4` in database
@@ -2090,13 +2836,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Materialized view column
       */
-      otherLocation: c.PgMySpecialGeometry | null;
+      otherLocation: db.InContext<c.PgMySpecialGeometry, 'Selectable'> | null;
       /**
       * **matCustom.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Materialized view column
       */
-      structuredDocument: c.PgMySpecialJsonb | null;
+      structuredDocument: db.InContext<c.PgMySpecialJsonb, 'Selectable'> | null;
     }
     export interface JSONSelectable {
       /**
@@ -2104,25 +2850,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Materialized view column
       */
-      alsoName: c.PgSnake_cased_typename | null;
+      alsoName: db.InContext<c.PgSnake_cased_typename, 'JSONSelectable'> | null;
       /**
       * **matCustom.bar**
       * - `SQL` (base type: `text`) in database
       * - Materialized view column
       */
-      bar: c.PgSQL | null;
+      bar: db.InContext<c.PgSQL, 'JSONSelectable'> | null;
       /**
       * **matCustom.blah**
       * - `continue` (base type: `float4`) in database
       * - Materialized view column
       */
-      blah: c.PgContinue | null;
+      blah: db.InContext<c.PgContinue, 'JSONSelectable'> | null;
       /**
       * **matCustom.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Materialized view column
       */
-      furtherLocations: c.Pg_mySpecialGeometry | null;
+      furtherLocations: db.InContext<c.Pg_mySpecialGeometry, 'JSONSelectable'> | null;
       /**
       * **matCustom.id**
       * - `int4` in database
@@ -2134,13 +2880,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Materialized view column
       */
-      location: c.PgGeometry | null;
+      location: db.InContext<c.PgGeometry, 'JSONSelectable'> | null;
       /**
       * **matCustom.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Materialized view column
       */
-      name: c.PgIllegal_characters_text | null;
+      name: db.InContext<c.PgIllegal_characters_text, 'JSONSelectable'> | null;
       /**
       * **matCustom.numbers**
       * - `_float4` in database
@@ -2152,13 +2898,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Materialized view column
       */
-      otherLocation: c.PgMySpecialGeometry | null;
+      otherLocation: db.InContext<c.PgMySpecialGeometry, 'JSONSelectable'> | null;
       /**
       * **matCustom.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Materialized view column
       */
-      structuredDocument: c.PgMySpecialJsonb | null;
+      structuredDocument: db.InContext<c.PgMySpecialJsonb, 'JSONSelectable'> | null;
     }
     export interface Whereable {
       /**
@@ -2166,25 +2912,25 @@ declare module 'zapatos/schema' {
       * - `snake_cased_typename` (base type: `text`) in database
       * - Materialized view column
       */
-      alsoName?: c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgSnake_cased_typename | db.Parameter<c.PgSnake_cased_typename> | db.SQLFragment | db.ParentColumn>;
+      alsoName?: db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgSnake_cased_typename, 'Input'> | db.Parameter<db.InContext<c.PgSnake_cased_typename, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.bar**
       * - `SQL` (base type: `text`) in database
       * - Materialized view column
       */
-      bar?: c.PgSQL | db.Parameter<c.PgSQL> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgSQL | db.Parameter<c.PgSQL> | db.SQLFragment | db.ParentColumn>;
+      bar?: db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgSQL, 'Input'> | db.Parameter<db.InContext<c.PgSQL, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.blah**
       * - `continue` (base type: `float4`) in database
       * - Materialized view column
       */
-      blah?: c.PgContinue | db.Parameter<c.PgContinue> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgContinue | db.Parameter<c.PgContinue> | db.SQLFragment | db.ParentColumn>;
+      blah?: db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgContinue, 'Input'> | db.Parameter<db.InContext<c.PgContinue, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.furtherLocations**
       * - `_mySpecialGeometry` in database
       * - Materialized view column
       */
-      furtherLocations?: c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.Pg_mySpecialGeometry | db.Parameter<c.Pg_mySpecialGeometry> | db.SQLFragment | db.ParentColumn>;
+      furtherLocations?: db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.Pg_mySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.Pg_mySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.id**
       * - `int4` in database
@@ -2196,13 +2942,13 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - Materialized view column
       */
-      location?: c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn>;
+      location?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.name**
       * - `illegal/characters.text` (base type: `text`) in database
       * - Materialized view column
       */
-      name?: c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgIllegal_characters_text | db.Parameter<c.PgIllegal_characters_text> | db.SQLFragment | db.ParentColumn>;
+      name?: db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgIllegal_characters_text, 'Input'> | db.Parameter<db.InContext<c.PgIllegal_characters_text, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.numbers**
       * - `_float4` in database
@@ -2214,13 +2960,13 @@ declare module 'zapatos/schema' {
       * - `mySpecialGeometry` (base type: `geometry`) in database
       * - Materialized view column
       */
-      otherLocation?: c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgMySpecialGeometry | db.Parameter<c.PgMySpecialGeometry> | db.SQLFragment | db.ParentColumn>;
+      otherLocation?: db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMySpecialGeometry, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.structuredDocument**
       * - `mySpecialJsonb` (base type: `jsonb`) in database
       * - Materialized view column
       */
-      structuredDocument?: c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgMySpecialJsonb | db.Parameter<c.PgMySpecialJsonb> | db.SQLFragment | db.ParentColumn>;
+      structuredDocument?: db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgMySpecialJsonb, 'Input'> | db.Parameter<db.InContext<c.PgMySpecialJsonb, 'Input'>> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       [key: string]: never;
@@ -2469,7 +3215,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | db.SQLFragment | db.ParentColumn>;
+      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -2477,7 +3223,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment;
+      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -2485,7 +3231,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment>;
+      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = never;
     export type Column = keyof Selectable;
@@ -2921,7 +3667,7 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - `NOT NULL`, no default
       */
-      geom: c.PgGeometry;
+      geom: db.InContext<c.PgGeometry, 'Selectable'>;
       /**
       * **stores.id**
       * - `int4` in database
@@ -2941,7 +3687,7 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - `NOT NULL`, no default
       */
-      geom: c.PgGeometry;
+      geom: db.InContext<c.PgGeometry, 'JSONSelectable'>;
       /**
       * **stores.id**
       * - `int4` in database
@@ -2961,7 +3707,7 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - `NOT NULL`, no default
       */
-      geom?: c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.ParentColumn>;
+      geom?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stores.id**
       * - `int4` in database
@@ -2981,7 +3727,7 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - `NOT NULL`, no default
       */
-      geom: c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment;
+      geom: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment;
       /**
       * **stores.id**
       * - `int4` in database
@@ -3001,7 +3747,7 @@ declare module 'zapatos/schema' {
       * - `geometry` in database
       * - `NOT NULL`, no default
       */
-      geom?: c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment | db.SQLFragment<any, c.PgGeometry | db.Parameter<c.PgGeometry> | db.SQLFragment>;
+      geom?: db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgGeometry, 'Input'> | db.Parameter<db.InContext<c.PgGeometry, 'Input'>> | db.SQLFragment>;
       /**
       * **stores.id**
       * - `int4` in database
@@ -3320,13 +4066,13 @@ declare module 'zapatos/schema' {
       * - `bytea` in database
       * - Nullable, no default
       */
-      bytea?: (db.ByteArrayString | Buffer) | db.Parameter<(db.ByteArrayString | Buffer)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.ByteArrayString | Buffer) | db.Parameter<(db.ByteArrayString | Buffer)> | db.SQLFragment | db.ParentColumn>;
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.date**
       * - `date` in database
       * - Nullable, no default
       */
-      date?: (db.DateString | Date) | db.Parameter<(db.DateString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.DateString | Date) | db.Parameter<(db.DateString | Date)> | db.SQLFragment | db.ParentColumn>;
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.daterange**
       * - `daterange` in database
@@ -3344,7 +4090,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      int8?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn>;
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.int8range**
       * - `int8range` in database
@@ -3362,13 +4108,13 @@ declare module 'zapatos/schema' {
       * - `money` in database
       * - Nullable, no default
       */
-      money?: (number | string) | db.Parameter<(number | string)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | string) | db.Parameter<(number | string)> | db.SQLFragment | db.ParentColumn>;
+      money?: number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | string | db.Parameter<number | string> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.numeric**
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | db.SQLFragment | db.ParentColumn>;
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -3386,13 +4132,13 @@ declare module 'zapatos/schema' {
       * - `timestamp` in database
       * - Nullable, no default
       */
-      timestamp?: (db.TimestampString | Date) | db.Parameter<(db.TimestampString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampString | Date) | db.Parameter<(db.TimestampString | Date)> | db.SQLFragment | db.ParentColumn>;
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.timestamptz**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      timestamptz?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.timetz**
       * - `timetz` in database
@@ -3448,13 +4194,13 @@ declare module 'zapatos/schema' {
       * - `bytea` in database
       * - Nullable, no default
       */
-      bytea?: (db.ByteArrayString | Buffer) | db.Parameter<(db.ByteArrayString | Buffer)> | null | db.DefaultType | db.SQLFragment;
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.date**
       * - `date` in database
       * - Nullable, no default
       */
-      date?: (db.DateString | Date) | db.Parameter<(db.DateString | Date)> | null | db.DefaultType | db.SQLFragment;
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.daterange**
       * - `daterange` in database
@@ -3472,7 +4218,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      int8?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment;
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.int8range**
       * - `int8range` in database
@@ -3490,13 +4236,13 @@ declare module 'zapatos/schema' {
       * - `money` in database
       * - Nullable, no default
       */
-      money?: (number | string) | db.Parameter<(number | string)> | null | db.DefaultType | db.SQLFragment;
+      money?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.numeric**
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment;
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -3514,13 +4260,13 @@ declare module 'zapatos/schema' {
       * - `timestamp` in database
       * - Nullable, no default
       */
-      timestamp?: (db.TimestampString | Date) | db.Parameter<(db.TimestampString | Date)> | null | db.DefaultType | db.SQLFragment;
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.timestamptz**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      timestamptz?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment;
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.timetz**
       * - `timetz` in database
@@ -3576,13 +4322,13 @@ declare module 'zapatos/schema' {
       * - `bytea` in database
       * - Nullable, no default
       */
-      bytea?: (db.ByteArrayString | Buffer) | db.Parameter<(db.ByteArrayString | Buffer)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.ByteArrayString | Buffer) | db.Parameter<(db.ByteArrayString | Buffer)> | null | db.DefaultType | db.SQLFragment>;
+      bytea?: db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.ByteArrayString | Buffer | db.Parameter<db.ByteArrayString | Buffer> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.date**
       * - `date` in database
       * - Nullable, no default
       */
-      date?: (db.DateString | Date) | db.Parameter<(db.DateString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.DateString | Date) | db.Parameter<(db.DateString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      date?: db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.DateString | Date | db.Parameter<db.DateString | Date> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.daterange**
       * - `daterange` in database
@@ -3600,7 +4346,7 @@ declare module 'zapatos/schema' {
       * - `int8` in database
       * - Nullable, no default
       */
-      int8?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | null | db.DefaultType | db.SQLFragment>;
+      int8?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.int8range**
       * - `int8range` in database
@@ -3618,13 +4364,13 @@ declare module 'zapatos/schema' {
       * - `money` in database
       * - Nullable, no default
       */
-      money?: (number | string) | db.Parameter<(number | string)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | string) | db.Parameter<(number | string)> | null | db.DefaultType | db.SQLFragment>;
+      money?: number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | string | db.Parameter<number | string> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.numeric**
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NumericString) | db.Parameter<(number | db.NumericString)> | null | db.DefaultType | db.SQLFragment>;
+      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -3642,13 +4388,13 @@ declare module 'zapatos/schema' {
       * - `timestamp` in database
       * - Nullable, no default
       */
-      timestamp?: (db.TimestampString | Date) | db.Parameter<(db.TimestampString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampString | Date) | db.Parameter<(db.TimestampString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      timestamp?: db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampString | Date | db.Parameter<db.TimestampString | Date> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.timestamptz**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      timestamptz?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      timestamptz?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.timetz**
       * - `timetz` in database
@@ -4328,31 +5074,31 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      firstSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      firstSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **urls.firstVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      firstVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      firstVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **urls.id**
       * - `int8` in database
       * - Generated column
       */
-      id?: (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.Int8String | bigint) | db.Parameter<(number | db.Int8String | bigint)> | db.SQLFragment | db.ParentColumn>;
+      id?: number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Int8String | bigint | db.Parameter<number | db.Int8String | bigint> | db.SQLFragment | db.ParentColumn>;
       /**
       * **urls.lastSubmitted**
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      lastSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      lastSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **urls.lastVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+      lastVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       /**
       * **urls.timesSubmitted**
       * - `int4` in database
@@ -4378,25 +5124,25 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      firstSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      firstSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
       /**
       * **urls.firstVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      firstVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment;
+      firstVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment;
       /**
       * **urls.lastSubmitted**
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      lastSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment;
+      lastSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment;
       /**
       * **urls.lastVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment;
+      lastVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment;
       /**
       * **urls.timesSubmitted**
       * - `int4` in database
@@ -4422,25 +5168,25 @@ declare module 'zapatos/schema' {
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      firstSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      firstSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
       /**
       * **urls.firstVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      firstVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      firstVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **urls.lastSubmitted**
       * - `timestamptz` in database
       * - `NOT NULL`, default: `now()`
       */
-      lastSubmitted?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.DefaultType | db.SQLFragment>;
+      lastSubmitted?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.DefaultType | db.SQLFragment>;
       /**
       * **urls.lastVisited**
       * - `timestamptz` in database
       * - Nullable, no default
       */
-      lastVisited?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | null | db.DefaultType | db.SQLFragment>;
+      lastVisited?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **urls.timesSubmitted**
       * - `int4` in database
@@ -4513,20 +5259,20 @@ declare module 'zapatos/schema' {
   /* --- aggregate types --- */
 
   export namespace public {  
-    export type Table = appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | dimensions.Table | emailAuthentication.Table | employees.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | urls.Table | words.Table;
-    export type Selectable = appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | dimensions.Selectable | emailAuthentication.Selectable | employees.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | urls.Selectable | words.Selectable;
-    export type JSONSelectable = appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | dimensions.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
-    export type Whereable = appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | dimensions.Whereable | emailAuthentication.Whereable | employees.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | urls.Whereable | words.Whereable;
-    export type Insertable = appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | dimensions.Insertable | emailAuthentication.Insertable | employees.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | urls.Insertable | words.Insertable;
-    export type Updatable = appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | dimensions.Updatable | emailAuthentication.Updatable | employees.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | urls.Updatable | words.Updatable;
-    export type UniqueIndex = appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | dimensions.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
-    export type Column = appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | dimensions.Column | emailAuthentication.Column | employees.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | urls.Column | words.Column;
+    export type Table = appleTransactions.Table | authors.Table | bankAccounts.Table | books.Table | bools.Table | chapters.Table | chat.Table | class_.Table | customTypes.Table | db_.Table | dimensions.Table | domains.Table | emailAuthentication.Table | employees.Table | enumsFromElsewhere.Table | enumsMatView.Table | enumsView.Table | files.Table | identityTest.Table | images.Table | int8test.Table | matBooks.Table | matCustom.Table | my_table.Table | nameCounts.Table | numeric_test.Table | orderProducts.Table | orders.Table | paragraphs.Table | photos.Table | products.Table | stores.Table | stringreturning.Table | subjectPhotos.Table | subjects.Table | tableWithColumnWithSpaces.Table | tags.Table | testResults.Table | testview.Table | testviewnoins.Table | urls.Table | words.Table;
+    export type Selectable = appleTransactions.Selectable | authors.Selectable | bankAccounts.Selectable | books.Selectable | bools.Selectable | chapters.Selectable | chat.Selectable | class_.Selectable | customTypes.Selectable | db_.Selectable | dimensions.Selectable | domains.Selectable | emailAuthentication.Selectable | employees.Selectable | enumsFromElsewhere.Selectable | enumsMatView.Selectable | enumsView.Selectable | files.Selectable | identityTest.Selectable | images.Selectable | int8test.Selectable | matBooks.Selectable | matCustom.Selectable | my_table.Selectable | nameCounts.Selectable | numeric_test.Selectable | orderProducts.Selectable | orders.Selectable | paragraphs.Selectable | photos.Selectable | products.Selectable | stores.Selectable | stringreturning.Selectable | subjectPhotos.Selectable | subjects.Selectable | tableWithColumnWithSpaces.Selectable | tags.Selectable | testResults.Selectable | testview.Selectable | testviewnoins.Selectable | urls.Selectable | words.Selectable;
+    export type JSONSelectable = appleTransactions.JSONSelectable | authors.JSONSelectable | bankAccounts.JSONSelectable | books.JSONSelectable | bools.JSONSelectable | chapters.JSONSelectable | chat.JSONSelectable | class_.JSONSelectable | customTypes.JSONSelectable | db_.JSONSelectable | dimensions.JSONSelectable | domains.JSONSelectable | emailAuthentication.JSONSelectable | employees.JSONSelectable | enumsFromElsewhere.JSONSelectable | enumsMatView.JSONSelectable | enumsView.JSONSelectable | files.JSONSelectable | identityTest.JSONSelectable | images.JSONSelectable | int8test.JSONSelectable | matBooks.JSONSelectable | matCustom.JSONSelectable | my_table.JSONSelectable | nameCounts.JSONSelectable | numeric_test.JSONSelectable | orderProducts.JSONSelectable | orders.JSONSelectable | paragraphs.JSONSelectable | photos.JSONSelectable | products.JSONSelectable | stores.JSONSelectable | stringreturning.JSONSelectable | subjectPhotos.JSONSelectable | subjects.JSONSelectable | tableWithColumnWithSpaces.JSONSelectable | tags.JSONSelectable | testResults.JSONSelectable | testview.JSONSelectable | testviewnoins.JSONSelectable | urls.JSONSelectable | words.JSONSelectable;
+    export type Whereable = appleTransactions.Whereable | authors.Whereable | bankAccounts.Whereable | books.Whereable | bools.Whereable | chapters.Whereable | chat.Whereable | class_.Whereable | customTypes.Whereable | db_.Whereable | dimensions.Whereable | domains.Whereable | emailAuthentication.Whereable | employees.Whereable | enumsFromElsewhere.Whereable | enumsMatView.Whereable | enumsView.Whereable | files.Whereable | identityTest.Whereable | images.Whereable | int8test.Whereable | matBooks.Whereable | matCustom.Whereable | my_table.Whereable | nameCounts.Whereable | numeric_test.Whereable | orderProducts.Whereable | orders.Whereable | paragraphs.Whereable | photos.Whereable | products.Whereable | stores.Whereable | stringreturning.Whereable | subjectPhotos.Whereable | subjects.Whereable | tableWithColumnWithSpaces.Whereable | tags.Whereable | testResults.Whereable | testview.Whereable | testviewnoins.Whereable | urls.Whereable | words.Whereable;
+    export type Insertable = appleTransactions.Insertable | authors.Insertable | bankAccounts.Insertable | books.Insertable | bools.Insertable | chapters.Insertable | chat.Insertable | class_.Insertable | customTypes.Insertable | db_.Insertable | dimensions.Insertable | domains.Insertable | emailAuthentication.Insertable | employees.Insertable | enumsFromElsewhere.Insertable | enumsMatView.Insertable | enumsView.Insertable | files.Insertable | identityTest.Insertable | images.Insertable | int8test.Insertable | matBooks.Insertable | matCustom.Insertable | my_table.Insertable | nameCounts.Insertable | numeric_test.Insertable | orderProducts.Insertable | orders.Insertable | paragraphs.Insertable | photos.Insertable | products.Insertable | stores.Insertable | stringreturning.Insertable | subjectPhotos.Insertable | subjects.Insertable | tableWithColumnWithSpaces.Insertable | tags.Insertable | testResults.Insertable | testview.Insertable | testviewnoins.Insertable | urls.Insertable | words.Insertable;
+    export type Updatable = appleTransactions.Updatable | authors.Updatable | bankAccounts.Updatable | books.Updatable | bools.Updatable | chapters.Updatable | chat.Updatable | class_.Updatable | customTypes.Updatable | db_.Updatable | dimensions.Updatable | domains.Updatable | emailAuthentication.Updatable | employees.Updatable | enumsFromElsewhere.Updatable | enumsMatView.Updatable | enumsView.Updatable | files.Updatable | identityTest.Updatable | images.Updatable | int8test.Updatable | matBooks.Updatable | matCustom.Updatable | my_table.Updatable | nameCounts.Updatable | numeric_test.Updatable | orderProducts.Updatable | orders.Updatable | paragraphs.Updatable | photos.Updatable | products.Updatable | stores.Updatable | stringreturning.Updatable | subjectPhotos.Updatable | subjects.Updatable | tableWithColumnWithSpaces.Updatable | tags.Updatable | testResults.Updatable | testview.Updatable | testviewnoins.Updatable | urls.Updatable | words.Updatable;
+    export type UniqueIndex = appleTransactions.UniqueIndex | authors.UniqueIndex | bankAccounts.UniqueIndex | books.UniqueIndex | bools.UniqueIndex | chapters.UniqueIndex | chat.UniqueIndex | class_.UniqueIndex | customTypes.UniqueIndex | db_.UniqueIndex | dimensions.UniqueIndex | domains.UniqueIndex | emailAuthentication.UniqueIndex | employees.UniqueIndex | enumsFromElsewhere.UniqueIndex | enumsMatView.UniqueIndex | enumsView.UniqueIndex | files.UniqueIndex | identityTest.UniqueIndex | images.UniqueIndex | int8test.UniqueIndex | matBooks.UniqueIndex | matCustom.UniqueIndex | my_table.UniqueIndex | nameCounts.UniqueIndex | numeric_test.UniqueIndex | orderProducts.UniqueIndex | orders.UniqueIndex | paragraphs.UniqueIndex | photos.UniqueIndex | products.UniqueIndex | stores.UniqueIndex | stringreturning.UniqueIndex | subjectPhotos.UniqueIndex | subjects.UniqueIndex | tableWithColumnWithSpaces.UniqueIndex | tags.UniqueIndex | testResults.UniqueIndex | testview.UniqueIndex | testviewnoins.UniqueIndex | urls.UniqueIndex | words.UniqueIndex;
+    export type Column = appleTransactions.Column | authors.Column | bankAccounts.Column | books.Column | bools.Column | chapters.Column | chat.Column | class_.Column | customTypes.Column | db_.Column | dimensions.Column | domains.Column | emailAuthentication.Column | employees.Column | enumsFromElsewhere.Column | enumsMatView.Column | enumsView.Column | files.Column | identityTest.Column | images.Column | int8test.Column | matBooks.Column | matCustom.Column | my_table.Column | nameCounts.Column | numeric_test.Column | orderProducts.Column | orders.Column | paragraphs.Column | photos.Column | products.Column | stores.Column | stringreturning.Column | subjectPhotos.Column | subjects.Column | tableWithColumnWithSpaces.Column | tags.Column | testResults.Column | testview.Column | testviewnoins.Column | urls.Column | words.Column;
   
-    export type AllBaseTables = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, dimensions.Table, emailAuthentication.Table, employees.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, urls.Table];
+    export type AllBaseTables = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, files.Table, identityTest.Table, images.Table, int8test.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, urls.Table];
     export type AllForeignTables = [words.Table];
-    export type AllViews = [testview.Table, testviewnoins.Table];
-    export type AllMaterializedViews = [matBooks.Table, matCustom.Table];
-    export type AllTablesAndViews = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, dimensions.Table, emailAuthentication.Table, employees.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, urls.Table, words.Table];
+    export type AllViews = [enumsView.Table, testview.Table, testviewnoins.Table];
+    export type AllMaterializedViews = [enumsMatView.Table, matBooks.Table, matCustom.Table];
+    export type AllTablesAndViews = [appleTransactions.Table, authors.Table, bankAccounts.Table, books.Table, bools.Table, chapters.Table, chat.Table, class_.Table, customTypes.Table, db_.Table, dimensions.Table, domains.Table, emailAuthentication.Table, employees.Table, enumsFromElsewhere.Table, enumsMatView.Table, enumsView.Table, files.Table, identityTest.Table, images.Table, int8test.Table, matBooks.Table, matCustom.Table, my_table.Table, nameCounts.Table, numeric_test.Table, orderProducts.Table, orders.Table, paragraphs.Table, photos.Table, products.Table, stores.Table, stringreturning.Table, subjectPhotos.Table, subjects.Table, tableWithColumnWithSpaces.Table, tags.Table, testResults.Table, testview.Table, testviewnoins.Table, urls.Table, words.Table];
   }
 
 
@@ -4536,9 +5282,153 @@ declare module 'zapatos/schema' {
   export namespace extra {
   
     /* --- enums --- */
-    /* (none) */
+  
+    export type appleEnvironment = 'fruit bowl' | 'orchard';
+    export namespace every {
+      export type appleEnvironment = ['fruit bowl', 'orchard'];
+    }
+    export type mood = 'happy' | 'ok' | 'sad';
+    export namespace every {
+      export type mood = ['happy', 'ok', 'sad'];
+    }
   
     /* --- tables --- */
+  
+    /**
+     * **extra.c**
+     * - Table in database
+     */
+    export namespace c_ {
+      export type Table = 'extra.c';
+      export interface Selectable {
+        /**
+        * **extra.c.price**
+        * - `price` (base type: `numeric`) in database
+        * - Nullable, no default
+        */
+        price: db.InContext<c.PgPrice, 'Selectable'> | null;
+        /**
+        * **extra.c.size**
+        * - `s` in database
+        * - `NOT NULL`, no default
+        */
+        size: s.s_;
+      }
+      export interface JSONSelectable {
+        /**
+        * **extra.c.price**
+        * - `price` (base type: `numeric`) in database
+        * - Nullable, no default
+        */
+        price: db.InContext<c.PgPrice, 'JSONSelectable'> | null;
+        /**
+        * **extra.c.size**
+        * - `s` in database
+        * - `NOT NULL`, no default
+        */
+        size: s.s_;
+      }
+      export interface Whereable {
+        /**
+        * **extra.c.price**
+        * - `price` (base type: `numeric`) in database
+        * - Nullable, no default
+        */
+        price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+        /**
+        * **extra.c.size**
+        * - `s` in database
+        * - `NOT NULL`, no default
+        */
+        size?: s.s_ | db.Parameter<s.s_> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.s_ | db.Parameter<s.s_> | db.SQLFragment | db.ParentColumn>;
+      }
+      export interface Insertable {
+        /**
+        * **extra.c.price**
+        * - `price` (base type: `numeric`) in database
+        * - Nullable, no default
+        */
+        price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+        /**
+        * **extra.c.size**
+        * - `s` in database
+        * - `NOT NULL`, no default
+        */
+        size: s.s_ | db.Parameter<s.s_> | db.SQLFragment;
+      }
+      export interface Updatable {
+        /**
+        * **extra.c.price**
+        * - `price` (base type: `numeric`) in database
+        * - Nullable, no default
+        */
+        price?: db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgPrice, 'Input'> | db.Parameter<db.InContext<c.PgPrice, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+        /**
+        * **extra.c.size**
+        * - `s` in database
+        * - `NOT NULL`, no default
+        */
+        size?: s.s_ | db.Parameter<s.s_> | db.SQLFragment | db.SQLFragment<any, s.s_ | db.Parameter<s.s_> | db.SQLFragment>;
+      }
+      export type UniqueIndex = never;
+      export type Column = keyof Selectable;
+      export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+      export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+      export type SQL = SQLExpression | SQLExpression[];
+    }
+  
+    /**
+     * **extra.devices**
+     * - Table in database
+     */
+    export namespace devices {
+      export type Table = 'extra.devices';
+      export interface Selectable {
+        /**
+        * **extra.devices.environment**
+        * - `appleEnvironment` in database
+        * - `NOT NULL`, no default
+        */
+        environment: s.appleEnvironment;
+      }
+      export interface JSONSelectable {
+        /**
+        * **extra.devices.environment**
+        * - `appleEnvironment` in database
+        * - `NOT NULL`, no default
+        */
+        environment: s.appleEnvironment;
+      }
+      export interface Whereable {
+        /**
+        * **extra.devices.environment**
+        * - `appleEnvironment` in database
+        * - `NOT NULL`, no default
+        */
+        environment?: s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment | db.ParentColumn>;
+      }
+      export interface Insertable {
+        /**
+        * **extra.devices.environment**
+        * - `appleEnvironment` in database
+        * - `NOT NULL`, no default
+        */
+        environment: s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment;
+      }
+      export interface Updatable {
+        /**
+        * **extra.devices.environment**
+        * - `appleEnvironment` in database
+        * - `NOT NULL`, no default
+        */
+        environment?: s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment | db.SQLFragment<any, s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment>;
+      }
+      export type UniqueIndex = never;
+      export type Column = keyof Selectable;
+      export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+      export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+      export type SQL = SQLExpression | SQLExpression[];
+    }
   
     /**
      * **extra.tableInOtherSchema**
@@ -4625,20 +5515,20 @@ declare module 'zapatos/schema' {
   
     /* --- aggregate types --- */
   
-    export type Table = tableInOtherSchema.Table;
-    export type Selectable = tableInOtherSchema.Selectable;
-    export type JSONSelectable = tableInOtherSchema.JSONSelectable;
-    export type Whereable = tableInOtherSchema.Whereable;
-    export type Insertable = tableInOtherSchema.Insertable;
-    export type Updatable = tableInOtherSchema.Updatable;
-    export type UniqueIndex = tableInOtherSchema.UniqueIndex;
-    export type Column = tableInOtherSchema.Column;
+    export type Table = c_.Table | devices.Table | tableInOtherSchema.Table;
+    export type Selectable = c_.Selectable | devices.Selectable | tableInOtherSchema.Selectable;
+    export type JSONSelectable = c_.JSONSelectable | devices.JSONSelectable | tableInOtherSchema.JSONSelectable;
+    export type Whereable = c_.Whereable | devices.Whereable | tableInOtherSchema.Whereable;
+    export type Insertable = c_.Insertable | devices.Insertable | tableInOtherSchema.Insertable;
+    export type Updatable = c_.Updatable | devices.Updatable | tableInOtherSchema.Updatable;
+    export type UniqueIndex = c_.UniqueIndex | devices.UniqueIndex | tableInOtherSchema.UniqueIndex;
+    export type Column = c_.Column | devices.Column | tableInOtherSchema.Column;
   
-    export type AllBaseTables = [tableInOtherSchema.Table];
+    export type AllBaseTables = [c_.Table, devices.Table, tableInOtherSchema.Table];
     export type AllForeignTables = [];
     export type AllViews = [];
     export type AllMaterializedViews = [];
-    export type AllTablesAndViews = [tableInOtherSchema.Table];
+    export type AllTablesAndViews = [c_.Table, devices.Table, tableInOtherSchema.Table];
   }
 
 
@@ -4741,7 +5631,7 @@ declare module 'zapatos/schema' {
         * - `timestamptz` in database
         * - `NOT NULL`, no default
         */
-        updatedAt?: (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (db.TimestampTzString | Date) | db.Parameter<(db.TimestampTzString | Date)> | db.SQLFragment | db.ParentColumn>;
+        updatedAt?: db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.TimestampTzString | Date | db.Parameter<db.TimestampTzString | Date> | db.SQLFragment | db.ParentColumn>;
       }
       export interface Insertable {
         /**
@@ -4784,6 +5674,59 @@ declare module 'zapatos/schema' {
         nation?: nations | db.Parameter<nations> | db.SQLFragment | db.SQLFragment<any, nations | db.Parameter<nations> | db.SQLFragment>;
       }
       export type UniqueIndex = 'constituencies_pkey';
+      export type Column = keyof Selectable;
+      export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+      export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+      export type SQL = SQLExpression | SQLExpression[];
+    }
+  
+    /**
+     * **UK.domains**
+     * - Table in database
+     */
+    export namespace domains {
+      export type Table = 'UK.domains';
+      export interface Selectable {
+        /**
+        * **UK.domains.homeNations**
+        * - `homeNations` (base type: `_nations`) in database
+        * - Nullable, no default
+        */
+        homeNations: db.InContext<c.PgHomeNations, 'Selectable'> | null;
+      }
+      export interface JSONSelectable {
+        /**
+        * **UK.domains.homeNations**
+        * - `homeNations` (base type: `_nations`) in database
+        * - Nullable, no default
+        */
+        homeNations: db.InContext<c.PgHomeNations, 'JSONSelectable'> | null;
+      }
+      export interface Whereable {
+        /**
+        * **UK.domains.homeNations**
+        * - `homeNations` (base type: `_nations`) in database
+        * - Nullable, no default
+        */
+        homeNations?: db.InContext<c.PgHomeNations, 'Input'> | db.Parameter<db.InContext<c.PgHomeNations, 'Input'>> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, db.InContext<c.PgHomeNations, 'Input'> | db.Parameter<db.InContext<c.PgHomeNations, 'Input'>> | db.SQLFragment | db.ParentColumn>;
+      }
+      export interface Insertable {
+        /**
+        * **UK.domains.homeNations**
+        * - `homeNations` (base type: `_nations`) in database
+        * - Nullable, no default
+        */
+        homeNations?: db.InContext<c.PgHomeNations, 'Input'> | db.Parameter<db.InContext<c.PgHomeNations, 'Input'>> | null | db.DefaultType | db.SQLFragment;
+      }
+      export interface Updatable {
+        /**
+        * **UK.domains.homeNations**
+        * - `homeNations` (base type: `_nations`) in database
+        * - Nullable, no default
+        */
+        homeNations?: db.InContext<c.PgHomeNations, 'Input'> | db.Parameter<db.InContext<c.PgHomeNations, 'Input'>> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, db.InContext<c.PgHomeNations, 'Input'> | db.Parameter<db.InContext<c.PgHomeNations, 'Input'>> | null | db.DefaultType | db.SQLFragment>;
+      }
+      export type UniqueIndex = never;
       export type Column = keyof Selectable;
       export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
       export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
@@ -4933,22 +5876,105 @@ declare module 'zapatos/schema' {
       export type SQL = SQLExpression | SQLExpression[];
     }
   
+    /**
+     * **UK.visitors**
+     * - Table in database
+     */
+    export namespace visitors {
+      export type Table = 'UK.visitors';
+      export interface Selectable {
+        /**
+        * **UK.visitors.device**
+        * - `appleEnvironment` in database
+        * - Nullable, no default
+        */
+        device: s.appleEnvironment | null;
+        /**
+        * **UK.visitors.party**
+        * - `parties` in database
+        * - `NOT NULL`, no default
+        */
+        party: s.US.parties;
+      }
+      export interface JSONSelectable {
+        /**
+        * **UK.visitors.device**
+        * - `appleEnvironment` in database
+        * - Nullable, no default
+        */
+        device: s.appleEnvironment | null;
+        /**
+        * **UK.visitors.party**
+        * - `parties` in database
+        * - `NOT NULL`, no default
+        */
+        party: s.US.parties;
+      }
+      export interface Whereable {
+        /**
+        * **UK.visitors.device**
+        * - `appleEnvironment` in database
+        * - Nullable, no default
+        */
+        device?: s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.appleEnvironment | db.Parameter<s.appleEnvironment> | db.SQLFragment | db.ParentColumn>;
+        /**
+        * **UK.visitors.party**
+        * - `parties` in database
+        * - `NOT NULL`, no default
+        */
+        party?: s.US.parties | db.Parameter<s.US.parties> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, s.US.parties | db.Parameter<s.US.parties> | db.SQLFragment | db.ParentColumn>;
+      }
+      export interface Insertable {
+        /**
+        * **UK.visitors.device**
+        * - `appleEnvironment` in database
+        * - Nullable, no default
+        */
+        device?: s.appleEnvironment | db.Parameter<s.appleEnvironment> | null | db.DefaultType | db.SQLFragment;
+        /**
+        * **UK.visitors.party**
+        * - `parties` in database
+        * - `NOT NULL`, no default
+        */
+        party: s.US.parties | db.Parameter<s.US.parties> | db.SQLFragment;
+      }
+      export interface Updatable {
+        /**
+        * **UK.visitors.device**
+        * - `appleEnvironment` in database
+        * - Nullable, no default
+        */
+        device?: s.appleEnvironment | db.Parameter<s.appleEnvironment> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, s.appleEnvironment | db.Parameter<s.appleEnvironment> | null | db.DefaultType | db.SQLFragment>;
+        /**
+        * **UK.visitors.party**
+        * - `parties` in database
+        * - `NOT NULL`, no default
+        */
+        party?: s.US.parties | db.Parameter<s.US.parties> | db.SQLFragment | db.SQLFragment<any, s.US.parties | db.Parameter<s.US.parties> | db.SQLFragment>;
+      }
+      export type UniqueIndex = never;
+      export type Column = keyof Selectable;
+      export type OnlyCols<T extends readonly Column[]> = Pick<Selectable, T[number]>;
+      export type SQLExpression = Table | db.ColumnNames<Updatable | (keyof Updatable)[]> | db.ColumnValues<Updatable> | Whereable | Column | db.ParentColumn | db.GenericSQLExpression;
+      export type SQL = SQLExpression | SQLExpression[];
+    }
+  
     /* --- aggregate types --- */
   
-    export type Table = constituencies.Table | mps.Table;
-    export type Selectable = constituencies.Selectable | mps.Selectable;
-    export type JSONSelectable = constituencies.JSONSelectable | mps.JSONSelectable;
-    export type Whereable = constituencies.Whereable | mps.Whereable;
-    export type Insertable = constituencies.Insertable | mps.Insertable;
-    export type Updatable = constituencies.Updatable | mps.Updatable;
-    export type UniqueIndex = constituencies.UniqueIndex | mps.UniqueIndex;
-    export type Column = constituencies.Column | mps.Column;
+    export type Table = constituencies.Table | domains.Table | mps.Table | visitors.Table;
+    export type Selectable = constituencies.Selectable | domains.Selectable | mps.Selectable | visitors.Selectable;
+    export type JSONSelectable = constituencies.JSONSelectable | domains.JSONSelectable | mps.JSONSelectable | visitors.JSONSelectable;
+    export type Whereable = constituencies.Whereable | domains.Whereable | mps.Whereable | visitors.Whereable;
+    export type Insertable = constituencies.Insertable | domains.Insertable | mps.Insertable | visitors.Insertable;
+    export type Updatable = constituencies.Updatable | domains.Updatable | mps.Updatable | visitors.Updatable;
+    export type UniqueIndex = constituencies.UniqueIndex | domains.UniqueIndex | mps.UniqueIndex | visitors.UniqueIndex;
+    export type Column = constituencies.Column | domains.Column | mps.Column | visitors.Column;
   
-    export type AllBaseTables = [constituencies.Table, mps.Table];
+    export type AllBaseTables = [constituencies.Table, domains.Table, mps.Table, visitors.Table];
     export type AllForeignTables = [];
     export type AllViews = [];
     export type AllMaterializedViews = [];
-    export type AllTablesAndViews = [constituencies.Table, mps.Table];
+    export type AllTablesAndViews = [constituencies.Table, domains.Table, mps.Table, visitors.Table];
   }
 
 
@@ -5497,9 +6523,14 @@ declare module 'zapatos/schema' {
     "chat": chat.Selectable;
     "class": class_.Selectable;
     "customTypes": customTypes.Selectable;
+    "db": db_.Selectable;
     "dimensions": dimensions.Selectable;
+    "domains": domains.Selectable;
     "emailAuthentication": emailAuthentication.Selectable;
     "employees": employees.Selectable;
+    "enumsFromElsewhere": enumsFromElsewhere.Selectable;
+    "enumsMatView": enumsMatView.Selectable;
+    "enumsView": enumsView.Selectable;
     "files": files.Selectable;
     "identityTest": identityTest.Selectable;
     "images": images.Selectable;
@@ -5525,9 +6556,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.Selectable;
     "urls": urls.Selectable;
     "words": words.Selectable;
+    "extra.c": extra.c_.Selectable;
+    "extra.devices": extra.devices.Selectable;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.Selectable;
     "UK.constituencies": UK.constituencies.Selectable;
+    "UK.domains": UK.domains.Selectable;
     "UK.mps": UK.mps.Selectable;
+    "UK.visitors": UK.visitors.Selectable;
     "US.districts": US.districts.Selectable;
     "US.representatives": US.representatives.Selectable;
     "US.states": US.states.Selectable;
@@ -5544,9 +6579,14 @@ declare module 'zapatos/schema' {
     "chat": chat.JSONSelectable;
     "class": class_.JSONSelectable;
     "customTypes": customTypes.JSONSelectable;
+    "db": db_.JSONSelectable;
     "dimensions": dimensions.JSONSelectable;
+    "domains": domains.JSONSelectable;
     "emailAuthentication": emailAuthentication.JSONSelectable;
     "employees": employees.JSONSelectable;
+    "enumsFromElsewhere": enumsFromElsewhere.JSONSelectable;
+    "enumsMatView": enumsMatView.JSONSelectable;
+    "enumsView": enumsView.JSONSelectable;
     "files": files.JSONSelectable;
     "identityTest": identityTest.JSONSelectable;
     "images": images.JSONSelectable;
@@ -5572,9 +6612,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.JSONSelectable;
     "urls": urls.JSONSelectable;
     "words": words.JSONSelectable;
+    "extra.c": extra.c_.JSONSelectable;
+    "extra.devices": extra.devices.JSONSelectable;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.JSONSelectable;
     "UK.constituencies": UK.constituencies.JSONSelectable;
+    "UK.domains": UK.domains.JSONSelectable;
     "UK.mps": UK.mps.JSONSelectable;
+    "UK.visitors": UK.visitors.JSONSelectable;
     "US.districts": US.districts.JSONSelectable;
     "US.representatives": US.representatives.JSONSelectable;
     "US.states": US.states.JSONSelectable;
@@ -5591,9 +6635,14 @@ declare module 'zapatos/schema' {
     "chat": chat.Whereable;
     "class": class_.Whereable;
     "customTypes": customTypes.Whereable;
+    "db": db_.Whereable;
     "dimensions": dimensions.Whereable;
+    "domains": domains.Whereable;
     "emailAuthentication": emailAuthentication.Whereable;
     "employees": employees.Whereable;
+    "enumsFromElsewhere": enumsFromElsewhere.Whereable;
+    "enumsMatView": enumsMatView.Whereable;
+    "enumsView": enumsView.Whereable;
     "files": files.Whereable;
     "identityTest": identityTest.Whereable;
     "images": images.Whereable;
@@ -5619,9 +6668,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.Whereable;
     "urls": urls.Whereable;
     "words": words.Whereable;
+    "extra.c": extra.c_.Whereable;
+    "extra.devices": extra.devices.Whereable;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.Whereable;
     "UK.constituencies": UK.constituencies.Whereable;
+    "UK.domains": UK.domains.Whereable;
     "UK.mps": UK.mps.Whereable;
+    "UK.visitors": UK.visitors.Whereable;
     "US.districts": US.districts.Whereable;
     "US.representatives": US.representatives.Whereable;
     "US.states": US.states.Whereable;
@@ -5638,9 +6691,14 @@ declare module 'zapatos/schema' {
     "chat": chat.Insertable;
     "class": class_.Insertable;
     "customTypes": customTypes.Insertable;
+    "db": db_.Insertable;
     "dimensions": dimensions.Insertable;
+    "domains": domains.Insertable;
     "emailAuthentication": emailAuthentication.Insertable;
     "employees": employees.Insertable;
+    "enumsFromElsewhere": enumsFromElsewhere.Insertable;
+    "enumsMatView": enumsMatView.Insertable;
+    "enumsView": enumsView.Insertable;
     "files": files.Insertable;
     "identityTest": identityTest.Insertable;
     "images": images.Insertable;
@@ -5666,9 +6724,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.Insertable;
     "urls": urls.Insertable;
     "words": words.Insertable;
+    "extra.c": extra.c_.Insertable;
+    "extra.devices": extra.devices.Insertable;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.Insertable;
     "UK.constituencies": UK.constituencies.Insertable;
+    "UK.domains": UK.domains.Insertable;
     "UK.mps": UK.mps.Insertable;
+    "UK.visitors": UK.visitors.Insertable;
     "US.districts": US.districts.Insertable;
     "US.representatives": US.representatives.Insertable;
     "US.states": US.states.Insertable;
@@ -5685,9 +6747,14 @@ declare module 'zapatos/schema' {
     "chat": chat.Updatable;
     "class": class_.Updatable;
     "customTypes": customTypes.Updatable;
+    "db": db_.Updatable;
     "dimensions": dimensions.Updatable;
+    "domains": domains.Updatable;
     "emailAuthentication": emailAuthentication.Updatable;
     "employees": employees.Updatable;
+    "enumsFromElsewhere": enumsFromElsewhere.Updatable;
+    "enumsMatView": enumsMatView.Updatable;
+    "enumsView": enumsView.Updatable;
     "files": files.Updatable;
     "identityTest": identityTest.Updatable;
     "images": images.Updatable;
@@ -5713,9 +6780,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.Updatable;
     "urls": urls.Updatable;
     "words": words.Updatable;
+    "extra.c": extra.c_.Updatable;
+    "extra.devices": extra.devices.Updatable;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.Updatable;
     "UK.constituencies": UK.constituencies.Updatable;
+    "UK.domains": UK.domains.Updatable;
     "UK.mps": UK.mps.Updatable;
+    "UK.visitors": UK.visitors.Updatable;
     "US.districts": US.districts.Updatable;
     "US.representatives": US.representatives.Updatable;
     "US.states": US.states.Updatable;
@@ -5732,9 +6803,14 @@ declare module 'zapatos/schema' {
     "chat": chat.UniqueIndex;
     "class": class_.UniqueIndex;
     "customTypes": customTypes.UniqueIndex;
+    "db": db_.UniqueIndex;
     "dimensions": dimensions.UniqueIndex;
+    "domains": domains.UniqueIndex;
     "emailAuthentication": emailAuthentication.UniqueIndex;
     "employees": employees.UniqueIndex;
+    "enumsFromElsewhere": enumsFromElsewhere.UniqueIndex;
+    "enumsMatView": enumsMatView.UniqueIndex;
+    "enumsView": enumsView.UniqueIndex;
     "files": files.UniqueIndex;
     "identityTest": identityTest.UniqueIndex;
     "images": images.UniqueIndex;
@@ -5760,9 +6836,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.UniqueIndex;
     "urls": urls.UniqueIndex;
     "words": words.UniqueIndex;
+    "extra.c": extra.c_.UniqueIndex;
+    "extra.devices": extra.devices.UniqueIndex;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.UniqueIndex;
     "UK.constituencies": UK.constituencies.UniqueIndex;
+    "UK.domains": UK.domains.UniqueIndex;
     "UK.mps": UK.mps.UniqueIndex;
+    "UK.visitors": UK.visitors.UniqueIndex;
     "US.districts": US.districts.UniqueIndex;
     "US.representatives": US.representatives.UniqueIndex;
     "US.states": US.states.UniqueIndex;
@@ -5779,9 +6859,14 @@ declare module 'zapatos/schema' {
     "chat": chat.Column;
     "class": class_.Column;
     "customTypes": customTypes.Column;
+    "db": db_.Column;
     "dimensions": dimensions.Column;
+    "domains": domains.Column;
     "emailAuthentication": emailAuthentication.Column;
     "employees": employees.Column;
+    "enumsFromElsewhere": enumsFromElsewhere.Column;
+    "enumsMatView": enumsMatView.Column;
+    "enumsView": enumsView.Column;
     "files": files.Column;
     "identityTest": identityTest.Column;
     "images": images.Column;
@@ -5807,9 +6892,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.Column;
     "urls": urls.Column;
     "words": words.Column;
+    "extra.c": extra.c_.Column;
+    "extra.devices": extra.devices.Column;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.Column;
     "UK.constituencies": UK.constituencies.Column;
+    "UK.domains": UK.domains.Column;
     "UK.mps": UK.mps.Column;
+    "UK.visitors": UK.visitors.Column;
     "US.districts": US.districts.Column;
     "US.representatives": US.representatives.Column;
     "US.states": US.states.Column;
@@ -5826,9 +6915,14 @@ declare module 'zapatos/schema' {
     "chat": chat.SQL;
     "class": class_.SQL;
     "customTypes": customTypes.SQL;
+    "db": db_.SQL;
     "dimensions": dimensions.SQL;
+    "domains": domains.SQL;
     "emailAuthentication": emailAuthentication.SQL;
     "employees": employees.SQL;
+    "enumsFromElsewhere": enumsFromElsewhere.SQL;
+    "enumsMatView": enumsMatView.SQL;
+    "enumsView": enumsView.SQL;
     "files": files.SQL;
     "identityTest": identityTest.SQL;
     "images": images.SQL;
@@ -5854,9 +6948,13 @@ declare module 'zapatos/schema' {
     "testviewnoins": testviewnoins.SQL;
     "urls": urls.SQL;
     "words": words.SQL;
+    "extra.c": extra.c_.SQL;
+    "extra.devices": extra.devices.SQL;
     "extra.tableInOtherSchema": extra.tableInOtherSchema.SQL;
     "UK.constituencies": UK.constituencies.SQL;
+    "UK.domains": UK.domains.SQL;
     "UK.mps": UK.mps.SQL;
+    "UK.visitors": UK.visitors.SQL;
     "US.districts": US.districts.SQL;
     "US.representatives": US.representatives.SQL;
     "US.states": US.states.SQL;

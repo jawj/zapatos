@@ -56,3 +56,17 @@ test('types', () => {
   const all: s.every.my_enum = ['back\\slash', `it's`, 'say "hi"'];
   assertType<s.my_enum>()(all[0] as s.my_enum);
 });
+
+test('names that the generated types also use for imports', async () => {
+  const row: s.db_.Insertable = { size: 'small', mood: 'ok', price: 1.5 };
+  const inserted = await db.insert('db', row).run(pool);
+  assertType<'small' | 'large'>()(inserted.size);
+  assertType<s.extra.mood | null>()(inserted.mood);
+  assertType<number | null>()(inserted.price);
+  assertResult(inserted, { id: 1, size: 'small', mood: 'ok', price: 1.5 });
+
+  const other = await db.insert('extra.c', { size: 'large', price: 2 }).run(pool);
+  assertType<s.extra.c_.JSONSelectable>()(other);
+  assertType<s.s_>()(other.size);
+  assertResult(other, { size: 'large', price: 2 });
+});
