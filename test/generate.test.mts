@@ -186,6 +186,49 @@ for (const [configName, config] of Object.entries(configs)) describe(configName,
   }
 });
 
+describe('the include and exclude config options', () => {
+  const tables = ['posts', 'user', 'users'];
+  const tablesFor = async (config: Config) =>
+    literalsIn(assertOnlyTypes(await tsFor({ tables }, config)), 'Table').flat().sort();
+
+  const cases: [rules: NonNullable<Config['schemas']>[string], expected: string[]][] = [
+    [{ include: '*', exclude: [] }, tables],
+    [{ include: '*' }, tables],
+    [{ exclude: [] }, tables],
+    [{}, tables],
+    [{ include: ['users'] }, ['users']],
+    [{ include: [] }, []],
+    [{ exclude: ['users'] }, ['posts', 'user']],
+    [{ exclude: '*' }, []],
+    [{ include: ['user', 'users'], exclude: ['users'] }, ['user']],
+    [{ include: ['users'], exclude: '*' }, []],
+  ];
+  for (const [rules, expected] of cases) test(JSON.stringify(rules), async () => {
+    assert.deepEqual(await tablesFor({ schemas: { public: rules } }), expected);
+  });
+
+  test('defaults apply to each schema separately, and leave the original alone', async () => {
+    const config: Config = { schemas: { public: { include: ['users'] }, extra: { exclude: ['users'] }, other: {} } };
+    const original = structuredClone(config);
+    assert.deepEqual(await tablesFor(config), ['extra.posts', 'extra.user', 'other.posts', 'other.user', 'other.users', 'users']);
+    assert.deepEqual(config, original);
+  });
+
+  const invalid: [rules: unknown, message: string][] = [
+    [{ include: 'users' }, `"include" for schema "public" must be "*" or an array of table names, but it's "users"`],
+    [{ include: '*', exclude: 'users' }, `"exclude" for schema "public" must be "*" or an array of table names, but it's "users"`],
+    [{ exclude: true }, `"exclude" for schema "public" must be "*" or an array of table names, but it's true`],
+    [{ exclude: null }, `"exclude" for schema "public" must be "*" or an array of table names, but it's null`],
+    [{ include: ['users', 1] }, `"include" for schema "public" must be "*" or an array of table names, but it's ["users",1]`],
+    ['*', `the value for schema "public" must be an object, such as {"include":"*","exclude":[]}, but it's "*"`],
+    [['users'], `the value for schema "public" must be an object, such as {"include":"*","exclude":[]}, but it's ["users"]`],
+    [null, `the value for schema "public" must be an object, such as {"include":"*","exclude":[]}, but it's null`],
+  ];
+  for (const [rules, message] of invalid) test(`${JSON.stringify(rules)} is refused`, () => {
+    assert.throws(() => finaliseConfig({ schemas: { public: rules } } as Config), { message: `Zapatos config: ${message}` });
+  });
+});
+
 describe('placeholders for custom types and domains', () => {
   const placeholderFor = async (fake: FakeDb, config: Config = {}) => {
     useFakeDb(fake, config);

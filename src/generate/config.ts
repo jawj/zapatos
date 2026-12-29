@@ -28,11 +28,13 @@ export interface OptionalConfig {
   customJSONParsingForLargeNumbers: boolean;
 }
 
+interface SchemaRule {
+  include: '*' | string[];
+  exclude: '*' | string[];
+}
+
 interface SchemaRules {
-  [schema: string]: {
-    include: '*' | string[];
-    exclude: '*' | string[];
-  };
+  [schema: string]: Partial<SchemaRule>;
 }
 
 interface ColumnOptions {
@@ -45,12 +47,14 @@ interface ColumnOptions {
 }
 
 export type Config = RequiredConfig & Partial<OptionalConfig>;
-export type CompleteConfig = RequiredConfig & OptionalConfig;
+export type CompleteConfig = RequiredConfig & Omit<OptionalConfig, 'schemas'> & { schemas: Record<string, SchemaRule> };
+
+const defaultSchemaRule: SchemaRule = { include: '*', exclude: [] };
 
 const defaultConfig: Config = {
   outDir: '.',
   outExt: '.d.ts',
-  schemas: { public: { include: '*', exclude: [] } },
+  schemas: { public: defaultSchemaRule },
   debugListener: false,
   progressListener: false,
   warningListener: true,
@@ -69,7 +73,27 @@ export const moduleRoot = () => {
     path.join(parentDir, '..');
 };
 
+// the config usually comes from a JSON file, so TypeScript may not have checked it
+const finaliseSchemaRules = (schemaRules: SchemaRules) =>
+  Object.fromEntries(Object.entries(schemaRules).map(([schema, rule]) => {
+    if (typeof rule !== 'object' || rule === null || Array.isArray(rule)) {
+      throw new Error(
+        `Zapatos config: the value for schema ${JSON.stringify(schema)} must be an object, such as ${JSON.stringify(defaultSchemaRule)}, but it's ${JSON.stringify(rule)}`
+      );
+    }
+
+    const { include = defaultSchemaRule.include, exclude = defaultSchemaRule.exclude } = rule;
+    for (const [key, value] of Object.entries({ include, exclude })) {
+      if (value !== '*' && !(Array.isArray(value) && value.every(name => typeof name === 'string'))) {
+        throw new Error(
+          `Zapatos config: ${JSON.stringify(key)} for schema ${JSON.stringify(schema)} must be "*" or an array of table names, but it's ${JSON.stringify(value)}`
+        );
+      }
+    }
+    return [schema, { include, exclude }];
+  }));
+
 export const finaliseConfig = (config: Config) => {
-  const finalConfig = { ...defaultConfig, ...config };
-  return finalConfig as CompleteConfig;
+  const finalConfig = { ...defaultConfig, ...config } as Required<Config>;
+  return { ...finalConfig, schemas: finaliseSchemaRules(finalConfig.schemas) } as CompleteConfig;
 };
