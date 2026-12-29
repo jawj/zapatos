@@ -54,6 +54,13 @@ export type Int8String = `${number}`;
 export type NumericString = `${number}`;
 
 /**
+ * Large whole `float4` or `float8` value represented as a string. Shortcuts
+ * return these only after `enableCustomJSONParsingForLargeNumbers`. Converting
+ * one with `Number()` never loses precision (unlike int8 or numeric).
+ */
+export type FloatString = `${number}`;
+
+/**
  * Generic range value represented as a string
  */
 export type RangeString<Bound extends string | number> = `${'[' | '('}${Bound},${Bound}${']' | ')'}`;

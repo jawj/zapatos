@@ -297,9 +297,27 @@ describe('placeholders for custom types and domains', () => {
       [['Selectable', types[0]], ['JSONSelectable', types[1]], ['Input', types[2]]]);
   });
 
-  test('customJSONParsingForLargeNumbers is taken into account', async () => {
-    const file = await placeholderFor({ domainName: 'd', udtName: 'int8' }, { customJSONParsingForLargeNumbers: true });
-    assert.match(file.getText(), / JSONSelectable: number \| db\.Int8String;/);
+  // with this setting, shortcuts return large whole numbers as strings, whichever type they come from
+  const casesForLargeNumbers: [udtName: string, Selectable: string, JSONSelectable: string, Input: string][] = [
+    ['int8', 'db.Int8String', 'number | db.Int8String', 'number | db.Int8String | bigint'],
+    ['numeric', 'db.NumericString', 'number | db.NumericString', 'number | db.NumericString'],
+    ['float4', 'number', 'number | db.FloatString', 'number | db.FloatString'],
+    ['float8', 'number', 'number | db.FloatString', 'number | db.FloatString'],
+    ['_int8', 'db.Int8String[]', '(number | db.Int8String)[]', '(number | db.Int8String | bigint)[]'],
+    ['_float4', 'number[]', '(number | db.FloatString)[]', '(number | db.FloatString)[]'],
+    ['_float8', 'number[]', '(number | db.FloatString)[]', '(number | db.FloatString)[]'],
+  ];
+
+  for (const [udtName, ...types] of casesForLargeNumbers) test(`domain over ${udtName}, with customJSONParsingForLargeNumbers`, async () => {
+    const { imports, types: [type] } = summarise(await placeholderFor({ domainName: 'd', udtName }, { customJSONParsingForLargeNumbers: true }));
+    assert.deepEqual(imports, [dbImport]);
+    assert.deepEqual([...type.matchAll(/^ *(\w+): (.*);  \/\/ /gm)].map(([, key, value]) => [key, value]),
+      [['Selectable', types[0]], ['JSONSelectable', types[1]], ['Input', types[2]]]);
+  });
+
+  test('customJSONParsingForLargeNumbers makes no difference to int4', async () => {
+    const file = await placeholderFor({ domainName: 'd', udtName: 'int4' }, { customJSONParsingForLargeNumbers: true });
+    assert.deepEqual(summarise(file), { imports: [], types: ['number'] });
   });
 
   test('the schema gives the context wherever it uses a custom type', async () => {

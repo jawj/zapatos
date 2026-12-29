@@ -79,9 +79,10 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
       return 'string';
     case 'int2':
     case 'int4':
-    case 'float4':
-    case 'float8':
       return 'number';
+    case 'float4':
+    case 'float8':  // in JSON, a large whole number looks just like an int8, so custom parsing makes it a string too
+      return config.customJSONParsingForLargeNumbers && context !== 'Selectable' ? 'number | db.FloatString' : 'number';
     case 'oid':  // Postgres converts these to JSON as strings
       return context === 'JSONSelectable' ? 'string' :
         context === 'Selectable' ? 'number' :
