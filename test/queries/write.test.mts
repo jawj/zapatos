@@ -100,8 +100,8 @@ describe('insert', () => {
 
   test('identity, generated and trigger-set columns', async () => {
     const inserted = await db.insert('dimensions', [{ millimetres: 254 }, { millimetres: 1000, default_id: 100 }], { returning: ['default_id', 'always_id', 'metres', 'inches'] }).run(pool);
-    assertType<{ default_id: number; always_id: number; metres: number; inches: number }[]>()(inserted);
-    assertResult(inserted.map(({ inches, ...rest }) => ({ ...rest, inches: Math.round(inches) })), [
+    assertType<{ default_id: number; always_id: number; metres: number | db.NonFiniteString; inches: number | db.NonFiniteString }[]>()(inserted);
+    assertResult(inserted.map(({ inches, ...rest }) => ({ ...rest, inches: Math.round(Number(inches)) })), [
       { default_id: 1, always_id: 1, metres: 0.254, inches: 10 },
       { default_id: 100, always_id: 2, metres: 1, inches: 39 },
     ]);

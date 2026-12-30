@@ -26,6 +26,8 @@ export interface OptionalConfig {
   schemaJSDoc: boolean;
   unprefixedSchema: string | null;
   customJSONParsingForLargeNumbers: boolean;
+  nonFiniteNumbers: boolean;
+  infiniteDates: boolean;
 }
 
 interface SchemaRule {
@@ -63,6 +65,8 @@ const defaultConfig: Config = {
   schemaJSDoc: true,
   unprefixedSchema: 'public',
   customJSONParsingForLargeNumbers: false,
+  nonFiniteNumbers: true,
+  infiniteDates: false,
 };
 
 export const moduleRoot = () => {

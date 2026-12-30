@@ -7,8 +7,8 @@ declare module 'zapatos/custom' {
   import type * as db from 'zapatos/db';
   // replace with your custom types or interfaces as desired
   export type PgPrice = db.TypeByContext<{
-    Selectable: db.NumericString;  // from manual queries
-    JSONSelectable: number;  // from shortcuts
-    Input: number | db.NumericString;  // to INSERT, UPDATE or WHERE
+    Selectable: db.NumericString | db.NonFiniteString;  // from manual queries
+    JSONSelectable: number | db.NonFiniteString;  // from shortcuts
+    Input: number | db.NumericString | db.NonFiniteString;  // to INSERT, UPDATE or WHERE
   }>;
 }

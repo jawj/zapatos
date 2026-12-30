@@ -296,13 +296,13 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      float4: number[] | null;
+      float4: (number | db.NonFiniteString)[] | null;
       /**
       * **allArrays.float8**
       * - `_float8` in database
       * - Nullable, no default
       */
-      float8: number[] | null;
+      float8: (number | db.NonFiniteString)[] | null;
       /**
       * **allArrays.inet**
       * - `_inet` in database
@@ -374,7 +374,7 @@ declare module 'zapatos/schema' {
       * - `_numeric` in database
       * - Nullable, no default
       */
-      numeric: number[] | null;
+      numeric: (number | db.NonFiniteString)[] | null;
       /**
       * **allArrays.numrange**
       * - `_numrange` in database
@@ -496,13 +496,13 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      float4?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      float4?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allArrays.float8**
       * - `_float8` in database
       * - Nullable, no default
       */
-      float8?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      float8?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allArrays.inet**
       * - `_inet` in database
@@ -574,7 +574,7 @@ declare module 'zapatos/schema' {
       * - `_numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | db.SQLFragment | db.ParentColumn>;
+      numeric?: (number | db.NumericString | db.NonFiniteString)[] | db.Parameter<(number | db.NumericString | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NumericString | db.NonFiniteString)[] | db.Parameter<(number | db.NumericString | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allArrays.numrange**
       * - `_numrange` in database
@@ -696,13 +696,13 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      float4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      float4?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allArrays.float8**
       * - `_float8` in database
       * - Nullable, no default
       */
-      float8?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      float8?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allArrays.inet**
       * - `_inet` in database
@@ -774,7 +774,7 @@ declare module 'zapatos/schema' {
       * - `_numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment;
+      numeric?: (number | db.NumericString | db.NonFiniteString)[] | db.Parameter<(number | db.NumericString | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allArrays.numrange**
       * - `_numrange` in database
@@ -896,13 +896,13 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      float4?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      float4?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allArrays.float8**
       * - `_float8` in database
       * - Nullable, no default
       */
-      float8?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      float8?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allArrays.inet**
       * - `_inet` in database
@@ -974,7 +974,7 @@ declare module 'zapatos/schema' {
       * - `_numeric` in database
       * - Nullable, no default
       */
-      numeric?: (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NumericString)[] | db.Parameter<(number | db.NumericString)[]> | null | db.DefaultType | db.SQLFragment>;
+      numeric?: (number | db.NumericString | db.NonFiniteString)[] | db.Parameter<(number | db.NumericString | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NumericString | db.NonFiniteString)[] | db.Parameter<(number | db.NumericString | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allArrays.numrange**
       * - `_numrange` in database
@@ -1187,7 +1187,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric: db.NumericString | null;
+      numeric: db.NumericString | db.NonFiniteString | null;
       /**
       * **allTypes.numrange**
       * - `numrange` in database
@@ -1309,13 +1309,13 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Nullable, no default
       */
-      float4: number | null;
+      float4: number | db.NonFiniteString | null;
       /**
       * **allTypes.float8**
       * - `float8` in database
       * - Nullable, no default
       */
-      float8: number | null;
+      float8: number | db.NonFiniteString | null;
       /**
       * **allTypes.inet**
       * - `inet` in database
@@ -1387,7 +1387,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric: number | null;
+      numeric: number | db.NonFiniteString | null;
       /**
       * **allTypes.numrange**
       * - `numrange` in database
@@ -1509,13 +1509,13 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Nullable, no default
       */
-      float4?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      float4?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allTypes.float8**
       * - `float8` in database
       * - Nullable, no default
       */
-      float8?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      float8?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allTypes.inet**
       * - `inet` in database
@@ -1587,7 +1587,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **allTypes.numrange**
       * - `numrange` in database
@@ -1709,13 +1709,13 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Nullable, no default
       */
-      float4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      float4?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allTypes.float8**
       * - `float8` in database
       * - Nullable, no default
       */
-      float8?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment;
+      float8?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allTypes.inet**
       * - `inet` in database
@@ -1787,7 +1787,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment;
       /**
       * **allTypes.numrange**
       * - `numrange` in database
@@ -1909,13 +1909,13 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Nullable, no default
       */
-      float4?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      float4?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allTypes.float8**
       * - `float8` in database
       * - Nullable, no default
       */
-      float8?: number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | null | db.DefaultType | db.SQLFragment>;
+      float8?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allTypes.inet**
       * - `inet` in database
@@ -1987,7 +1987,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **allTypes.numrange**
       * - `numrange` in database
@@ -3034,7 +3034,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      numbers: number[] | null;
+      numbers: (number | db.NonFiniteString)[] | null;
       /**
       * **customTypes.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -3096,7 +3096,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      numbers?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      numbers?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn>;
       /**
       * **customTypes.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -3158,7 +3158,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      numbers?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment;
+      numbers?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment;
       /**
       * **customTypes.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -3220,7 +3220,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Nullable, no default
       */
-      numbers?: number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number[] | db.Parameter<number[]> | null | db.DefaultType | db.SQLFragment>;
+      numbers?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **customTypes.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -3440,19 +3440,19 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Generated column
       */
-      inches: number;
+      inches: number | db.NonFiniteString;
       /**
       * **dimensions.metres**
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      metres: number;
+      metres: number | db.NonFiniteString;
       /**
       * **dimensions.millimetres**
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      millimetres: number;
+      millimetres: number | db.NonFiniteString;
     }
     export interface Whereable {
       /**
@@ -3472,19 +3472,19 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - Generated column
       */
-      inches?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      inches?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **dimensions.metres**
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      metres?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      metres?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **dimensions.millimetres**
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      millimetres?: number | db.Parameter<number> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment | db.ParentColumn>;
+      millimetres?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -3498,7 +3498,7 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      millimetres: number | db.Parameter<number> | db.SQLFragment;
+      millimetres: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -3512,7 +3512,7 @@ declare module 'zapatos/schema' {
       * - `float4` in database
       * - `NOT NULL`, no default
       */
-      millimetres?: number | db.Parameter<number> | db.SQLFragment | db.SQLFragment<any, number | db.Parameter<number> | db.SQLFragment>;
+      millimetres?: number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment | db.SQLFragment<any, number | db.NonFiniteString | db.Parameter<number | db.NonFiniteString> | db.SQLFragment>;
     }
     export type UniqueIndex = 'dimensions_pkey';
     export type Column = keyof Selectable;
@@ -4922,7 +4922,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Materialized view column
       */
-      numbers: number[] | null;
+      numbers: (number | db.NonFiniteString)[] | null;
       /**
       * **matCustom.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -4984,7 +4984,7 @@ declare module 'zapatos/schema' {
       * - `_float4` in database
       * - Materialized view column
       */
-      numbers?: number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number[] | db.Parameter<number[]> | db.SQLFragment | db.ParentColumn>;
+      numbers?: (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, (number | db.NonFiniteString)[] | db.Parameter<(number | db.NonFiniteString)[]> | db.SQLFragment | db.ParentColumn>;
       /**
       * **matCustom.otherLocation**
       * - `mySpecialGeometry` (base type: `geometry`) in database
@@ -5229,7 +5229,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col: db.NumericString | null;
+      col: db.NumericString | db.NonFiniteString | null;
     }
     export interface JSONSelectable {
       /**
@@ -5237,7 +5237,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col: number | null;
+      col: number | db.NonFiniteString | null;
     }
     export interface Whereable {
       /**
@@ -5245,7 +5245,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
+      col?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
     }
     export interface Insertable {
       /**
@@ -5253,7 +5253,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
+      col?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment;
     }
     export interface Updatable {
       /**
@@ -5261,7 +5261,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      col?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
+      col?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment>;
     }
     export type UniqueIndex = never;
     export type Column = keyof Selectable;
@@ -6066,7 +6066,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric: db.NumericString | null;
+      numeric: db.NumericString | db.NonFiniteString | null;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -6194,7 +6194,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric: number | null;
+      numeric: number | db.NonFiniteString | null;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -6322,7 +6322,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | db.SQLFragment | db.ParentColumn>;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | db.SQLFragment | db.ParentColumn>;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -6450,7 +6450,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database
@@ -6578,7 +6578,7 @@ declare module 'zapatos/schema' {
       * - `numeric` in database
       * - Nullable, no default
       */
-      numeric?: number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.Parameter<number | db.NumericString> | null | db.DefaultType | db.SQLFragment>;
+      numeric?: number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment | db.SQLFragment<any, number | db.NumericString | db.NonFiniteString | db.Parameter<number | db.NumericString | db.NonFiniteString> | null | db.DefaultType | db.SQLFragment>;
       /**
       * **stringreturning.numrange**
       * - `numrange` in database

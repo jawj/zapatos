@@ -21,9 +21,9 @@ declare const byContext: unique symbol;
  * contexts. For example, for a domain over `numeric`:
  *
  *     export type PgPrice = db.TypeByContext<{
- *       Selectable: db.NumericString;
- *       JSONSelectable: number;
- *       Input: number | db.NumericString;
+ *       Selectable: db.NumericString | db.NonFiniteString;
+ *       JSONSelectable: number | db.NonFiniteString;
+ *       Input: number | db.NumericString | db.NonFiniteString;
  *     }>;
  *
  * This isn't the type of any actual value: use `InContext` to get one of those.

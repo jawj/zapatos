@@ -40,6 +40,14 @@ export type TimestampString = `${DateString}T${TimeString}`;
  */
 export type TimestampTzString = `${TimestampString}${TzSuffix}`;
 
+/**
+ * Special `date`, `timestamp` or `timestamptz` value that's later (or earlier)
+ * than all others. Generated types include this only if you set
+ * `"infiniteDates": true` in your config. There's no equivalent JavaScript
+ * `Date`, so check for these before using `toDate`.
+ */
+export type InfiniteDateString = 'infinity' | '-infinity';
+
 
 type TzLocalOrUTC = 'UTC' | 'local';
 
@@ -138,6 +146,10 @@ export const toString: ToString = function (d: Date | null, stringTypeTz: 'times
  * or `WHERE`.
  *
  * (In the results of a shortcut query, an `interval` is a plain `string`).
+ *
+ * _Note:_ `pg` doesn't support the `infinity` and `-infinity` intervals
+ * introduced in Postgres 17. Both come back empty, just like a zero interval.
+ * If you might have these, cast to `text` in manual queries.
  */
 export interface PostgresInterval {
   years?: number;

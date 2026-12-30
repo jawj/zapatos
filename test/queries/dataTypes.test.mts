@@ -163,7 +163,7 @@ describe('domains whose types depend on the context', () => {
   const columns = ['bigNumber', 'price', 'moment', 'blob'] as const;
   type Expected = {
     bigNumber: number | null;
-    price: number | null;
+    price: number | db.NonFiniteString | null;
     moment: db.TimestampTzString | null;
     blob: db.ByteArrayString | null;
   };
@@ -181,7 +181,7 @@ describe('domains whose types depend on the context', () => {
     await db.insert('domains', values).run(pool);
     const [row] = await db.sql<s.domains.SQL, s.domains.Selectable[]>`SELECT * FROM ${'domains'} WHERE ${{ bigNumber: 12 }}`.run(pool);
     assertType<db.Int8String | null>()(row.bigNumber);
-    assertType<db.NumericString | null>()(row.price);
+    assertType<db.NumericString | db.NonFiniteString | null>()(row.price);
     assertType<Date | null>()(row.moment);
     assertType<Buffer | null>()(row.blob);
     assert.deepEqual([row.bigNumber, row.price, row.moment, row.blob], ['12', '1.50', new Date(values.moment), Buffer.from([1, 2])]);
@@ -332,5 +332,97 @@ describe('every type, and arrays of them', () => {
 
     // @ts-expect-error -- a plain object doesn't work
     await assert.rejects(db.update('allTypes', { interval: { days: 1 } }, { oid: 3 }).run(pool), /invalid input syntax for type interval/);
+  });
+});
+
+describe('NaN, Infinity and -Infinity', () => {
+  type MaybeNumber = number | db.NonFiniteString | null;
+  // Infinity in a numeric is not supported until Postgres 14
+  const cases = [['NaN', NaN, true], ['Infinity', Infinity, false], ['-Infinity', -Infinity, false]] as const;
+
+  for (const [string, number, inNumeric] of cases) test(string, async () => {
+    const numeric = inNumeric ? string : null;
+
+    // they come from shortcuts as strings, whether supplied as strings or numbers
+    for (const value of [string, number]) {
+      const values: s.allTypes.Insertable = { float4: value, float8: value, numeric: inNumeric ? value : null };
+      const row = await db.insert('allTypes', values, { returning: ['float4', 'float8', 'numeric'] }).run(pool);
+      assertType<{ float4: MaybeNumber; float8: MaybeNumber; numeric: MaybeNumber }>()(row);
+      assertResult(row, { float4: string, float8: string, numeric });
+      assert.deepEqual([Number(row.float4), Number(row.float8)], [number, number]);
+
+      // and results can be passed back in
+      assertResult((await db.update('allTypes', row, { float8: row.float8! }).run(pool)).length, 1);
+      assertResult(await db.count('allTypes', { float4: value, float8: db.conditions.eq(value) }).run(pool), 1);
+
+      const arrays = await db.insert('allArrays', { float8: [value, 1.5] }, { returning: ['float8'] }).run(pool);
+      assertType<{ float8: (number | db.NonFiniteString)[] | null }>()(arrays);
+      assertResult(arrays, { float8: [string, 1.5] });
+
+      const max = await db.max('allTypes', db.all, { column: 'float8' }).run(pool);
+      assertType<MaybeNumber>()(max);
+      assertResult(max, string);
+      const sum = await db.sum('allTypes', db.all, { column: 'float8' }).run(pool);
+      assertType<number | null>()(sum);
+      assertResult(sum, number);
+
+      // in manual queries, pg turns only the floats into numbers
+      const [manual] = await db.sql<s.allTypes.SQL, s.allTypes.Selectable[]>`SELECT * FROM ${'allTypes'}`.run(pool);
+      assertType<number | null>()(manual.float8);
+      assertType<db.NumericString | db.NonFiniteString | null>()(manual.numeric);
+      assertResult([manual.float4, manual.float8, manual.numeric], [number, number, numeric]);
+
+      await db.truncate('allTypes').run(pool);
+    }
+  });
+
+  test('type errors', () => {
+    const { float8 } = { float8: 1 } as s.allTypes.JSONSelectable;
+    // @ts-expect-error -- might be a string
+    assert.equal(float8! + 1, 2);
+    assert.equal(Number(float8) + 1, 2);
+    // @ts-expect-error
+    const values: s.allTypes.Insertable = { float8: 'nan' };
+    assert.ok(values);
+  });
+});
+
+describe('infinity and -infinity as dates and timestamps', () => {
+  // the test schema is generated without `infiniteDates`, so these are the types we'd get with it
+  type WithInfinity<T> = { [K in keyof T]: T[K] | db.InfiniteDateString };
+  type Column = 'date' | 'timestamp' | 'timestamptz';
+  const columns: Column[] = ['date', 'timestamp', 'timestamptz'];
+
+  for (const [string, number] of [['infinity', Infinity], ['-infinity', -Infinity]] as const) test(string, async () => {
+    const values: WithInfinity<Pick<s.allTypes.Insertable, Column>> = { date: string, timestamp: string, timestamptz: string };
+
+    // they come from shortcuts as strings
+    const row = await db.insert('allTypes', values as s.allTypes.Insertable, { returning: columns }).run(pool);
+    assert.deepEqual(row, values);
+    assertResult(await db.count('allTypes', values as s.allTypes.Whereable).run(pool), 1);
+    assert.equal(await db.max('allTypes', db.all, { column: 'timestamptz' }).run(pool), string);
+
+    const arrays = await db.insert('allArrays', { timestamptz: [string as db.TimestampTzString] }, { returning: ['timestamptz'] }).run(pool);
+    assert.deepEqual(arrays, { timestamptz: [string] });
+
+    // in manual queries, pg turns them into numbers
+    const [manual] = await db.sql<s.allTypes.SQL>`SELECT ${db.cols(columns)} FROM ${'allTypes'}`.run(pool);
+    assert.deepEqual(manual, { date: number, timestamp: number, timestamptz: number });
+    const [manualArrays] = await db.sql<s.allArrays.SQL>`SELECT ${'timestamptz'} FROM ${'allArrays'}`.run(pool);
+    assert.deepEqual(manualArrays, { timestamptz: [number] });
+  });
+
+  test('type errors', () => {
+    // @ts-expect-error -- needs `infiniteDates`
+    const values: s.allTypes.Insertable = { date: 'infinity' };
+    assert.ok(values);
+
+    const toDate = (d: db.TimestampTzString | db.InfiniteDateString) => {
+      // @ts-expect-error -- there's no infinite Date
+      db.toDate(d);
+      return d === 'infinity' || d === '-infinity' ? null : db.toDate(d);
+    };
+    assert.equal(toDate('infinity'), null);
+    assertResult(toDate('2020-01-01T00:00:00Z'), new Date(Date.UTC(2020, 0, 1)));
   });
 });

@@ -61,6 +61,13 @@ export type NumericString = `${number}`;
 export type FloatString = `${number}`;
 
 /**
+ * Special `float4`, `float8` or `numeric` value represented as a string.
+ * Shortcuts return these because JSON has no such numbers. Use `Number()` to
+ * convert one to the equivalent JavaScript number.
+ */
+export type NonFiniteString = 'NaN' | 'Infinity' | '-Infinity';
+
+/**
  * Generic range value represented as a string
  */
 export type RangeString<Bound extends string | number> = `${'[' | '('}${Bound},${Bound}${']' | ')'}`;

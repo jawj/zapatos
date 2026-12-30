@@ -256,7 +256,7 @@ describe('placeholders for custom types and domains', () => {
   // these have the same type in every context
   const cases: [udtName: string, type: string, ...imports: string[]][] = [
     ['text', 'string'],
-    ['float8', 'number'],
+    ['int4', 'number'],
     ['_text', 'string[]'],
     ['hstore', 'any'],
     ['time', 'db.TimeString', dbImport],
@@ -274,14 +274,17 @@ describe('placeholders for custom types and domains', () => {
   // and these don't
   const casesByContext: [udtName: string, Selectable: string, JSONSelectable: string, Input: string][] = [
     ['int8', 'db.Int8String', 'number', 'number | db.Int8String | bigint'],
-    ['numeric', 'db.NumericString', 'number', 'number | db.NumericString'],
+    ['numeric', 'db.NumericString | db.NonFiniteString', 'number | db.NonFiniteString', 'number | db.NumericString | db.NonFiniteString'],
+    ['float4', 'number', 'number | db.NonFiniteString', 'number | db.NonFiniteString'],
+    ['float8', 'number', 'number | db.NonFiniteString', 'number | db.NonFiniteString'],
     ['money', 'string', 'string', 'number | string'],
     ['date', 'Date', 'db.DateString', 'db.DateString | Date'],
     ['timestamp', 'Date', 'db.TimestampString', 'db.TimestampString | Date'],
     ['timestamptz', 'Date', 'db.TimestampTzString', 'db.TimestampTzString | Date'],
     ['bytea', 'Buffer', 'db.ByteArrayString', 'db.ByteArrayString | Buffer'],
     ['_int8', 'db.Int8String[]', 'number[]', '(number | db.Int8String | bigint)[]'],
-    ['_numeric', 'number[]', 'number[]', '(number | db.NumericString)[]'],
+    ['_numeric', 'number[]', '(number | db.NonFiniteString)[]', '(number | db.NumericString | db.NonFiniteString)[]'],
+    ['_float8', 'number[]', '(number | db.NonFiniteString)[]', '(number | db.NonFiniteString)[]'],
     ['interval', 'db.PostgresInterval', 'string', 'string | db.PostgresInterval'],
     ['_interval', 'db.PostgresInterval[]', 'string[]', '(string | db.PostgresInterval)[]'],
     ['oid', 'number', 'string', 'number | string'],
@@ -300,12 +303,11 @@ describe('placeholders for custom types and domains', () => {
   // with this setting, shortcuts return large whole numbers as strings, whichever type they come from
   const casesForLargeNumbers: [udtName: string, Selectable: string, JSONSelectable: string, Input: string][] = [
     ['int8', 'db.Int8String', 'number | db.Int8String', 'number | db.Int8String | bigint'],
-    ['numeric', 'db.NumericString', 'number | db.NumericString', 'number | db.NumericString'],
-    ['float4', 'number', 'number | db.FloatString', 'number | db.FloatString'],
-    ['float8', 'number', 'number | db.FloatString', 'number | db.FloatString'],
+    ['numeric', 'db.NumericString | db.NonFiniteString', 'number | db.NumericString | db.NonFiniteString', 'number | db.NumericString | db.NonFiniteString'],
+    ['float4', 'number', 'number | db.FloatString | db.NonFiniteString', 'number | db.FloatString | db.NonFiniteString'],
+    ['float8', 'number', 'number | db.FloatString | db.NonFiniteString', 'number | db.FloatString | db.NonFiniteString'],
     ['_int8', 'db.Int8String[]', '(number | db.Int8String)[]', '(number | db.Int8String | bigint)[]'],
-    ['_float4', 'number[]', '(number | db.FloatString)[]', '(number | db.FloatString)[]'],
-    ['_float8', 'number[]', '(number | db.FloatString)[]', '(number | db.FloatString)[]'],
+    ['_float8', 'number[]', '(number | db.FloatString | db.NonFiniteString)[]', '(number | db.FloatString | db.NonFiniteString)[]'],
   ];
 
   for (const [udtName, ...types] of casesForLargeNumbers) test(`domain over ${udtName}, with customJSONParsingForLargeNumbers`, async () => {
@@ -318,6 +320,48 @@ describe('placeholders for custom types and domains', () => {
   test('customJSONParsingForLargeNumbers makes no difference to int4', async () => {
     const file = await placeholderFor({ domainName: 'd', udtName: 'int4' }, { customJSONParsingForLargeNumbers: true });
     assert.deepEqual(summarise(file), { imports: [], types: ['number'] });
+  });
+
+  // with this setting, we assume that there's no NaN, Infinity or -Infinity in the database
+  const casesForFiniteNumbers: [udtName: string, largeNumbers: boolean, Selectable: string, JSONSelectable: string, Input: string][] = [
+    ['numeric', false, 'db.NumericString', 'number', 'number | db.NumericString'],
+    ['numeric', true, 'db.NumericString', 'number | db.NumericString', 'number | db.NumericString'],
+    ['_numeric', false, 'number[]', 'number[]', '(number | db.NumericString)[]'],
+    ['float4', true, 'number', 'number | db.FloatString', 'number | db.FloatString'],
+    ['float8', true, 'number', 'number | db.FloatString', 'number | db.FloatString'],
+    ['_float8', true, 'number[]', '(number | db.FloatString)[]', '(number | db.FloatString)[]'],
+  ];
+
+  for (const [udtName, customJSONParsingForLargeNumbers, ...types] of casesForFiniteNumbers) {
+    test(`domain over ${udtName}, without nonFiniteNumbers, and with${customJSONParsingForLargeNumbers ? '' : 'out'} customJSONParsingForLargeNumbers`, async () => {
+      const { types: [type] } = summarise(await placeholderFor({ domainName: 'd', udtName }, { nonFiniteNumbers: false, customJSONParsingForLargeNumbers }));
+      assert.deepEqual([...type.matchAll(/^ *(\w+): (.*);  \/\/ /gm)].map(([, key, value]) => [key, value]),
+        [['Selectable', types[0]], ['JSONSelectable', types[1]], ['Input', types[2]]]);
+    });
+  }
+
+  for (const [udtName, type] of [['float4', 'number'], ['float8', 'number'], ['_float8', 'number[]']]) test(`domain over ${udtName}, without nonFiniteNumbers`, async () => {
+    const file = await placeholderFor({ domainName: 'd', udtName }, { nonFiniteNumbers: false });
+    assert.deepEqual(summarise(file), { imports: [], types: [type] });
+  });
+
+  // with this setting, we allow for infinity and -infinity, which pg converts to JavaScript numbers
+  const casesForInfiniteDates: [udtName: string, Selectable: string, JSONSelectable: string, Input: string][] = [
+    ['date', 'Date | number', 'db.DateString | db.InfiniteDateString', 'db.DateString | db.InfiniteDateString | Date'],
+    ['timestamp', 'Date | number', 'db.TimestampString | db.InfiniteDateString', 'db.TimestampString | db.InfiniteDateString | Date'],
+    ['timestamptz', 'Date | number', 'db.TimestampTzString | db.InfiniteDateString', 'db.TimestampTzString | db.InfiniteDateString | Date'],
+    ['_date', '(Date | number)[]', '(db.DateString | db.InfiniteDateString)[]', '(db.DateString | db.InfiniteDateString | Date)[]'],
+    ['_timestamptz', '(Date | number)[]', '(db.TimestampTzString | db.InfiniteDateString)[]', '(db.TimestampTzString | db.InfiniteDateString | Date)[]'],
+    // these already allow for infinity
+    ['interval', 'db.PostgresInterval', 'string', 'string | db.PostgresInterval'],
+    ['_daterange', 'string', 'db.DateRangeString[]', 'db.DateRangeString[]'],
+  ];
+
+  for (const [udtName, ...types] of casesForInfiniteDates) test(`domain over ${udtName}, with infiniteDates`, async () => {
+    const { imports, types: [type] } = summarise(await placeholderFor({ domainName: 'd', udtName }, { infiniteDates: true }));
+    assert.deepEqual(imports, [dbImport]);
+    assert.deepEqual([...type.matchAll(/^ *(\w+): (.*);  \/\/ /gm)].map(([, key, value]) => [key, value]),
+      [['Selectable', types[0]], ['JSONSelectable', types[1]], ['Input', types[2]]]);
   });
 
   test('the schema gives the context wherever it uses a custom type', async () => {

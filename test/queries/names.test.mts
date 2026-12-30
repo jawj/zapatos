@@ -62,7 +62,7 @@ test('names that the generated types also use for imports', async () => {
   const inserted = await db.insert('db', row).run(pool);
   assertType<'small' | 'large'>()(inserted.size);
   assertType<s.extra.mood | null>()(inserted.mood);
-  assertType<number | null>()(inserted.price);
+  assertType<number | db.NonFiniteString | null>()(inserted.price);
   assertResult(inserted, { id: 1, size: 'small', mood: 'ok', price: 1.5 });
 
   const other = await db.insert('extra.c', { size: 'large', price: 2 }).run(pool);

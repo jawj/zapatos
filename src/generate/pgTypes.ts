@@ -16,7 +16,10 @@ let warnedAboutInt8AndNumeric = false;
 
 const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: CompleteConfig) => {
   const
-    warn = config.warningListener === true ? console.log : config.warningListener || (() => void 0);
+    warn = config.warningListener === true ? console.log : config.warningListener || (() => void 0),
+    orNonFinite = config.nonFiniteNumbers ? ' | db.NonFiniteString' : '',  // JSON has no NaN or Infinity, so Postgres uses strings
+    orInfiniteDate = config.infiniteDates ? ' | db.InfiniteDateString' : '',
+    selectableDate = config.infiniteDates ? 'Date | number' : 'Date';  // `pg` converts infinite dates to the numbers Infinity and -Infinity
 
   function warnAboutLargeNumbers() {
     if (warnedAboutInt8AndNumeric || config.customJSONParsingForLargeNumbers) return;
@@ -34,24 +37,21 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
         context === 'Selectable' ? 'db.Int8String' : 'number | db.Int8String | bigint';
     case 'numeric':
       warnAboutLargeNumbers();
-      return context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? 'number | db.NumericString' : 'number') :
-        context === 'Selectable' ? 'db.NumericString' : 'number | db.NumericString';
+      return (context === 'JSONSelectable' ? (config.customJSONParsingForLargeNumbers ? 'number | db.NumericString' : 'number') :
+        context === 'Selectable' ? 'db.NumericString' : 'number | db.NumericString') + orNonFinite;
     case 'bytea':
       return context === 'JSONSelectable' ? 'db.ByteArrayString' :
         context === 'Selectable' ? 'Buffer' :
           'db.ByteArrayString | Buffer';
     case 'date':
-      return context === 'JSONSelectable' ? 'db.DateString' :
-        context === 'Selectable' ? 'Date' :
-          'db.DateString | Date';
+      return context === 'Selectable' ? selectableDate :
+        'db.DateString' + orInfiniteDate + (context === 'JSONSelectable' ? '' : ' | Date');
     case 'timestamp':
-      return context === 'JSONSelectable' ? 'db.TimestampString' :
-        context === 'Selectable' ? 'Date' :
-          'db.TimestampString | Date';
+      return context === 'Selectable' ? selectableDate :
+        'db.TimestampString' + orInfiniteDate + (context === 'JSONSelectable' ? '' : ' | Date');
     case 'timestamptz':
-      return context === 'JSONSelectable' ? 'db.TimestampTzString' :
-        context === 'Selectable' ? 'Date' :
-          'db.TimestampTzString | Date';
+      return context === 'Selectable' ? selectableDate :
+        'db.TimestampTzString' + orInfiniteDate + (context === 'JSONSelectable' ? '' : ' | Date');
     case 'time':
       return 'db.TimeString';
     case 'timetz':
@@ -82,7 +82,8 @@ const baseTsTypeForBasePgType = (pgType: string, context: TypeContext, config: C
       return 'number';
     case 'float4':
     case 'float8':  // in JSON, a large whole number looks just like an int8, so custom parsing makes it a string too
-      return config.customJSONParsingForLargeNumbers && context !== 'Selectable' ? 'number | db.FloatString' : 'number';
+      return context === 'Selectable' ? 'number' :
+        (config.customJSONParsingForLargeNumbers ? 'number | db.FloatString' : 'number') + orNonFinite;
     case 'oid':  // Postgres converts these to JSON as strings
       return context === 'JSONSelectable' ? 'string' :
         context === 'Selectable' ? 'number' :
