@@ -1,5 +1,6 @@
 // shortcut functions nested using the `lateral` option
 
+import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 import * as db from 'zapatos/db';
 import type * as c from 'zapatos/custom';
@@ -264,13 +265,106 @@ describe('nested counts and sums (issues #96 and #191)', () => {
       columns: ['id'], order: byId,
       lateral: {
         length: db.sum('chapters', { bookId: db.parent('id') }, {
-          columns: ['zapatos_result' as any],  // the documented workaround: not a column, but there in the query
+          column: { lateral: 'count' },
           lateral: { count: paragraphs },
         }),
       },
     }).run(pool);
     assertType<{ id: number; length: number | null }[]>()(books);
     assertResult(books, [{ id: 1, length: 5 }, { id: 2, length: 1 }, { id: 3, length: null }]);
+  });
+
+  test('every aggregate of every aggregate', async () => {
+    const
+      where = { chapterId: db.parent('id') },
+      column = 'id',
+      lateral = {
+        count: paragraphs,
+        sum: db.sum('paragraphs', where, { column }),
+        avg: db.avg('paragraphs', where, { column }),
+        min: db.min('paragraphs', where, { column }),
+        max: db.max('paragraphs', where, { column }),
+      };
+    // chapter 1 has paragraphs 1 and 2; chapter 2 has 3, 4 and 5; and chapter 3 has 6
+    const expected = {
+      count: { count: 3, sum: 6, avg: 2, min: 1, max: 3 },
+      sum: { count: 3, sum: 21, avg: 7, min: 3, max: 12 },
+      avg: { count: 3, sum: 11.5, avg: 11.5 / 3, min: 1.5, max: 6 },
+      min: { count: 3, sum: 10, avg: 10 / 3, min: 1, max: 6 },
+      max: { count: 3, sum: 13, avg: 13 / 3, min: 2, max: 6 },
+    };
+    for (const key of ['count', 'sum', 'avg', 'min', 'max'] as const) {
+      const options = { column: { lateral: key }, lateral };
+      assertResult({
+        count: await db.count('chapters', db.all, options).run(pool),
+        sum: await db.sum('chapters', db.all, options).run(pool),
+        avg: await db.avg('chapters', db.all, options).run(pool),
+        min: await db.min('chapters', db.all, options).run(pool),
+        max: await db.max('chapters', db.all, options).run(pool),
+      }, expected[key]);
+    }
+  });
+
+  test('aggregates of aggregates that are not numbers', async () => {
+    const where = { authorId: db.parent('id') };
+    const lateral = { title: db.min('books', where, { column: 'title' }), 'latest "book"': db.max('books', where, { column: 'createdAt' }) };
+
+    const title = await db.max('authors', db.all, { column: { lateral: 'title' }, lateral }).run(pool);
+    assertType<string | null>()(title);
+    assertResult(title, 'Pride and Prejudice');
+
+    const latest = await db.max('authors', db.all, { column: { lateral: 'latest "book"' }, lateral, alias: 'a' }).run(pool);
+    assertType<db.TimestampTzString | null>()(latest);
+    assertResult(latest, await db.max('books', db.all, { column: 'createdAt' }).run(pool));
+
+    // authors 3 and 4 have no titled books, and nulls aren't counted
+    assertResult(await db.count('authors', db.all, { column: { lateral: 'title' }, lateral }).run(pool), 2);
+
+    // @ts-expect-error -- not a number
+    db.sum('authors', db.all, { column: { lateral: 'title' }, lateral });
+    // @ts-expect-error
+    db.avg('authors', db.all, { column: { lateral: 'latest "book"' }, lateral });
+  });
+
+  test('only a nested aggregate can be aggregated', () => {
+    const
+      lateral = { count: paragraphs, one: db.selectOne('books', { id: db.parent('bookId') }), many: db.select('books', db.all), sql: db.sql<db.SQL, number>`SELECT 1 AS zapatos_result` },
+      noSuchQuery = /^Error: .*lateral query '\w+': there is no such query/,
+      notAggregate = /^Error: .*lateral query '\w+': it must be a count, sum, avg, min or max query/;
+
+    // as elsewhere, these are separate because the types differ
+    db.sum('chapters', db.all, { column: { lateral: 'count' }, lateral });  // OK
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'nope' }, lateral }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'toString' }, lateral }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'count' } }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'one' }, lateral }), notAggregate);
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'many' }, lateral }), notAggregate);
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: { lateral: 'sql' }, lateral }), notAggregate);
+
+    db.max('chapters', db.all, { column: { lateral: 'count' }, lateral });  // OK
+    // @ts-expect-error
+    assert.throws(() => db.max('chapters', db.all, { column: { lateral: 'nope' }, lateral }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.max('chapters', db.all, { column: { lateral: 'count' } }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.max('chapters', db.all, { column: { lateral: 'one' }, lateral }), notAggregate);
+
+    db.count('chapters', db.all, { column: { lateral: 'count' }, lateral });  // OK
+    // @ts-expect-error
+    assert.throws(() => db.count('chapters', db.all, { column: { lateral: 'nope' }, lateral }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.count('chapters', db.all, { column: { lateral: 'count' } }), noSuchQuery);
+    // @ts-expect-error
+    assert.throws(() => db.count('chapters', db.all, { column: { lateral: 'one' }, lateral }), notAggregate);
+
+    // @ts-expect-error
+    assert.throws(() => db.sum('chapters', db.all, { column: {}, lateral }), /^Error: .*`sum`.* one column/);
   });
 });
 

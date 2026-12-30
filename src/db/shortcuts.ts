@@ -543,7 +543,7 @@ export interface SelectSignatures {
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
     options?: SelectOptionsForTable<T, C, L, E, A>,
     mode?: M,
-    aggregate?: string,
+    aggregate?: string | SQLFragment<any>,
   ): SelectFragment<FullSelectReturnTypeForTable<T, C, L, E, M>, T, M>;
 }
 
@@ -623,10 +623,10 @@ export const select: SelectSignatures = function (
   where: Whereable | SQLFragment<any> | AllType = all,
   options: SelectOptionsForTable<Table, ColumnsOption<Table>, LateralOption<ColumnsOption<Table>, ExtrasOption<Table>>, ExtrasOption<Table>, any> = {},
   mode: SelectResultMode = SelectResultMode.Many,
-  aggregate: string = 'count',
+  aggregate: string | SQLFragment<any> = 'count',  // a function name to apply to `columns`, or a whole expression
 ) {
 
-  if (!/^[a-z_][a-z0-9_]*$/i.test(aggregate)) throw new Error(`Invalid aggregate function name: '${aggregate}'`);
+  if (typeof aggregate === 'string' && !/^[a-z_][a-z0-9_]*$/i.test(aggregate)) throw new Error(`Invalid aggregate function name: '${aggregate}'`);
 
   const
     isEmpty = (x: unknown) => Array.isArray(x) && x.length === 0,  // empty arrays for some options have no effect
@@ -643,7 +643,8 @@ export const select: SelectSignatures = function (
       Array.isArray(distinct) ? sql` ON (${cols(distinct)})` : []}`,
     colsSQL = lateral instanceof SQLFragment ? [] :
       isAggregate ?
-        (columns ? sql`${raw(aggregate)}(${cols(columns)})` : sql`${raw(aggregate)}(*)`) :
+        (aggregate instanceof SQLFragment ? aggregate :
+          columns ? sql`${raw(aggregate)}(${cols(columns)})` : sql`${raw(aggregate)}(*)`) :
         SQLForColumnsOfTable(columns, alias as Table),
     colsExtraSQL = lateral instanceof SQLFragment || isAggregate ? [] : SQLForExtras(extras),
     colsLateralSQL = lateral === undefined || isAggregate ? [] :
@@ -793,15 +794,42 @@ export const selectExactlyOne: SelectExactlyOneSignatures = function (table, whe
 
 /* === count, sum, avg === */
 
-export interface CountOptionsForTable<T extends Table> {
-  columns?: readonly [ColumnForTable<T>];
+/** The keys of the queries in `lateral` that return a single aggregate value, of a type that includes some of type `V` */
+export type LateralAggregateKey<L, V = any> = L extends SQLFragmentMap ? {
+  [K in keyof L]: L[K] extends SelectFragment<infer R, any, SelectResultMode.Numeric | SelectResultMode.Value> ?
+  [Extract<R, V>] extends [never] ? never : K :
+  never
+}[keyof L] & string : never;
+
+/** What to aggregate: a column of the table, or (for key `K`) the result of an aggregate query in `lateral` */
+export type AggregateColumnOption<C extends string, K extends string = never> =
+  {
+    column: C | { lateral: K };
+    columns?: undefined;
+  } |
+  {
+    column?: undefined;
+    /** @deprecated Use `column`, which takes the column name alone, not in an array */
+    columns: readonly [C];
+  };
+
+interface AggregateCommonOptions<L extends SQLFragmentMap | undefined> {
   alias?: string;
-  lateral?: SQLFragmentMap;
+  lateral?: L;
 }
 
-export interface AggregateOptionsForTable<T extends Table> extends CountOptionsForTable<T> {
-  columns: readonly [ColumnForTable<T>];
-}
+export type AggregateOptionsForTable<
+  T extends Table,
+  C extends ColumnForTable<T> = ColumnForTable<T>,
+  L extends SQLFragmentMap | undefined = SQLFragmentMap | undefined,
+  K extends string = never,
+> = AggregateCommonOptions<L> & AggregateColumnOption<C, K>;
+
+export type CountOptionsForTable<
+  T extends Table,
+  L extends SQLFragmentMap | undefined = SQLFragmentMap | undefined,
+  K extends string = never,
+> = AggregateCommonOptions<L> & (AggregateColumnOption<ColumnForTable<T>, K> | { column?: undefined; columns?: undefined });
 
 /** The columns of a table that are numbers (which may be null) in the results of `select` */
 export type NumberColumnForTable<T extends Table> = {
@@ -809,30 +837,39 @@ export type NumberColumnForTable<T extends Table> = {
 }[ColumnForTable<T>];
 
 export interface CountSignatures {
-  <T extends Table>(
+  <T extends Table, L extends SQLFragmentMap | undefined = undefined, K extends LateralAggregateKey<L> = never>(
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
-    options?: CountOptionsForTable<T>,
+    options?: CountOptionsForTable<T, L, K>,
   ): SelectFragment<number, T, SelectResultMode.Numeric>;
 }
 
 export interface NumericAggregateSignatures {
-  <T extends Table>(
+  <T extends Table, L extends SQLFragmentMap | undefined = undefined, K extends LateralAggregateKey<L, number> = never>(
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
-    options: AggregateOptionsForTable<T> & { columns: readonly [NumberColumnForTable<T>] },
+    options: AggregateOptionsForTable<T, NumberColumnForTable<T>, L, K>,
   ): SelectFragment<number | null, T, SelectResultMode.Numeric>;
 }
 
 export interface ValueAggregateSignatures {
-  <T extends Table, C extends ColumnForTable<T>>(
+  <
+    T extends Table,
+    C extends ColumnForTable<T> = ColumnForTable<T>,
+    L extends SQLFragmentMap | undefined = undefined,
+    K extends LateralAggregateKey<L> = never,
+  >(
     table: T,
     where: WhereableForTable<T> | SQLFragment<any> | AllType,
-    options: AggregateOptionsForTable<T> & { columns: readonly [C] },
-  ): SelectFragment<JSONSelectableForTable<T>[C & keyof JSONSelectableForTable<T>] | null, T, SelectResultMode.Value>;
+    options: AggregateOptionsForTable<T, C, L, K>,
+  ): SelectFragment<
+    // note: we must check K, not C, because when `column` isn't a string C is inferred as every column
+    ([K] extends [never] ? JSONSelectableForTable<T>[C & keyof JSONSelectableForTable<T>] :
+      L extends SQLFragmentMap ? RunResultForSQLFragment<L[K]> : never) | null,
+    T, SelectResultMode.Value>;
 }
 
-const aggregateOptionNames = ['columns', 'alias', 'lateral'];
+const aggregateOptionNames = ['column', 'columns', 'alias', 'lateral'];
 
 /**
  * Generates a query for one of the aggregates below. The options are checked here as well as by the
@@ -842,7 +879,7 @@ function selectAggregate(
   aggregate: string,
   table: Table,
   where: Whereable | SQLFragment<any> | AllType,
-  options: CountOptionsForTable<Table> = {},
+  options: CountOptionsForTable<Table, SQLFragmentMap | undefined, string> = {},
   mode: SelectResultMode = SelectResultMode.Numeric,
 ): SelectFragment<any, any, any> {
 
@@ -853,15 +890,29 @@ function selectAggregate(
   // a single query's result would be passed through in place of our own output, leaving nothing to aggregate
   if (options.lateral instanceof SQLFragment) throw new Error(`The \`lateral\` option for \`${aggregate}\` must be an object of queries, not a single query`);
 
-  const columnCount = options.columns?.length;
-  if (aggregate === 'count') {
-    if (columnCount !== undefined && columnCount !== 1) throw new Error(`If \`columns\` is given, \`count\` needs exactly one column, but got ${columnCount}`);
+  const { column, columns: givenColumns, ...otherOptions } = options;
+  if (column !== undefined && givenColumns !== undefined) throw new Error(`\`${aggregate}\` takes either \`column\` or \`columns\`, not both`);
 
-  } else {
-    if (columnCount !== 1) throw new Error(`\`${aggregate}\` needs exactly one column, but got ${columnCount ?? 0} (hint: use the \`columns\` option)`);
+  if (typeof column === 'object' && typeof column.lateral === 'string') {
+    const
+      { lateral: key } = column,
+      { lateral } = options,
+      query = lateral !== undefined && Object.prototype.hasOwnProperty.call(lateral, key) ? lateral[key] : undefined;
+
+    if (query === undefined) throw new Error(`Can't aggregate lateral query '${key}': there is no such query`);
+    if (!(query instanceof SelectFragment && query.isAggregate)) throw new Error(`Can't aggregate lateral query '${key}': it must be a count, sum, avg, min or max query`);
+    return select(table, where, otherOptions, mode, sql`${raw(aggregate)}(${raw(quoteIdentifier(`lateral_${key}`))}.zapatos_result)`);
   }
 
-  return select(table, where, options, mode, aggregate);
+  if (column !== undefined && typeof column !== 'string') throw new Error(`The \`column\` option for \`${aggregate}\` must be the name of one column, or \`{ lateral: … }\` with the key of a lateral query`);
+
+  const columns = column === undefined ? givenColumns : [column] as const;
+  if (columns === undefined) {
+    if (aggregate !== 'count') throw new Error(`\`${aggregate}\` needs one column (hint: use the \`column\` option)`);
+    return select(table, where, otherOptions, mode, aggregate);
+  }
+  if (columns.length !== 1) throw new Error(`If \`columns\` is given, \`${aggregate}\` needs exactly one column, but got ${columns.length} (hint: use \`column\` instead)`);
+  return select(table, where, { ...otherOptions, columns }, mode, aggregate);
 }
 
 /**
@@ -870,8 +921,9 @@ function selectAggregate(
  * @param table The table to count from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be counted,
  * or `all`
- * @param options Options object. Keys (all optional) are: `columns` — an array of
- * one column, whose non-null values are counted; `alias`; and `lateral`
+ * @param options Options object. Keys (all optional) are: `column` — a column whose
+ * non-null values are counted, or `{ lateral: key }` for the results of an
+ * aggregate query in `lateral`; `alias`; and `lateral`
  */
 export const count: CountSignatures = function (table, where, options?) {
   return selectAggregate('count', table, where, options);
@@ -884,8 +936,9 @@ export const count: CountSignatures = function (table, where, options?) {
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Keys are: `columns` — an array of the one column
- * to aggregate; and, optionally, `alias` and `lateral`
+ * @param options Options object. Keys are: `column` — the column to aggregate, or
+ * `{ lateral: key }` to aggregate the results of an aggregate query in `lateral`;
+ * and, optionally, `alias` and `lateral`
  */
 export const sum: NumericAggregateSignatures = function (table, where, options) {
   return selectAggregate('sum', table, where, options);
@@ -899,8 +952,9 @@ export const sum: NumericAggregateSignatures = function (table, where, options) 
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Keys are: `columns` — an array of the one column
- * to aggregate; and, optionally, `alias` and `lateral`
+ * @param options Options object. Keys are: `column` — the column to aggregate, or
+ * `{ lateral: key }` to aggregate the results of an aggregate query in `lateral`;
+ * and, optionally, `alias` and `lateral`
  */
 export const avg: NumericAggregateSignatures = function (table, where, options) {
   return selectAggregate('avg', table, where, options);
@@ -915,8 +969,9 @@ export const avg: NumericAggregateSignatures = function (table, where, options) 
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be 
  * aggregated, or `all`
- * @param options Options object. Keys are: `columns` — an array of the one column
- * to aggregate; and, optionally, `alias` and `lateral`
+ * @param options Options object. Keys are: `column` — the column to aggregate, or
+ * `{ lateral: key }` to aggregate the results of an aggregate query in `lateral`;
+ * and, optionally, `alias` and `lateral`
  */
 export const min: ValueAggregateSignatures = function (table, where, options) {
   return selectAggregate('min', table, where, options, SelectResultMode.Value);
@@ -931,8 +986,9 @@ export const min: ValueAggregateSignatures = function (table, where, options) {
  * @param table The table to aggregate from
  * @param where A `Whereable` or `SQLFragment` defining the rows to be
  * aggregated, or `all`
- * @param options Options object. Keys are: `columns` — an array of the one column
- * to aggregate; and, optionally, `alias` and `lateral`
+ * @param options Options object. Keys are: `column` — the column to aggregate, or
+ * `{ lateral: key }` to aggregate the results of an aggregate query in `lateral`;
+ * and, optionally, `alias` and `lateral`
  */
 export const max: ValueAggregateSignatures = function (table, where, options) {
   return selectAggregate('max', table, where, options, SelectResultMode.Value);

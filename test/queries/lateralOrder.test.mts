@@ -17,7 +17,7 @@ const author = db.selectExactlyOne('authors', { id: db.parent('authorId') }, { c
 const firstBook = db.selectOne('books', { authorId: db.parent('id') }, { columns, order: byId });
 const latestBook = db.selectOne('books', { authorId: db.parent('id') }, { columns, order: { by: 'id', direction: 'DESC' } });
 const bookCount = db.count('books', { authorId: db.parent('id') });
-const maxTitleless = db.max('books', { authorId: db.parent('id'), title: db.conditions.isNull }, { columns: ['id'] });
+const maxTitleless = db.max('books', { authorId: db.parent('id'), title: db.conditions.isNull }, { column: 'id' });
 
 const ids = (rows: { id: number }[]) => rows.map(row => row.id);
 
@@ -140,7 +140,7 @@ describe('by an aggregate', () => {
       ]).run(client);
       const result = await db.select('emailAuthentication', db.all, {
         columns: ['email'],
-        lateral: { last: db.max('emailAuthentication', { email: db.parent('email') }, { alias: 'self', columns: ['lastFailedLogin'] }) },
+        lateral: { last: db.max('emailAuthentication', { email: db.parent('email') }, { alias: 'self', column: 'lastFailedLogin' }) },
         order: { lateral: 'last', direction: 'ASC' },
       }).run(client);
       assertResult(result, [{ email: 'early', last: '2020-10-25T01:45:00+01:00' }, { email: 'late', last: '2020-10-25T01:15:00+00:00' }]);

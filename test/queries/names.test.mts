@@ -26,7 +26,7 @@ test('shortcuts', async () => {
   assertType<s.my_enum>()(upserted.value);
   assertResult(await db.selectOne('my-table', { value: `it's` }).run(pool), myRow);
 
-  assertResult(await db.sum('my-schema.2024 "stats"', db.all, { columns: ['total'] }).run(pool), 3);
+  assertResult(await db.sum('my-schema.2024 "stats"', db.all, { column: 'total' }).run(pool), 3);
   assertResult(await db.deletes('my-schema.2024 "stats"', { id: 1 }).run(pool), [{ id: 1, total: 1 }]);
   await db.truncate(['my-table', 'class'], 'CASCADE').run(pool);
   assertResult(await db.count('class', db.all).run(pool), 0);

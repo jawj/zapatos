@@ -144,7 +144,7 @@ describe('a column named result', () => {
   });
 
   test('aggregates', async () => {
-    assertResult(await db.count('testResults', { result: 'pass' }, { columns: ['result'], lateral }).run(pool), 2);
+    assertResult(await db.count('testResults', { result: 'pass' }, { column: 'result', lateral }).run(pool), 2);
   });
 
   test('insert, upsert, update and deletes', async () => {
@@ -296,58 +296,58 @@ describe('DISTINCT, GROUP BY and HAVING', () => {
 
 describe('aggregates', () => {
   test('count, sum, avg, min and max', async () => {
-    const columns = ['id'] as const;
+    const column = 'id';
     const count = await db.count('books', db.all).run(pool);
     assertType<number>()(count);
     assertResult(count, 4);
-    assertResult(await db.count('books', db.all, { columns: ['title'] }).run(pool), 3);  // nulls aren't counted
-    assertResult(await db.sum('books', { authorId: 2 }, { columns }).run(pool), 5);
-    assertResult(await db.avg('books', { authorId: 2 }, { columns }).run(pool), 2.5);
-    assertResult(await db.min('books', { authorId: 2 }, { columns }).run(pool), 2);
-    assertResult(await db.max('books', { authorId: 2 }, { columns }).run(pool), 3);
+    assertResult(await db.count('books', db.all, { column: 'title' }).run(pool), 3);  // nulls aren't counted
+    assertResult(await db.sum('books', { authorId: 2 }, { column }).run(pool), 5);
+    assertResult(await db.avg('books', { authorId: 2 }, { column }).run(pool), 2.5);
+    assertResult(await db.min('books', { authorId: 2 }, { column }).run(pool), 2);
+    assertResult(await db.max('books', { authorId: 2 }, { column }).run(pool), 3);
   });
 
   test('of nothing', async () => {
-    const columns = ['id'] as const, nowhere = { id: -1 };
-    assertResult(await db.count('books', nowhere, { columns }).run(pool), 0);
+    const column = 'id', nowhere = { id: -1 };
+    assertResult(await db.count('books', nowhere, { column }).run(pool), 0);
     for (const aggregate of [db.sum, db.avg]) {
-      const result = await aggregate('books', nowhere, { columns }).run(pool);
+      const result = await aggregate('books', nowhere, { column }).run(pool);
       assertType<number | null>()(result);
       assertResult(result, null);
     }
     for (const aggregate of [db.min, db.max]) {
-      const result = await aggregate('books', nowhere, { columns }).run(pool);
+      const result = await aggregate('books', nowhere, { column }).run(pool);
       assertType<number | null>()(result);
       assertResult(result, null);
     }
   });
 
   test("min and max return the column's own type", async () => {
-    const title = await db.max('books', db.all, { columns: ['title'] }).run(pool);
+    const title = await db.max('books', db.all, { column: 'title' }).run(pool);
     assertType<string | null>()(title);
     assertResult(title, 'Pride and Prejudice');
 
     // as for select, this is a string from JSON, not a Date
-    const createdAt = await db.min('books', db.all, { columns: ['createdAt'] }).run(pool);
+    const createdAt = await db.min('books', db.all, { column: 'createdAt' }).run(pool);
     assertType<db.TimestampTzString | null>()(createdAt);
     assertResult(createdAt, pride.createdAt);
 
-    const id = await db.max('books', db.all, { columns: ['id'], alias: 'b' }).run(pool);
+    const id = await db.max('books', db.all, { column: 'id', alias: 'b' }).run(pool);
     assertType<number | null>()(id);
     assertResult(id, 4);
 
-    const party = await db.min('US.representatives', db.all, { columns: ['party'] }).run(pool);
+    const party = await db.min('US.representatives', db.all, { column: 'party' }).run(pool);
     assertType<s.US.parties | null>()(party);
     assertResult(party, null);
 
-    assertResult(await db.max('books', db.all, { columns: ['title'] }).copy().run(pool), 'Pride and Prejudice');
+    assertResult(await db.max('books', db.all, { column: 'title' }).copy().run(pool), 'Pride and Prejudice');
   });
 
   test('min and max, nested', async () => {
     const where = { authorId: db.parent('id') };
-    const latest = db.max('books', where, { columns: ['createdAt'] });
+    const latest = db.max('books', where, { column: 'createdAt' });
     const authors = await db.select('authors', db.all, {
-      columns: ['id'], order: byId, lateral: { latest, firstTitle: db.min('books', where, { columns: ['title'] }) },
+      columns: ['id'], order: byId, lateral: { latest, firstTitle: db.min('books', where, { column: 'title' }) },
     }).run(pool);
     assertType<{ id: number; latest: db.TimestampTzString | null; firstTitle: string | null }[]>()(authors);
     assertResult(authors, [
@@ -366,46 +366,46 @@ describe('aggregates', () => {
     // in SQL, a nested result is an ordinary value, not JSON
     const since = db.sql`"lateral_latest".zapatos_result >= ${db.param(solitude.createdAt)}::timestamptz`;
     assertResult(await db.count('authors', since, { lateral: { latest } }).run(pool), 2);
-    const lastIds = { lastId: db.max('books', where, { columns: ['id'] }) };
-    assertResult(await db.sum('authors', db.all, { columns: ['zapatos_result' as any], lateral: lastIds }).run(pool), 8);
+    const lastIds = { lastId: db.max('books', where, { column: 'id' }) };
+    assertResult(await db.sum('authors', db.all, { column: 'zapatos_result' as any, lateral: lastIds }).run(pool), 8);
   });
 
   test('sum and avg need a number column', async () => {
     const one = { interval: '1 hour', money: 5, int8: 3, numeric: 1.5 };
     await db.insert('stringreturning', [one, one, {}]).run(pool);
 
-    assertResult(await db.sum('stringreturning', db.all, { columns: ['int8'] }).run(pool), 6);
-    assertResult(await db.sum('stringreturning', db.all, { columns: ['numeric'] }).run(pool), 3);
-    assertResult(await db.avg('stringreturning', db.all, { columns: ['numeric'] }).run(pool), 1.5);
+    assertResult(await db.sum('stringreturning', db.all, { column: 'int8' }).run(pool), 6);
+    assertResult(await db.sum('stringreturning', db.all, { column: 'numeric' }).run(pool), 3);
+    assertResult(await db.avg('stringreturning', db.all, { column: 'numeric' }).run(pool), 1.5);
 
     // Postgres can aggregate these, but the results aren't numbers (we rely on the types to prevent this)
     // @ts-expect-error
-    db.sum('stringreturning', db.all, { columns: ['money'] });
+    db.sum('stringreturning', db.all, { column: 'money' });
     // @ts-expect-error
-    db.sum('stringreturning', db.all, { columns: ['interval'] });
+    db.sum('stringreturning', db.all, { column: 'interval' });
     // @ts-expect-error
-    db.avg('stringreturning', db.all, { columns: ['interval'] });
+    db.avg('stringreturning', db.all, { column: 'interval' });
     // Postgres can't aggregate this
     // @ts-expect-error
-    await assert.rejects(db.sum('books', db.all, { columns: ['title'] }).run(pool), /function sum\(text\) does not exist/);
+    await assert.rejects(db.sum('books', db.all, { column: 'title' }).run(pool), /function sum\(text\) does not exist/);
 
     // min and max are fine
-    assertResult(await db.max('stringreturning', db.all, { columns: ['money'] }).run(pool), '$5.00');
-    assertResult(await db.max('stringreturning', db.all, { columns: ['interval'] }).run(pool), '01:00:00');
+    assertResult(await db.max('stringreturning', db.all, { column: 'money' }).run(pool), '$5.00');
+    assertResult(await db.max('stringreturning', db.all, { column: 'interval' }).run(pool), '01:00:00');
   });
 
   test('NaN in the database is still a number', async () => {
     await db.truncate('stringreturning').run(pool);
     await db.insert('stringreturning', { numeric: db.sql`'NaN'` }).run(pool);
-    assertResult(await db.sum('stringreturning', db.all, { columns: ['numeric'] }).run(pool), NaN);
+    assertResult(await db.sum('stringreturning', db.all, { column: 'numeric' }).run(pool), NaN);
   });
 
   test('with an alias and lateral queries', async () => {
     const author = db.selectExactlyOne('authors', { id: db.parent('authorId') });
     const byGabriel = db.sql`"lateral_author".zapatos_result->>'name' LIKE 'Gabriel%'`;
     assertResult(await db.count('books', byGabriel, { alias: 'b', lateral: { author } }).run(pool), 2);
-    assertResult(await db.count('books', byGabriel, { alias: 'b', lateral: { author }, columns: ['title'] }).run(pool), 2);
-    assertResult(await db.sum('books', byGabriel, { alias: 'b', lateral: { author }, columns: ['id'] }).run(pool), 5);
+    assertResult(await db.count('books', byGabriel, { alias: 'b', lateral: { author }, column: 'title' }).run(pool), 2);
+    assertResult(await db.sum('books', byGabriel, { alias: 'b', lateral: { author }, column: 'id' }).run(pool), 5);
   });
 
   test('lateral must be an object, not a single query', () => {
@@ -413,21 +413,47 @@ describe('aggregates', () => {
     // @ts-expect-error
     assert.throws(() => db.count('books', db.all, { lateral: author }), /^Error: .*`lateral` option .*`count`/);
     // @ts-expect-error
-    assert.throws(() => db.sum('books', db.all, { columns: ['id'], lateral: author }), /^Error: .*`lateral` option .*`sum`/);
+    assert.throws(() => db.sum('books', db.all, { column: 'id', lateral: author }), /^Error: .*`lateral` option .*`sum`/);
+  });
+
+  test('columns is a deprecated alternative to column', async () => {
+    const columns = ['id'] as const, where = { authorId: 2 };
+    assertResult(await db.count('books', db.all, { columns: ['title'] }).run(pool), 3);
+    assertResult(await db.sum('books', where, { columns }).run(pool), 5);
+    assertResult(await db.avg('books', where, { columns }).run(pool), 2.5);
+    assertResult(await db.min('books', where, { columns }).run(pool), 2);
+
+    const title = await db.max('books', db.all, { columns: ['title'] }).run(pool);
+    assertType<string | null>()(title);
+    assertResult(title, 'Pride and Prejudice');
+
+    // @ts-expect-error -- not a number column
+    db.sum('stringreturning', db.all, { columns: ['money'] });
+
+    assert.deepEqual(db.max('books', where, { column: 'id' }).compile(), db.max('books', where, { columns }).compile());
   });
 
   test('sum, avg, min and max need exactly one column', () => {
-    const variable: 'id'[] = ['id', 'id'];
+    const variable: 'id'[] = ['id', 'id'], both = /^Error: .*`column` or `columns`, not both/;
     // these are separate loops because the types differ, and we want to be sure we get the right type errors
     for (const [name, aggregate] of Object.entries({ sum: db.sum, avg: db.avg })) {
       const oneColumn = new RegExp(`^Error: .*\`${name}\`.* one column`);
-      aggregate('books', db.all, { columns: ['id'] });  // OK
+      aggregate('books', db.all, { column: 'id' });  // OK
       // @ts-expect-error -- options are required
       assert.throws(() => aggregate('books', db.all), oneColumn);
-      // @ts-expect-error -- columns is required
+      // @ts-expect-error -- column is required
       assert.throws(() => aggregate('books', db.all, {}), oneColumn);
       // @ts-expect-error
       assert.throws(() => aggregate('books', db.all, { alias: 'b' }), oneColumn);
+      // @ts-expect-error
+      assert.throws(() => aggregate('books', db.all, { column: undefined }), oneColumn);
+      // @ts-expect-error -- arrays are for columns
+      assert.throws(() => aggregate('books', db.all, { column: ['id'] }), oneColumn);
+      // @ts-expect-error -- no such column
+      aggregate('books', db.all, { column: 'name' });
+
+      // the old way
+      aggregate('books', db.all, { columns: ['id'] });  // OK
       // @ts-expect-error
       assert.throws(() => aggregate('books', db.all, { columns: [] }), oneColumn);
       // @ts-expect-error
@@ -436,16 +462,28 @@ describe('aggregates', () => {
       assert.throws(() => aggregate('books', db.all, { columns: variable }), oneColumn);
       // @ts-expect-error -- no such column
       aggregate('books', db.all, { columns: ['name'] });
+
+      // @ts-expect-error -- one or the other
+      assert.throws(() => aggregate('books', db.all, { column: 'id', columns: ['id'] }), both);
     }
     for (const [name, aggregate] of Object.entries({ min: db.min, max: db.max })) {
       const oneColumn = new RegExp(`^Error: .*\`${name}\`.* one column`);
-      aggregate('books', db.all, { columns: ['id'] });  // OK
+      aggregate('books', db.all, { column: 'id' });  // OK
       // @ts-expect-error -- options are required
       assert.throws(() => aggregate('books', db.all), oneColumn);
-      // @ts-expect-error -- columns is required
+      // @ts-expect-error -- column is required
       assert.throws(() => aggregate('books', db.all, {}), oneColumn);
       // @ts-expect-error
       assert.throws(() => aggregate('books', db.all, { alias: 'b' }), oneColumn);
+      // @ts-expect-error
+      assert.throws(() => aggregate('books', db.all, { column: undefined }), oneColumn);
+      // @ts-expect-error -- arrays are for columns
+      assert.throws(() => aggregate('books', db.all, { column: ['id'] }), oneColumn);
+      // @ts-expect-error -- no such column
+      aggregate('books', db.all, { column: 'name' });
+
+      // the old way
+      aggregate('books', db.all, { columns: ['id'] });  // OK
       // @ts-expect-error
       assert.throws(() => aggregate('books', db.all, { columns: [] }), oneColumn);
       // @ts-expect-error
@@ -454,11 +492,21 @@ describe('aggregates', () => {
       assert.throws(() => aggregate('books', db.all, { columns: variable }), oneColumn);
       // @ts-expect-error -- no such column
       aggregate('books', db.all, { columns: ['name'] });
+
+      // @ts-expect-error -- one or the other
+      assert.throws(() => aggregate('books', db.all, { column: 'id', columns: ['id'] }), both);
     }
   });
 
   test('count takes at most one column', () => {
     const oneColumn = /^Error: .*`count`.* one column/, variable: 'id'[] = ['id', 'id'];
+    db.count('books', db.all, {});  // OK
+    // @ts-expect-error -- arrays are for columns
+    assert.throws(() => db.count('books', db.all, { column: ['id'] }), oneColumn);
+    // @ts-expect-error -- no such column
+    db.count('books', db.all, { column: 'name' });
+
+    // the old way
     // @ts-expect-error
     assert.throws(() => db.count('books', db.all, { columns: [] }), oneColumn);
     // @ts-expect-error
@@ -467,6 +515,9 @@ describe('aggregates', () => {
     assert.throws(() => db.count('books', db.all, { columns: variable }), oneColumn);
     // @ts-expect-error -- no such column
     db.count('books', db.all, { columns: ['name'] });
+
+    // @ts-expect-error -- one or the other
+    assert.throws(() => db.count('books', db.all, { column: 'id', columns: ['id'] }), /^Error: .*`column` or `columns`, not both/);
   });
 
   test('other options for select are not supported', () => {
@@ -478,11 +529,11 @@ describe('aggregates', () => {
     // @ts-expect-error
     assert.throws(() => db.count('books', db.all, { offset: 1 }), unsupported('offset'));
     // @ts-expect-error
-    assert.throws(() => db.count('books', db.all, { limit: 2, withTies: true, columns: ['id'] }), unsupported('(limit|withTies)'));
+    assert.throws(() => db.count('books', db.all, { limit: 2, withTies: true, column: 'id' }), unsupported('(limit|withTies)'));
     // @ts-expect-error
     assert.throws(() => db.count('books', db.all, { order: byId }), unsupported('order'));
     // @ts-expect-error
-    assert.throws(() => db.count('books', db.all, { distinct: true, columns: ['authorId'] }), unsupported('distinct'));
+    assert.throws(() => db.count('books', db.all, { distinct: true, column: 'authorId' }), unsupported('distinct'));
     // @ts-expect-error
     assert.throws(() => db.count('books', db.all, { groupBy: 'authorId' }), unsupported('groupBy'));
     // @ts-expect-error
@@ -493,20 +544,20 @@ describe('aggregates', () => {
     assert.throws(() => db.count('books', db.all, { lock: { for: 'UPDATE' } }), unsupported('lock'));
 
     // @ts-expect-error
-    assert.throws(() => db.sum('books', db.all, { columns: ['id'], limit: 2 }), unsupported('limit'));
+    assert.throws(() => db.sum('books', db.all, { column: 'id', limit: 2 }), unsupported('limit'));
     // @ts-expect-error
-    assert.throws(() => db.sum('books', db.all, { columns: ['id'], groupBy: 'authorId' }), unsupported('groupBy'));
+    assert.throws(() => db.sum('books', db.all, { column: 'id', groupBy: 'authorId' }), unsupported('groupBy'));
 
     // TypeScript lets extra properties through when they're not in an object literal, so it's as well that we check
-    const options = { columns: ['id'], limit: 2 } as const;
+    const options = { column: 'id', limit: 2 } as const;
     assert.throws(() => db.count('books', db.all, options), unsupported('limit'));
   });
 
   test('of zero', async () => {
-    const columns = ['count'] as const;
+    const column = 'count';
     await db.insert('nameCounts', { name: 'a', count: 0 }).run(pool);
-    for (const aggregate of [db.sum, db.avg]) assertResult(await aggregate('nameCounts', db.all, { columns }).run(pool), 0);
-    for (const aggregate of [db.min, db.max]) assertResult(await aggregate('nameCounts', db.all, { columns }).run(pool), 0);
+    for (const aggregate of [db.sum, db.avg]) assertResult(await aggregate('nameCounts', db.all, { column }).run(pool), 0);
+    for (const aggregate of [db.min, db.max]) assertResult(await aggregate('nameCounts', db.all, { column }).run(pool), 0);
   });
 });
 

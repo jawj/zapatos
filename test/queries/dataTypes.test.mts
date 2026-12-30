@@ -172,8 +172,8 @@ describe('domains whose types depend on the context', () => {
     const expected: Expected = values;
     assertResult(await db.insert('domains', values, { returning: columns }).run(pool), expected);
     assertResult(await db.selectOne('domains', { price: 1.5 }, { columns }).run(pool), expected);
-    assertResult(await db.sum('domains', db.all, { columns: ['price'] }).run(pool), 1.5);
-    assertResult(await db.max('domains', db.all, { columns: ['bigNumber'] }).run(pool), 12);
+    assertResult(await db.sum('domains', db.all, { column: 'price' }).run(pool), 1.5);
+    assertResult(await db.max('domains', db.all, { column: 'bigNumber' }).run(pool), 12);
     assertResult(await db.update('domains', { price: db.sql`${db.self} + ${db.param(1)}` }, { price: dc.gt(1) }, { returning: ['price'] }).run(pool), [{ price: 2.5 }]);
   });
 
