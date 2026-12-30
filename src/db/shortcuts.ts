@@ -33,6 +33,8 @@ import {
   Default,
 } from './core';
 
+import { getConfig } from './config';
+
 import {
   completeKeysWithDefaultValue,
   mapWithSeparator,
@@ -290,14 +292,20 @@ export const upsert: UpsertSignatures = function (
     suppressReport = options?.reportAction === 'suppress';
 
   // the added-on $action = 'INSERT' | 'UPDATE' key takes after SQL Server's approach to MERGE
-  // (and on the use of xmax for this purpose, see: https://stackoverflow.com/questions/39058213/postgresql-upsert-differentiate-inserted-and-updated-rows-using-system-columns-x)
+  // * from Postgres 18, there's an `old` row, which is null if we inserted; we don't use `old IS NULL`, because that's
+  //   also true of a row in which every column is null
+  // * before that, xmax is 0 if we inserted, but partitioned tables and views don't have it
+  //   (see: https://stackoverflow.com/questions/39058213/postgresql-upsert-differentiate-inserted-and-updated-rows-using-system-columns-x)
 
   const
+    useOld = !suppressReport && (getConfig().postgresVersion ?? 0) >= 18,
+    renameOld = useOld && /(^|[.])old$/.test(table),  // in a table called `old`, `old` means the table
+    isInsertSQL = !useOld ? sql`xmax = 0` : renameOld ? sql`zapatos_old.* IS NOT DISTINCT FROM NULL` : sql`old.* IS NOT DISTINCT FROM NULL`,
     insertPart = sql`INSERT INTO ${table} (${insertColsSQL}) VALUES ${insertValuesSQL}`,
     conflictPart = sql`ON CONFLICT ${conflictTargetSQL} DO`,
     conflictActionPart = updateColsSQL.length > 0 ? sql`UPDATE SET (${updateColsSQL}) = ROW(${updateValuesSQL})` : sql`NOTHING`,
-    reportPart = sql` || jsonb_build_object('$action', CASE xmax WHEN 0 THEN 'INSERT' ELSE 'UPDATE' END)`,
-    returningPart = sql`RETURNING ${returningSQL}${extrasSQL}${suppressReport ? [] : reportPart} AS zapatos_result`,
+    reportPart = sql` || jsonb_build_object('$action', CASE WHEN ${isInsertSQL} THEN 'INSERT' ELSE 'UPDATE' END)`,
+    returningPart = sql`RETURNING ${renameOld ? sql`WITH (OLD AS zapatos_old) ` : []}${returningSQL}${extrasSQL}${suppressReport ? [] : reportPart} AS zapatos_result`,
     query = sql`${insertPart} ${conflictPart} ${conflictActionPart} ${returningPart}`;
 
   query.runResultTransform = Array.isArray(values) ?
